@@ -13,10 +13,10 @@ vec3 litT(vec3 X,vec3 n,vec3 V,vec3 al,float sky,float sun){ vec3 b1=beamDown(X,
 `;
 // slopes and hollows of a skin, worked out once from its heights: RG which way it leans, B how open to the light, A how high
 export const SKIN_F = HEAD + `in vec2 vUV; uniform sampler2D tX; uniform float uRel; out vec4 o; void main(){ float e=1./1024., h=textureLod(tX,vUV,0.).r; vec2 g=vec2(textureLod(tX,vUV+vec2(e,0),0.).r-textureLod(tX,vUV-vec2(e,0),0.).r,textureLod(tX,vUV+vec2(0,e),0.).r-textureLod(tX,vUV-vec2(0,e),0.).r)*uRel*512.; vec3 n=normalize(vec3(-g,1.)); float c=1.; for(int i=2;i<7;i++){ float m=max(textureLod(tX,vUV,float(i)).r-h,0.)*uRel*1024./exp2(float(i)); c*=1./(1.+m*m*1.6); } o=vec4(n.xy*.5+.5,pow(c,.55),h); }`;
-export const ROCK_V = HEAD + `layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aAttr;` + WATER + PLACE + `invariant gl_Position; out vec3 vN; out vec4 vA; void main(){ vN=aNor; vA=aAttr; gl_Position=place(within(aPos)); }`;
+export const ROCK_V = HEAD + `layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aAttr; layout(location=3) in vec4 aLie;` + WATER + PLACE + `invariant gl_Position; out vec3 vN, vM; out vec4 vA; void main(){ vN=aNor; vA=aAttr; vM=aLie.xyz; gl_Position=place(within(aPos)); }`;
 // the rock's shape alone, laid down first so that afterwards every dot of it is painted only once
 export const ROCK_Z = HEAD + WATER + CUT + `in vec3 vN; in vec4 vA; void main(){ cut(); if(max(abs(vX.x),abs(vX.z))>49.95&&(uCell.x!=0.||uCell.y!=0.)) discard; oC=vec4(0); oG=vec4(0); }`;
-export const ROCK_F = HEAD + WATER + CUT + LIT + LITR + `in vec3 vN; in vec4 vA; uniform highp sampler2DArray tGA, tGB; uniform float uLush; uniform vec3 uAirE; uniform vec4 uWho[6]; uniform vec4 uLie[4];
+export const ROCK_F = HEAD + WATER + CUT + LIT + LITR + `in vec3 vN, vM; in vec4 vA; uniform highp sampler2DArray tGA, tGB; uniform float uLush; uniform vec3 uAirE; uniform vec4 uWho[6]; uniform vec4 uLie[4];
 // where the glass cuts through the ground: bedded sand over tilted rock, dry-lit from the hall. a.r is how far under the ground it is, a.a how far above the solid rock
 vec3 section(vec3 p,vec3 n,vec4 a,float px){ vec2 q=abs(n.x)>.5?p.zy:p.xy; float dep=a.r*24., cov=(a.a-.5)*8.; vec4 m=nz(q,.017,px), g=mix(vec4(.5),nz(q,.61,px),smoothstep(.16,.03,px)), pb=nz(q*vec2(1.,1.25),.105,px); cov+=1.1*(nz(q,.052,px).r-.5)+.25*(g.r-.5);
   // beds a metre or two thick, lying along the ground as it once was, each with a shade of its own; some are laid down aslant, and some have a line of broken shell and grit at their foot
@@ -39,8 +39,8 @@ Skin skin(int L,vec3 p,vec3 w,float cell,float z){ Skin s=Skin(vec3(0),vec3(0),0
 float tall(int L,vec3 p,int ax,vec2 o,float lod){ return textureLod(tGB,vec3(flat_(p,ax)*TK+o,L),lod).a; }
 void main(){ cut(); bool rim=max(abs(vX.x),abs(vX.z))>49.95, twin=uCell.x!=0.||uCell.y!=0.; if(rim&&!twin){ put(max(vX.x,vX.z)>49.95?litR(vX,vec3(0,1,0),toEye(),vec3(.50,.43,.33),.8,.9,1.,vec3(0)):section(vX,normalize(vN),vA,vD*uPxL),1.); return; }      // on the two near panes there is only a hand's breadth of sand to see
    // the edge of the ground, seen in the mirror of a wall, closes what gap there is between the two
-   vec3 n0=rim?vec3(0,1,0):normalize(vN), V=toEye(), p=vX, w=pow(abs(n0),vec3(6.)); pX=dFdx(p); pY=dFdy(p);
-  { vec3 f=cross(pX,pY); f=abs(f)/max(length(f),1e-20); w*=rim?vec3(1.):smoothstep(.12,.42,f)+1e-6; }      // a skin is never laid on along the face it covers, whatever the rounded normal says: it would smear into stripes
+   vec3 n0=rim?vec3(0,1,0):normalize(vN), m0=rim?n0:normalize(vM), V=toEye(), p=vX, w=pow(abs(m0),vec3(6.)); pX=dFdx(p); pY=dFdy(p);
+  { vec3 f=cross(pX,pY); f=abs(f)/max(length(f),1e-20); w*=rim?vec3(1.):smoothstep(.10,.34,f)+1e-4; }      // the skins are laid on by the lie of the mesh, not by the rounded normal, and never along the very face they cover: they would smear into stripes there
   w/=w.x+w.y+w.z; w=max(w-.12,0.); w/=w.x+w.y+w.z; float px=vD*uPxL; vec4 a=tex3(tN,p,w,.041), b=tex3(tN,p,w,.17);
   float open=vA.r, crack=vA.b, up=n0.y, D=-p.y, low=smoothstep(17.,44.,D), steep=smoothstep(.80,.25,up), m1=a.r*.6+b.r*.4;
   // who has the ground: weed where it is bright and level, pink crusts between, anemones and sponges on the steep and shaded sides, silt further down, sand in the hollows
@@ -49,8 +49,8 @@ void main(){ cut(); bool rim=max(abs(vX.x),abs(vX.z))>49.95, twin=uCell.x!=0.||u
   M[0]=old*(1.-M[3])*smoothstep(.36,.60,m1+.16*up-.12*steep)*smoothstep(.22,.55,open)*(.40+.60*uLush); M[2]=old*(1.-M[3]*.72)*smoothstep(.42,.60,a.b*.45+b.g*.25+.40*steep+.22*(1.-open)-.06)*(1.-M[0]*.55); M[1]=old*(1.-M[3])*(.34+.36*a.g);
   int L=0, K=1; float mL=-1., mK=-1.; for(int i=0;i<5;i++){ if(M[i]>mL){ K=L; mK=mL; L=i; mL=M[i]; } else if(M[i]>mK){ K=i; mK=M[i]; } }
   float cell=(a.g*.55+a.r*.45)*9.+b.b*.7; int ax=w.y>=max(w.x,w.z)?1:w.x>w.z?0:2; float z=0.;
-  // near by, the skin has real depth: follow the line of sight down into it
-  float nv=max(dot(n0,V),.40), deep=smoothstep(.0050,.0030,px); if(deep>0.&&uFlip>0.){ vec2 o=spot(floor(cell)+step(.5,fract(cell)),L); vec3 lat=(V-n0*dot(V,n0))/nv; float R=REL[L]*.70*deep, lod=max(log2(px*TK*1024.),0.)+1.3, h0=1., t0=0.; for(int i=1;i<=12;i++){ float t=float(i)/12., h=tall(L,p-lat*R*t,ax,o,lod); if(1.-h<=t){ float e=(1.-h)-t, d=(1.-h0)-t0; z=mix(t0,t,clamp(d/max(d-e,1e-4),0.,1.)); break; } h0=h; t0=t; z=t; } p-=lat*R*z; }
+  // near by, the skin has real depth: follow the line of sight down into it. Less where it is seen aslant, for there the flanks of every bump would be drawn out into stripes
+  float nv=max(dot(m0,V),.40), deep=smoothstep(.0050,.0030,px); if(deep>0.&&uFlip>0.){ vec2 o=spot(floor(cell)+step(.5,fract(cell)),L); vec3 lat=(V-m0*dot(V,m0))/nv; float R=REL[L]*.60*deep*smoothstep(.25,.80,dot(m0,V)), lod=max(log2(px*TK*1024.),0.)+1.3, h0=1., t0=0.; for(int i=1;i<=12;i++){ float t=float(i)/12., h=tall(L,p-lat*R*t,ax,o,lod); if(1.-h<=t){ float e=(1.-h)-t, d=(1.-h0)-t0; z=mix(t0,t,clamp(d/max(d-e,1e-4),0.,1.)); break; } h0=h; t0=t; z=t; } p-=lat*R*z; }
   Skin s=skin(L,p,w,cell,z); float mixK=0.; if(mK>.12*mL){ Skin q=skin(K,p,w,cell+2.7,z); mixK=smoothstep(-.10,.10,(mK*1.25+q.h*.42)-(mL*1.25+s.h*.42)); s.c=mix(s.c,q.c,mixK); s.off=mix(s.off,q.off,mixK); s.h=mix(s.h,q.h,mixK); s.ao=mix(s.ao,q.ao,mixK); }
   float isW=L==2?1.-mixK:K==2?mixK:0., isS=L==4?1.-mixK:K==4?mixK:0., isC=L==1?1.-mixK:K==1?mixK:0.; float far=exp(-px*9.); vec3 n=normalize(n0+(s.off-n0*dot(s.off,n0))*mix(.12,1.05,exp(-px*20.)));
   // broad drifts of shade and tint, so that no two metres are quite alike

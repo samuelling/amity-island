@@ -3,7 +3,7 @@ import * as S from './reefgl.js';
 import * as Sea from './sea.js';
 import { VFULL } from './glsl.js';
 import { coarser } from './mesh.js';
-import { BOWL, refine, rough } from './rock.js';
+import { BOWL, refine, rough, lie } from './rock.js';
 import { Forest, JOINTS, FRONDS } from './kelp.js';
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot, rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647, TAU = Math.PI * 2;
 // which way "forward" turns a thing about its up axis, in the frame the shader builds
@@ -17,8 +17,8 @@ export class Reef {
   constructor(life, rock, eco, o = {}) {
     this.pics = o.ground;
     this.life = life; this.rock = rock; this.eco = eco; this.sim = life.sim; const G = this.G = life.G, { gl } = G, P = this.P = life.view.P, k = this.k = o.much ?? 1; P.rock = G.program('rock', S.ROCK_V, S.ROCK_F); P.rockz = G.program('rockz', S.ROCK_V, S.ROCK_Z); P.life = G.program('life', S.LIFE_V, S.LIFE_F); P.forest = G.program('forest', S.FOREST_V, S.FOREST_F); this.pSkin = G.program('reefskin', VFULL, S.SKIN_F);
-    const z = [[3, gl.FLOAT, false], [3, gl.FLOAT, false], [4, gl.UNSIGNED_BYTE, true]], fine = this.fine = k < 0.6 ? rock : refine(rock); this.sets = []; this.stones = []; this.plant(); this.rest(fine);
-    const M = G.mesh([{ data: fine.P, size: 3 }, { data: fine.N, size: 3 }, { data: fine.C, size: 4 }], fine.idx), d = { pos: fine.P, nor: fine.N, idx: rock.idx };      // cut small where the camera comes close; the plain one is for far away, and for whoever walks on it
+    const z = [[3, gl.FLOAT, false], [3, gl.FLOAT, false], [4, gl.UNSIGNED_BYTE, true], [4, gl.SHORT, true]], fine = this.fine = k < 0.3 ? rock : refine(rock); this.sets = []; this.stones = []; this.plant(); this.rest(fine);
+    const L = lie(fine), M = G.mesh([{ data: L.P, size: 3 }, { data: L.N, size: 3 }, { data: L.C, size: 4 }, { data: L.M, size: 4 }], L.idx), d = { pos: fine.P, nor: fine.N, idx: rock.idx };      // cut small where the camera comes close; the plain one is for far away, and for whoever walks on it
     this.even = fine === rock; this.M = [M, G.lod(M, coarser(d, 1.1), z), G.lod(M, coarser(d, 2.4), z)]; this.flow = [0, 0, 0];
     const inst = n => [0, 1, 2, 3].map(() => new Float32Array(n * 4)), mesh = (m, a) => G.mesh([{ data: m.p, size: 3 }, { data: m.n, size: 3 }, { data: m.c, size: 4 }], m.i, a.map(data => ({ data, size: 4, dynamic: true }))), mob = (what, m, n, far, plain = null, near = 12) => { const a = inst(n), b = plain && inst(n); return { what, a, n: 0, max: n, far, mesh: mesh(m, a), b, k: 0, plain: plain && mesh(plain, b), near }; };      // plain: the simple model, for those further off than near
     this.mob = { urchin: mob(1, Sea.urchin(1), 120, 30), star: mob(2, Sea.star(), 50, 45, Sea.star(1), 7), crab: mob(3, Sea.crab(), 46, 45, Sea.crab(1), 7) }; const bo = Sea.bones(); for (const q of [bo.p, bo.n]) for (let i = 0; i < q.length; i += 3) { const y = q[i + 1]; q[i + 1] = q[i + 2]; q[i + 2] = -y; } const b = inst(16); this.bones = { what: 0, a: b, n: 0, max: 16, far: 60, mesh: mesh(bo, b) }; const c = inst(240); this.chips = { what: 0, a: c, n: 0, max: 240, far: 60, mesh: mesh(chip(), c) };

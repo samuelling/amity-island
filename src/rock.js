@@ -57,3 +57,20 @@ export function refine({ P, N, C, idx }, len = 0.17) {
   for (let i = 0; i < V; i++) { const j = i * 3, l = Math.hypot(nor[j], nor[j + 1], nor[j + 2]), g = used[i] && l > 1e-12 && nor[j] * n[j] + nor[j + 1] * n[j + 1] + nor[j + 2] * n[j + 2] > 0 ? Math.min(1, Math.abs(S[i]) * 60) * 0.85 : 0; let x = n[j] * (1 - g), y = n[j + 1] * (1 - g), z = n[j + 2] * (1 - g); if (g) { x += nor[j] / l * g; y += nor[j + 1] / l * g; z += nor[j + 2] / l * g; } const h = Math.hypot(x, y, z) || 1; nor[j] = x / h; nor[j + 1] = y / h; nor[j + 2] = z / h; if (S[i]) col[i * 4 + 2] = clamp(col[i * 4 + 2] * clamp(0.92 + S[i] * 6.5, 0.25, 1.1), 0, 255); }
   return { P: pos, N: nor, C: col, idx: all };
 }
+// How the mesh itself lies at each corner: the faces that meet there, averaged by their size, for the skins to be laid on by. The painted
+// normals are those of the smooth stone it was cut from and can stand well off the faces, and by them a skin is drawn out into stripes.
+// Where faces meet at more than some forty degrees the corner is doubled, so that each side of a ledge has a lie of its own.
+export function lie({ P, N, C, idx }, crease = 0.76) {
+  const V = P.length / 3, T = idx.length / 3, F = new Float32Array(T * 4), at = new Uint32Array(V + 1), who = new Uint32Array(T * 3), fill = new Uint32Array(V), out = Uint32Array.from(idx), lies = new Float32Array(V * 3), more = [], ml = [], open = [];
+  for (let t = 0; t < T; t++) { const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(x * x + y * y + z * z) || 1e-12; F[t * 4] = x / l; F[t * 4 + 1] = y / l; F[t * 4 + 2] = z / l; F[t * 4 + 3] = l; }
+  for (let i = 0; i < idx.length; i++) at[idx[i] + 1]++; for (let i = 0; i < V; i++) at[i + 1] += at[i]; for (let i = 0; i < idx.length; i++) { const v = idx[i]; who[at[v] + fill[v]++] = i; }
+  for (let v = 0; v < V; v++) {
+    open.length = 0; for (let i = at[v]; i < at[v + 1]; i++) open.push(who[i]); let first = true;
+    while (open.length) { let s = 0; for (let i = 1; i < open.length; i++) if (F[(open[i] / 3 | 0) * 4 + 3] > F[(open[s] / 3 | 0) * 4 + 3]) s = i;
+      let q = (open[s] / 3 | 0) * 4, x = F[q] * F[q + 3], y = F[q + 1] * F[q + 3], z = F[q + 2] * F[q + 3], l = F[q + 3]; const mine = [open[s]]; open.splice(s, 1);
+      for (let i = 0; i < open.length;) { q = (open[i] / 3 | 0) * 4; if (F[q] * x + F[q + 1] * y + F[q + 2] * z > crease * l) { const a = F[q + 3]; x += F[q] * a; y += F[q + 1] * a; z += F[q + 2] * a; l = Math.sqrt(x * x + y * y + z * z) || 1e-12; mine.push(open[i]); open.splice(i, 1); i = 0; } else i++; }
+      if (first) { lies[v * 3] = x / l; lies[v * 3 + 1] = y / l; lies[v * 3 + 2] = z / l; first = false; } else { const n = V + more.length; more.push(v); ml.push(x / l, y / l, z / l); for (const c of mine) out[c] = n; } }
+  }
+  const n = V + more.length, P2 = new Float32Array(n * 3), N2 = new Float32Array(n * 3), C2 = new Uint8Array(n * 4), M = new Int16Array(n * 4); P2.set(P); N2.set(N); C2.set(C); for (let i = 0; i < more.length; i++) { const v = more[i], j = V + i; for (let k = 0; k < 3; k++) { P2[j * 3 + k] = P[v * 3 + k]; N2[j * 3 + k] = N[v * 3 + k]; M[j * 4 + k] = ml[i * 3 + k] * 32767; } for (let k = 0; k < 4; k++) C2[j * 4 + k] = C[v * 4 + k]; }
+  for (let i = 0; i < V; i++) for (let k = 0; k < 3; k++) M[i * 4 + k] = lies[i * 3 + k] * 32767; return { P: P2, N: N2, C: C2, M, idx: out };
+}
