@@ -20,7 +20,7 @@ struct JawzApp: App {
             .statusBarHidden(true)
             .persistentSystemOverlays(.hidden)                    // the home bar fades while there is only something to watch
         }
-        // on the way out her books are closed, and the reminders worked out if there are to be any
-        .onChange(of: phase) { _, now in if now == .active { Nudge.shared.back() } else { Tank.shared.down() } }
+        // on the way out her books are closed, and the reminders worked out if there are to be any; in front again, the sound is seen to
+        .onChange(of: phase) { _, now in if now == .active { Nudge.shared.back(); Tank.shared.up() } else { Tank.shared.down() } }
     }
 }

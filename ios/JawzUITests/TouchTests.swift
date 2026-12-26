@@ -3,7 +3,7 @@ import XCTest
 /// Real fingers on a simulated iPhone. The page was written with emulated touches; this asks whether UIKit, the keyboard, the web view and
 /// the edges of the screen let the same strokes through, and whether she is still there after the app was closed.
 final class TouchTests: XCTestCase {
-    private struct State: Decodable { var sec: String; var shut: Bool; var pet: String; var fed: Int; var az, dist, t: Double; var sound: String; var nudge: Bool; var w, h, y: Double; var log: Int }
+    private struct State: Decodable { var sec: String; var shut: Bool; var pet: String; var fed: Int; var az, dist, t: Double; var sound: String; var clock: Double; var nudge: Bool; var w, h, y: Double; var log: Int }
     private let app = XCUIApplication()
     private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
 
@@ -119,6 +119,14 @@ final class TouchTests: XCTestCase {
         XCUIDevice.shared.press(.home); sleep(3); app.activate()
         until(20, "it goes on after coming back") { $0.t > e.t + 0.5 }
         until(8, "sound after coming back") { $0.sound == "running" }
+        // running is what it says of itself; whether anything is heard shows in its clock. A simulator without a sound card has none that runs
+        let c0 = now()?.clock ?? 0; sleep(3); let hears = (now()?.clock ?? 0) > c0 + 1; print("CLOCK of the sound", hears ? "runs" : "does not run on this machine")
+        if hears {
+            for n in 1 ... 3 {
+                XCUIDevice.shared.press(.home); sleep(2); app.activate(); sleep(1)
+                let c = now()?.clock ?? 0; until(10, "the sound goes on after coming back, time \(n)") { $0.sound == "running" && ($0.clock > c + 1 || $0.clock < c) }
+            }
+        }
         XCTAssertEqual(now()?.log, 0, "the page logged errors")
         XCUIDevice.shared.press(.home); sleep(2); app.terminate()
         app.launchArguments = ["-Trace", "YES"]

@@ -1,3 +1,4 @@
+import AVFAudio
 import SwiftUI
 import WebKit
 
@@ -23,6 +24,13 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     private(set) var web: Web?
     private let hand = Hand()
     private var stops: [Date] = []
+
+    private override init() {
+        super.init()
+        let on = NotificationCenter.default
+        on.addObserver(self, selector: #selector(route(_:)), name: AVAudioSession.routeChangeNotification, object: nil)
+        on.addObserver(self, selector: #selector(reset(_:)), name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
+    }
 
     func open(plainly: Bool = false) {
         web?.removeFromSuperview()
@@ -78,6 +86,18 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
         task = app.beginBackgroundTask(expirationHandler: done)
         web.evaluateJavaScript("window.app && app.down && app.down(); 1") { _, _ in Kept.shared.settle(); done() }
     }
+
+    /// In front again, after another app, a call or no more than the control center. iOS may have taken the sound away meanwhile, and the web view
+    /// does not always get it back or notice (WebKit bugs 263627, 276687, 283419), so the page stops its sound and starts it again.
+    func up(lost: Bool = false) { say("window.app && app.up && app.up(\(lost)); 1") }
+
+    /// The same when earphones come or go, and when iOS has restarted everything that has to do with sound. These arrive on a thread of their own.
+    @objc nonisolated private func route(_ n: Notification) {
+        let why = (n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt).flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }
+        guard why == .newDeviceAvailable || why == .oldDeviceUnavailable else { return }
+        Task { @MainActor in try? await Task.sleep(nanoseconds: 400_000_000); Tank.shared.up() }
+    }
+    @objc nonisolated private func reset(_ n: Notification) { Task { @MainActor in Tank.shared.up(lost: true) } }
 
     func say(_ script: String) { web?.evaluateJavaScript(script, completionHandler: nil) }
 

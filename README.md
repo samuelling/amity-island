@@ -155,6 +155,8 @@ field guides. What covers the rock is five tiles of thousands of small modelled 
 gulls, seals and pups are a buzz through a throat with moving resonances; a reef crackles because snapping shrimp do. A sound-recognition network
 (YAMNet) served as a second ear while they were tuned: it hears the wash as ocean, the gurgle as gurgling, the bell as a bell. The beds follow the
 water that is really moving, single sounds come from where they happen, late if far off, and the ear goes dull when the camera crosses the surface.
+An iPhone takes the sound away for a call, another app or the control center, and WebKit does not always bring it back, though it says it did
+(bugs 263627, 276687, 283419). So `src/sound.js` watches the sound's own clock and restarts it, and the app asks for that whenever it comes to the front.
 
 ## What is simulated
 
