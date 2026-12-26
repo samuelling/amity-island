@@ -1,6 +1,6 @@
 # App Store listing, version 1.0
 
-Pictures are in `iphone` (1320 × 2868) and `ipad` (2752 × 2064), numbered in the order they appear. They are the app's own page at those sizes: `python3 store/shots.py iphone`, the same for `ipad`, then `python3 store/frame.py`. The scenes and the words over them are in `scenes.json`.
+Pictures are in `iphone` (1320 × 2868, the 6.9-inch slot), `iphone-6.3` (1206 × 2622, the one App Store Connect opens with) and `ipad` (2752 × 2064), numbered in the order they appear. They are the app's own page at those sizes: `python3 store/shots.py iphone`, the same for `ipad`, then `python3 store/frame.py`. The scenes and the words over them are in `scenes.json`.
 
 | Field | Value |
 | --- | --- |
@@ -23,7 +23,7 @@ Pictures are in `iphone` (1320 × 2868) and `ipad` (2752 × 2064), numbered in t
 
 ## Age rating
 
-A shark hunts seals and bites, and there is blood in the water, which is most of what the simulator is for: cartoon or fantasy violence, frequent. The pet can starve and be eaten by the reef: horror or fear, infrequent. Everything else: none or no. No web access, no chat, no ads, no purchases, no user content.
+A shark hunts seals and bites, and there is blood in the water, which is most of what the simulator is for: cartoon or fantasy violence, frequent. The pet can starve and be eaten by the reef: horror or fear, infrequent. Everything else: none or no. No web access, no chat, no ads, no purchases, no user content. Apple makes that 13+ (12+ in Brazil, South Korea and Vietnam).
 
 ## Promotional text
 
@@ -71,12 +71,12 @@ What it is for: a virtual pet and a physics simulation of a white shark, for any
 To see it quickly:
 1. Open the app, give the shark a name, pick girl or boy and a size, and press the button. "Newborn" is the pet at its smallest; "Grown" can take big prey.
 2. Tap the water: a mackerel goes in, and she comes for it. "Feed" has the rest of the menu.
-3. "Play", "Learn", "Reef" and "Growth" are along the bottom. In "Learn", press "Ring the bell", or pick "Shapes" and "Lower the panels". In "Growth", "A week" shows how time passes.
+3. "Play", "Learn", "Reef" and "Growth" are along the bottom. In "Learn", press "Ring the bell", or pick "Shapes" and "Lower the panels". In "Growth", "Let a week go by" shows how time passes.
 4. The three dots at the top right: reminders, sound, and "Open the simulator", which is the other half of the app. There, "Behavior" has the hunt and the leap, "Tank" the waves, gravity and night, and "Body" takes the skin off.
 5. "What?" at the top explains all of it, with the sources.
 
 What the app does with the device: it keeps the shark in a file of its own, knocks in the hand when she bites (haptics), keeps the screen lit while she is being watched, shares a picture or a table when you ask for it, and, only if you switch it on, sends at most three local reminders that she is hungry. The drawing is done with WebGL in a web view from files inside the app; nothing is loaded from the internet, and links open in Safari.
 
-It draws a whole sea, so it asks something of the device. It settles on its own finer or coarser picture within a few seconds.
+It draws a whole sea, so it asks something of the device. It settles on its own finer or coarser picture within a few seconds. Sound follows the silent switch.
 
 There is blood in the water when the shark hunts, and the pet can die if nobody feeds it for one to three weeks.

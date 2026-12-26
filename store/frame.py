@@ -1,6 +1,6 @@
 """A line of text over each picture: python3 store/frame.py [iphone|ipad ...] [k,k,...]
 Takes store/raw/DEVICE-k.png (store/shots.py makes them) and the words in store/scenes.json, and writes
-store/DEVICE/k-name.jpg at the sizes App Store Connect asks for. The colour behind is the picture's own, darkened."""
+store/DEVICE/k-name.jpg at the sizes App Store Connect asks for (the iPhone's also in 6.3 inches). The colour behind is the picture's own, darkened."""
 import asyncio, base64, json, os, sys
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -29,6 +29,8 @@ header{{position:absolute;left:0;right:0;top:{round(top * .08)}px;height:{round(
 h1{{font-size:{cap}px;line-height:1.03;font-stretch:125%;font-weight:800;letter-spacing:-.015em;max-width:{round(W * .92)}px;text-wrap:balance}}p{{font-size:{sub}px;line-height:1.3;font-weight:500;color:rgba(255,255,255,.80);max-width:{round(W * .80)}px;text-wrap:balance}}
 img{{position:absolute;left:{round(W * (1 - k) / 2)}px;top:{top}px;width:{round(W * k)}px;height:{round(H * k)}px;border-radius:{rad}px;box-shadow:0 0 0 3px rgba(255,255,255,.14),0 40px 110px rgba(0,0,0,.45)}}</style>
 <header><h1>{s["cap"]}</h1><p>{s["sub"]}</p></header><img src="data:image/png;base64,{b64(f)}">'''); await g.evaluate('document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode())))')
-                out = os.path.join(here, dev, f'{i + 1}-{s["name"]}.jpg'); await g.screenshot(path=out, type='jpeg', quality=91); print(os.path.relpath(out, root), Image.open(out).size, os.path.getsize(out) // 1024, 'KB', flush=True)
+                out = os.path.join(here, dev, f'{i + 1}-{s["name"]}.jpg'); await g.screenshot(path=out, type='jpeg', quality=91)
+                if dev == 'iphone': os.makedirs(os.path.join(here, 'iphone-6.3'), exist_ok=True); Image.open(out).resize((1206, 2622), Image.LANCZOS).save(os.path.join(here, 'iphone-6.3', os.path.basename(out)), quality=92)      # the phones of the usual size have a slot of their own
+                print(os.path.relpath(out, root), Image.open(out).size, os.path.getsize(out) // 1024, 'KB', flush=True)
         await b.close()
 asyncio.run(main())
