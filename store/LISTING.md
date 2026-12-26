@@ -1,5 +1,7 @@
 # App Store listing, version 1.0
 
+Sent to Apple on December 25, 2026, with build 2612260002.
+
 Pictures are in `iphone` (1320 × 2868, the 6.9-inch slot), `iphone-6.3` (1206 × 2622, the one App Store Connect opens with) and `ipad` (2752 × 2064), numbered in the order they appear. They are the app's own page at those sizes: `python3 store/shots.py iphone`, the same for `ipad`, then `python3 store/frame.py`. The scenes and the words over them are in `scenes.json`.
 
 | Field | Value |
@@ -63,6 +65,8 @@ It works offline. No account, no ads, no purchases, and it collects nothing. The
 great,virtual pet,aquarium,ocean,reef,seal,sea,fish tank,marine biology,whale,simulator,predator,3D
 
 ## Notes for review
+
+A screen recording from an iPhone is attached. It starts on the home screen, opens the app, and goes through feeding, play, a lesson, time passing and the views.
 
 No sign-in, no purchases, no network use. The whole app is on the device and works in airplane mode.
 
