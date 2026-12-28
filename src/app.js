@@ -87,7 +87,7 @@ const HALL_ = [-12, 0, A + 7], from = {
   seals: ['Seals', 'Seals', () => care.on ? care.atRaft() : look_at(hunt.raft.p, { dist: wide(17), el: 0.24 }, 'seals')],
   panels: ['Panels', 'Panels', () => care.overlook()],
   whale: ['Whale', 'Whale', () => { if (!sim.whale) return; if (!care.on) mine(); care.atWhale(sim.whale.st === 'fall'); place = 'whale'; }],
-  gull: ['Gull', 'Gull', () => { const g = life.gulls?.list.find(q => q.st === 'sit') ?? life.gulls?.list[0]; if (g) { if (!care.on) mine(); care.shadowOf(g); place = 'gull'; } }],
+  gull: ['Bird', 'Bird', () => { const g = life.gulls?.list.find(q => q.st === 'sit') ?? life.gulls?.list[0]; if (g) { if (!care.on) mine(); care.shadowOf(g); place = 'gull'; } }],
   reef: ['Reef', 'Reef', () => { if (care.on) return care.visit(); mine(); care.visit(); place = 'reef'; }],
 };
 // which of them it is now, however the camera got there
