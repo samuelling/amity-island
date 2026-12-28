@@ -53,7 +53,7 @@ export class Sim {
   think(dt) {
     if (this.n.dead || this.parked || this.led) return; const { b, n, st, P, hunt } = this, p = st.p, f = st.f, TL = P.TL, U = st.U, k4 = TL / 4, G = { to: this.way, e: 0.12, burst: false, free: false, steep: 0.5 }; let o = G;
     if (this.scare > 0) { this.scare -= dt; G.e = 0.9; G.burst = true; }                                       // bolting from a knock on the glass
-    else if (this.mode === 'drive') { G.to = this.steer ? p.map((v, i) => v + this.steer[i]) : this.aim; G.e = this.sprint ? 1 : 0.38; G.burst = this.sprint > 0; G.steep = this.sprint ? 1.4 : 0.95; G.free = this.sprint > 0 && G.to[1] > p[1] + 2; }
+    else if (this.mode === 'drive') { G.to = this.steer ? p.map((v, i) => v + this.steer[i]) : this.aim; G.e = this.sprint ? 1 : this.gear ?? 0.38; G.burst = this.sprint > 0; G.steep = this.sprint ? 1.4 : 0.95; G.free = this.sprint > 0 && G.to[1] > p[1] + 2; }
     else if (this.mode === 'leap') { const L = this.leap; L.t += dt; L.T += dt;                              // sink to her starting depth, turn up, and sprint for the surface
       const low = P.lurk * Math.sqrt(k4); if (L.s === 0 && L.t > (L.look ?? 0)) { L.h = this.open(-low); L.look = L.t + 3; } L.h ??= this.open(-9); let el = 0;
       if (L.s === 0) { G.e = 0.5; G.steep = 0.8; el = clamp((-low - p[1]) * 0.12, -0.75, 0.6); if ((p[1] < -low * 0.93 || L.t > 40) && (hunt.bare || L.t > 60 || !hunt.over([p[0] + (L.h?.[0] ?? 0) * 5, 0, p[2] + (L.h?.[1] ?? 0) * 5], 3.5))) { L.s = 1; L.t = 0; L.h = null; } }
@@ -101,7 +101,7 @@ export class Sim {
     const { b, sl, P } = this; if (b.r[1] < -6 - sl.amp) return; for (let i = 0; i < b.sub.length; i += 2) { const k = i * 3, q = b.toWorld([b.c[k], 0, b.c[k + 2]]), l = b.link[i], y = sl.height(q[0], q[2], 40), d = y - q[1]; if (Math.abs(q[0]) > A || Math.abs(q[2]) > A || d > 1.3 || d < -0.8) continue; const vy = b.vw ? b.vw[1] : 0, V = l.m / 1025, R = 1.0 + 0.4 * P.TL / 4; const push = vy * V / (Math.PI * R * R * 0.9) * (1 - Math.abs(d) / 1.4) * dt * 9; if (Math.abs(push) > 1e-4) sl.poke(q[0], q[2], R, push); }
   }
   jump() { this.hunt.quit(20); this.mode = 'leap'; this.leap = { s: 0, t: 0, T: 0 }; }
-  roam() { this.mode = 'roam'; this.wayT = 0; this.sprint = 0; this.steer = null; }
+  roam() { this.mode = 'roam'; this.wayT = 0; this.sprint = 0; this.steer = this.gear = null; }
   shove(dx, dz, tip = 0.5) { const T = this.tank, k = 5 * RS; T.v[0] += dx * k; T.v[1] += dz * k; T.w[0] += dx * tip / RS; T.w[1] += dz * tip / RS; }
   // a knock on the glass: she bolts, and the pane shivers
   tap(p) { const q = this.st.p, d = q.map((v, i) => v - p[i]), D = hyp(...d); this.events.push({ k: 'tap', p }); if (this.mode === 'roam' && D < 16) { this.hunt.quit(15); const m = A - Math.min(3.4, this.P.TL * 0.8); this.way = [clamp(q[0] + d[0] / D * 14, -m, m), clamp(q[1] + d[1] / D * 4, -H + 2, -2.5), clamp(q[2] + d[2] / D * 14, -m, m)]; this.wayT = 6; this.pace = 0.3; this.scare = 1.6; } }

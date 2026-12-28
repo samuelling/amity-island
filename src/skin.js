@@ -61,7 +61,8 @@ void eye(vec2 e,vec3 n){ float r=length(e), R=1.24; vec3 d=vec3(e,sqrt(max(R*R-r
 float hs(float i){ return fract(sin(i*12.9898)*43758.5453); }
 // one nick to every w of the edge, at most h deep
 float nick(float t,float w,float h){ float i=floor(t/w), d=hs(i+3.)*h*hs(i+3.), b=d*(.45+.5*hs(i+9.)); return d*pow(max(1.-abs(t-(i+.3+.4*hs(i))*w)/max(b,1e-5),0.),.8); }
-void main(){ cut(); float s=.42-vR.x, y=vR.y, az=abs(vR.z), raw=0.;
+void main(){ cut(); if(uFilm<0.){ vec3 V=toEye(); float r=pow(1.-abs(dot(normalize(vN),V)),1.7); put(vec3(.05,.46,.66)*(.16+1.9*r),clamp((.10+.80*r)*-uFilm,0.,.95)); return; }        // somebody who swam here before: an outline of light
+  float s=.42-vR.x, y=vR.y, az=abs(vR.z), raw=0.;
   if(uGone>0.){ float w=texture(tN,vR.xy*1.9+vR.z*1.3).r*.62+texture(tN,vR.xy*8.+vR.z*5.).g*.38, soft=.17*smoothstep(.0,-.07,y)+.16*exp(-pow((s-.20)/.07,2.))+.12*exp(-pow((s-.06)/.05,2.))-.12*smoothstep(.75,.95,s)-.10*smoothstep(.06,.10,az), k=w-soft+.06-uGone*1.55; if(k<0.||vA.g>.9&&uGone>.06) discard; raw=smoothstep(.075,.0,k); }
   if(uPeel>0.){ float e=s-(s<.56?.85*max(abs(vR.z)-.085,0.):0.)-uPeel*1.08+.04*(texture(tN,vR.xy*3.).r-.5); if(e<0.) discard; if(e<.010) { oC=vec4(vec3(.55,.9,1.)*(uSunE.g*.03+.03)*(1.-e/.010)*3.,1.); oG=vec4(vD-uD0,1,0,0); return; } }
   vec3 n=normalize(vN), V=toEye(); bool cap=vA.g>.9; vec2 ce=(vA.ra*2.-1.)/uEye; if(cap&&length(ce)<1.){ eye(ce,n); return; }
