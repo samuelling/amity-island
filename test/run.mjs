@@ -1,5 +1,5 @@
 // npm test: does the water behave like water, does she swim, hunt and smell like a shark, does yours eat, grow, learn and play, does the reef keep its books, and do the gulls come and go? Takes a few minutes.
-import { soundTests } from './sound.mjs'; import { Slosh } from '../src/slosh.js'; import { A, H, RIM } from '../src/sim.js'; import { Current, Scent, Nose } from '../src/scent.js'; import { make, cruise, steady, DT, hunts, seek, Tank as Sim } from './lib.mjs'; import { META } from './meta.mjs'; import { petTests } from './pet.mjs'; import { preyTests } from './prey.mjs'; import { learnTests } from './learn.mjs'; import { reefTests } from './reef.mjs'; import { gullTests } from './gulls.mjs'; import fs from 'node:fs';
+import { soundTests } from './sound.mjs'; import { Slosh } from '../src/slosh.js'; import { A, H, RIM } from '../src/sim.js'; import { Current, Scent, Nose } from '../src/scent.js'; import { make, cruise, steady, DT, hunts, seek, Tank as Sim } from './lib.mjs'; import { META } from './meta.mjs'; import { petTests } from './pet.mjs'; import { preyTests } from './prey.mjs'; import { learnTests } from './learn.mjs'; import { reefTests } from './reef.mjs'; import { gullTests } from './gulls.mjs'; import { kinTests } from './kin.mjs'; import fs from 'node:fs';
 let bad = 0; const ok = (name, v, lo, hi, u = '') => { const pass = v >= lo && v <= hi; if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${v.toFixed(3)} ${u} (expected ${lo} to ${hi})`); };
 const L = 2 * A, period = g => 2 * Math.PI / Math.sqrt(g * Math.PI / L * Math.tanh(Math.PI * H / L));
 // --- water ---
@@ -42,6 +42,8 @@ preyTests(ok);
 reefTests(ok);
 // --- gulls ---
 gullTests(ok);
+// --- pups, the family, and a friend's shark ---
+await kinTests(ok);
 // --- the sound comes back by itself when a phone has taken it away ---
 await soundTests(ok);
 // --- every sound asked for is there ---

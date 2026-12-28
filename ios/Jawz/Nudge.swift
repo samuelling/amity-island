@@ -1,7 +1,7 @@
 import UserNotifications
 
-/// Reminders, if you asked for them: at most three, set when you put her down and taken back when you return. The page works out when and
-/// what (src/care.js); they are made on the device and nothing is sent anywhere.
+/// Notifications, if you asked for them: set when you put the tank down and taken back when you return. The page works out when and what
+/// (src/notify.js); they are made on the device and nothing is sent anywhere.
 final class Nudge {
     static let shared = Nudge()
     private let center = UNUserNotificationCenter.current()
@@ -21,7 +21,7 @@ final class Nudge {
     func set(_ list: [[String: Any]]) {
         center.removeAllPendingNotificationRequests()
         guard on else { return }
-        for (i, m) in list.prefix(3).enumerated() {
+        for (i, m) in list.prefix(40).enumerated() {
             guard let wait = m["in"] as? Double, let title = m["title"] as? String, let body = m["body"] as? String else { continue }
             let c = UNMutableNotificationContent()
             c.title = String(title.prefix(80)); c.body = String(body.prefix(200)); c.sound = .default

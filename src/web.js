@@ -154,7 +154,7 @@ export class Web {
   }
   // ---------------- what there is to tell ----------------
   // k: what happened; a, b: where, or to whom
-  say(k, a, b) { const e = { k, t: Math.round(this.s.t) }; if (a !== undefined) e.a = typeof a === 'number' ? Math.round(a * 10) / 10 : a; if (b !== undefined) e.b = Math.round(b * 10) / 10; const w = this.s.web; w.log.push(e); if (w.log.length > 60) w.log.shift(); this.news.push(e); if (this.news.length > 40) this.news.shift(); if (GUESTS[k]) w.seen[k] ??= w.day; }
+  say(k, a, b) { const e = { k, t: Math.round(this.s.t) }; if (this.who) e.w = this.who; if (a !== undefined) e.a = typeof a === 'number' ? Math.round(a * 10) / 10 : a; if (b !== undefined) e.b = Math.round(b * 10) / 10; const w = this.s.web; w.log.push(e); if (w.log.length > 60) w.log.shift(); this.news.push(e); if (this.news.length > 40) this.news.shift(); if (GUESTS[k]) w.seen[k] ??= w.day; }
   // turning points are told once, and again only after things have gone back
   stories() { const w = this.s.web, n = w.n, on = w.on ??= {}, q = w.w, s = this.s, edge = (k, v, hi, lo, k2) => { if (!on[k] && v > hi) { on[k] = 1; this.say(k); } else if (on[k] && v < lo) { on[k] = 0; if (k2) this.say(k2); } }; edge('seven', n.seven, 0.6, 0.35, this.her.alive ? 'seven-' : null); edge('jelly', n.jelly, 22, 8, 'jelly-'); edge('green', q.bloom, 0.62, 0.32, 'clear'); edge('gasp', 1 - q.air, 0.42, 0.22, 'air'); edge('bare', this.bare, 0.33, 0.12, 'back'); edge('forest', s.kelp, 0.74, 0.52, null); edge('slime', this.slime, 0.20, 0.07, null); edge('garden', s.coral, 0.60, 0.45, null); for (const k of ['ray', 'lobster', 'sun', 'jelly', 'seven']) if (n[k] >= 0.6) w.seen[k] ??= w.day; }
   // one line in the record for each day: kelp, urchins, garden, clear water, visitors

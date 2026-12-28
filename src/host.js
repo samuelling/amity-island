@@ -14,7 +14,15 @@ export const give = async (b, name) => {
   const f = new File([b], name, { type: b.type }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
+// an address to hand on: the app's share sheet, a phone's own, or the clipboard. Says how it went, or nothing if it did not
+export const link = async (url, text) => { if (app) { tell({ t: 'link', url, text }); return 'shared'; } if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { await navigator.share({ url, text }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return ''; } } try { await navigator.clipboard.writeText(`${text} ${url}`); return 'copied'; } catch { prompt('Copy this link', url); return 'shown'; } };
 // start over, once the graphics have been taken away: the app opens a new page, with her books as they are now, and a browser loads this one again. plain: with less in the water
 export const again = plain => { if (app) { tell({ t: 'again' }); return; } const u = new URL(location.href); if (plain) { u.searchParams.set('low', ''); u.searchParams.set('plain', ''); } history.replaceState(null, '', u); location.reload(); };
-// reminders: off until you ask for them, and iOS asks you too. The page says when, the app only passes it on
-export const nudge = { get on() { return !!app?.nudge; }, barred: false, ask: on => new Promise(r => { app.nudged = v => { nudge.barred = on && !v; app.nudge = v; r(v); }; tell({ t: 'nudge', on }); }), at: list => { if (app) tell({ t: 'nudges', list }); } };
+// notifications: off until you ask for them, and iOS or the browser asks you too. The page says what and when. The app books them with the phone; a browser can
+// only show them itself, for as long as the page stays open somewhere behind the others
+const web = !app && typeof Notification !== 'undefined' && !/iP(hone|ad)/.test(navigator.userAgent); let due = [], clock = 0;
+const ring = () => { const now = Date.now(); while (due.length && due[0].at <= now) { const m = due.shift(); try { const n = new Notification(m.title, { body: m.body, icon: 'assets/icon-192.png', tag: m.title }); n.onclick = () => { window.focus(); n.close(); }; } catch { due = []; } } };
+export const nudge = {
+  can: !!app || web, far: !!app, barred: false, get on() { return app ? !!app.nudge : web && Notification.permission === 'granted' && get('jawz.ring') === '1'; },
+  ask: on => app ? new Promise(r => { app.nudged = v => { nudge.barred = on && !v; app.nudge = v; r(v); }; tell({ t: 'nudge', on }); }) : (async () => { if (!web) return false; const ok = on && (Notification.permission === 'granted' || await Notification.requestPermission() === 'granted'); nudge.barred = on && !ok; keep('jawz.ring', ok ? '1' : null); return ok; })(),
+  at: list => { if (app) { tell({ t: 'nudges', list }); return; } due = list.map(m => ({ ...m, at: Date.now() + m.in * 1000 })); clearInterval(clock); clock = due.length ? setInterval(ring, 20000) : 0; }, back: () => { due = []; clearInterval(clock); } };
