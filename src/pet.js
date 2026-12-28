@@ -81,7 +81,7 @@ export class Pet {
   save(now = Date.now()) { this.s.last = now; const r = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(7) : v; return JSON.stringify(this.s, r); }
   static load(t) { try { const s = JSON.parse(t); if (!s || s.v !== 1 || !(s.L > 0.5 && s.L < 8) || !(s.lean > 0) || !(s.liver >= 0)) return null; for (const k of TOYS) s.toys[k] ??= [0, 0]; s.dull ??= 0; s.ate ??= s.age; s.dead ??= null; s.bowel ??= 0; s.hoop ??= 0; return new Pet(s); } catch { return null; } }
   // she lived on while you were gone. Says what changed
-  away(now = Date.now()) { const s = this.s, you = clamp((now - s.last) / 1000, 0, 400 * DAY), a = { you, L: s.L, M: this.body, liver: s.liver, full: this.full }, was = s.last; this.live(you); s.last = now; if (s.dead && !s.dead.at) s.dead.at = was + s.dead.you * 1000; return { ...a, dL: s.L - a.L, dM: this.body - a.M, burnt: a.liver - s.liver, died: !!s.dead }; }
+  away(now = Date.now(), run = y => this.live(y)) { const s = this.s, you = clamp((now - s.last) / 1000, 0, 400 * DAY), a = { you, L: s.L, M: this.body, liver: s.liver, full: this.full }, was = s.last; run(you); s.last = now; if (s.dead && !s.dead.at) s.dead.at = was + s.dead.you * 1000; return { ...a, dL: s.L - a.L, dM: this.body - a.M, burnt: a.liver - s.liver, died: !!s.dead }; }
 }
 
 // what she does about it

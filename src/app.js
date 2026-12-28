@@ -78,10 +78,10 @@ const dial = (name, min, max, step, val, fmt, on, ticks = []) => { const out = e
 
 // ---------------- where you look from ----------------
 const mine = () => { intro = 0; dir.stop(); care?.follow.stop(); cam.focus = null; cam.chase = 0; cam.auto = 0; place = ''; }, look_at = (focus, o, name) => { mine(); cam.focus = focus; cam.go(o); place = name; };
-const HALL_ = [-12, 0, 57], from = {
+const HALL_ = [-12, 0, A + 7], from = {
   auto: ['Auto', 'Auto', () => { mine(); dir.start(null, cam.dist > 60); }],
-  tank: ['Whole tank', 'Tank', () => { if (care.on) return care.wide(); mine(); cam.go({ dist: tall() ? 470 : 285, el: 0.15 }); }],
-  hall: ['Hall', 'Hall', () => { if (care.on) { care.endFilm(); care.chosen = null; care.follow.stop(); } else mine(); cam.auto = 0; HALL_[0] = tall() ? -20 : -12; HALL_[1] = 9 - H - DIM.BASE; cam.focus = HALL_; place = 'hall'; const s = tall() ? 1.25 : 1; cam.cut({ dist: 29 * s, el: -0.255 / s, az: 0.16 }); }],
+  tank: ['Whole tank', 'Tank', () => { if (care.on) return care.wide(); mine(); cam.go({ dist: tall() ? 630 : 430, el: 0.15 }); }],
+  hall: ['Hall', 'Hall', () => { if (care.on) { care.endFilm(); care.chosen = null; care.follow.stop(); } else mine(); cam.auto = 0; HALL_[0] = tall() ? -28 : -20; HALL_[1] = 9 - H - DIM.BASE; cam.focus = HALL_; place = 'hall'; const s = tall() ? 1.25 : 1; cam.cut({ dist: 29 * s, el: -0.255 / s, az: 0.16 }); }],
   her: ['Alongside', 'Shark', () => { if (care.on) return care.beside(); mine(); if (act === 'steer') { cam.chase = 1; cam.go({ dist: wide(sim.P.TL * 2.1) }); } else care.follow.start({ mul: 1.15, fly: 1.4 }); }],
   close: ['Close up', 'Close up', () => { if (care.on) care.beside(); else { mine(); care.follow.start(); } care.face(); }],
   seals: ['Seals', 'Seals', () => care.on ? care.atRaft() : look_at(hunt.raft.p, { dist: wide(17), el: 0.24 }, 'seals')],
@@ -271,7 +271,7 @@ async function rehearse(tick) {
   gl.useProgram = q => { prog = q; real.useProgram(q); }; gl.bindFramebuffer = (t, q) => { if (t !== gl.READ_FRAMEBUFFER) to = q; real.bindFramebuffer(t, q); }; gl.bindVertexArray = v => { shape = v; real.bindVertexArray(v); };
   gl.colorMask = (...a) => { mask = a.every(Boolean) ? '' : a.join(); real.colorMask(...a); }; for (const k of ['enable', 'disable']) gl[k] = c => { if (c === gl.BLEND) mix = k === 'enable'; real[k](c); }; for (const k of ['blendFunc', 'blendFuncSeparate']) gl[k] = (...a) => { how = a.join(); real[k](...a); };
   for (const k of own.slice(8)) gl[k] = (...a) => { const q = `${id(prog)} ${id(to)} ${mask} ${mix ? how : ''}`, S = seen.get(q); if (S?.has(shape)) return; if (S) S.add(shape); else if (left <= 0) { held++; return; } else { left--; log.things++; now.push(name(prog)); seen.set(q, new Set([shape])); } real[k](...a); };
-  const eyes = [{ dist: 170, el: 0.10, az: 0.7 }, { dist: 5, el: 0.04, az: 0.7, at: sim.st.p }, { dist: 9, el: 0.30, az: 0.7, at: [sim.st.p[0], 1.2, sim.st.p[2]] }, { dist: 7, el: 0.30, az: BOWL.az, at: [BOWL.at[0], BOWL.y + 0.6, BOWL.at[1]] }], w = Math.max(160, Math.round(innerWidth * 0.3)), h = Math.max(160, Math.round(innerHeight * 0.3));
+  const eyes = [{ dist: 250, el: 0.10, az: 0.7 }, { dist: 5, el: 0.04, az: 0.7, at: sim.st.p }, { dist: 9, el: 0.30, az: 0.7, at: [sim.st.p[0], 1.2, sim.st.p[2]] }, { dist: 7, el: 0.30, az: BOWL.az, at: [BOWL.at[0], BOWL.y + 0.6, BOWL.at[1]] }], w = Math.max(160, Math.round(innerWidth * 0.3)), h = Math.max(160, Math.round(innerHeight * 0.3));
   try {
     canvas.width = w; canvas.height = h; view.size(w, h); for (let i = 0; i < eyes.length; i++) {
       const c = new Camera(), e = eyes[i]; c.aspect = w / h; c.focus = e.at ?? null; c.cut(e); for (let k = 0; k < 5; k++) c.step(0.1, sim, i === 1 || i === 3);

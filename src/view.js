@@ -56,7 +56,7 @@ export class View {
     this.mark('waves');
     G.upload(this.tE, sl.pack()); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.depthMask(false);
     begin(this.wA); use(P.waveA, { tE: this.tE, uR: this.o.wave }); tri(); begin(this.wB); use(P.waveB, { tE: this.wA.tex[0], uR: this.o.wave }); tri(); const tH = this.wB.tex[0];
-    this.foam.reverse(); begin(this.foam[0]); use(P.foam, { tX: this.foam[1].tex[0], tH, tN: this.noise, uDt: dt, uTime: t, uSrc: this.life?.src }); tri();
+    this.foam.reverse(); begin(this.foam[0]); use(P.foam, { tX: this.foam[1].tex[0], tH, tN: this.noise, uDt: dt, uTime: t, uSrc: this.life?.src, tRf: this.life?.reef?.shade ?? this.white }); tri();
     // ---- light ----
     this.mark('caustics');
     const Lt = this.light(look, st.tank), C = this.o.caus, F = this.o.fine; this.lap(t, sl.G); begin(this.rip); use(P.ripple, { uRw: this.rw.u }); tri(); G.mipmap(this.rip.tex[0]);

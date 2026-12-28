@@ -1,0 +1,153 @@
+// The tank as a living place: what grows where, what is in the water, and who else has moved in.
+//
+// The floor is a map of 48 by 48 patches, a little over three metres each. On every patch kelp, weed, the slow garden of corals and anemones, slime and
+// devil weed grow and give way to each other, and urchins walk from patch to patch, after food and away from whoever eats them.
+// Over the whole tank go the water (nutrients, plankton, oxygen) and the numbers of the larger animals. Two hands move all this:
+//   she     Where she patrols, sevengill sharks and rays stay away, and what those would have eaten comes out: lobsters and sheephead.
+//           They keep the urchins down, and where urchins are few the kelp stands. Where she never goes it is the other way round.
+//   you     What you feed and what is left lying, the gate to the sea, and what you plant, scrub off or take out.
+// The chain is the one described from False Bay after its white sharks left (Hammerschlag and others 2025) and from the kelp forests of
+// southern California (Eisaguirre and others 2020). The rates are this tank's own: set so that weeks of its time are enough to see it.
+import { DIM } from './dim.js';
+import { BOWL } from './rock.js';
+const { A } = DIM, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, hyp = Math.hypot;
+export const G = 48, CELL = 2 * A / G, FIELDS = ['kelp', 'turf', 'coral', 'slime', 'devil', 'urchin', 'fear', 'dung', 'haunt'];
+const TOP = { kelp: 1, turf: 1, coral: 1, slime: 1, devil: 1, urchin: 6, fear: 1, dung: 4, haunt: 2 };                 // the largest value each can take: a patch is stored in one byte
+export const URCHINS = 240;
+// Who else may live here. cap: how many there is room for. does: what it is to the tank. eats, comes: for the guide
+export const GUESTS = {
+  seven: { one: 'sevengill shark', many: 'sevengill sharks', cap: 5, does: 'thins out', eats: 'rays, small sharks, lobsters and fish', comes: 'when no great white rules the tank' },
+  ray: { one: 'bat ray', many: 'bat rays', cap: 9, does: 'thins out', eats: 'crabs, clams and lobsters, dug out of the sand', comes: 'where she seldom passes' },
+  lobster: { one: 'spiny lobster', many: 'spiny lobsters', cap: 22, does: 'cleans', eats: 'urchins, at night', comes: 'where rays and sevengills are few' },
+  sun: { one: 'sunflower star', many: 'sunflower stars', cap: 5, does: 'cleans', eats: 'urchins, which run from it', comes: 'in cool, clear water' },
+  octo: { one: 'octopus', many: 'octopuses', cap: 2, does: 'thins out', eats: 'crabs', comes: 'to a rich garden with crabs in it' },
+  turtle: { one: 'green turtle', many: 'green turtles', cap: 2, does: 'cleans', eats: 'weed, slime and jellyfish', comes: 'in the warm months, for the weed' },
+  mola: { one: 'ocean sunfish', many: 'ocean sunfish', cap: 2, does: 'cleans', eats: 'jellyfish', comes: 'for the jellyfish' },
+  jelly: { one: 'sea nettle', many: 'sea nettles', cap: 140, does: 'spoils', eats: 'plankton and tiny fish', comes: 'with green water' },
+  pilot: { one: 'pilot fish', many: 'pilot fish', cap: 9, does: 'cleans', eats: 'her scraps, and the lice on her skin', comes: 'to a great white that eats well' },
+  remora: { one: 'remora', many: 'remoras', cap: 3, does: 'cleans', eats: 'her scraps, and the lice on her skin', comes: 'to a big shark' } };
+const KEYS = Object.keys(GUESTS), VISIT = ['octo', 'turtle', 'mola', 'pilot', 'remora'];                                // these come and go one by one, on a throw of the dice each day; the others are kept as shares and rounded
+// weight of one, how long she must be to take it, and what a kilogram of it is worth to her, in MJ
+export const MEAT = { ray: [18, 2.0, 4.6], seven: [70, 3.0, 5.2], turtle: [60, 3.4, 5.0], mola: [120, 3.8, 1.6], mack: [0.5, 0, 7.4] };
+export const DEVIL = { eats: 'light and room', comes: 'through the open gate, on rock that is bare' };
+
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 512) s += String.fromCharCode(...u.subarray(i, i + 512)); return btoa(s); }, raw = t => { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+// the same throw for the same day, however that day is reached: in one go or in small steps
+const dice = (seed, day, salt) => { let h = (seed ^ Math.imul(day | 0, 374761393) ^ Math.imul(salt | 0, 668265263)) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 16, 2246822519); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
+
+export class Web {
+  // s: the reef's own books, in which this keeps its page, s.web
+  constructor(rock, s) {
+    this.rock = rock; this.s = s; const n = G * G, Y = this.y = new Float32Array(n), hard = this.hard = new Float32Array(n), C = new Float32Array(n); { const { P, N, C: col, count } = rock; for (let i = 0; i < count; i++) if (N[i * 3 + 1] > 0.15) { const c = this.cell(P[i * 3], P[i * 3 + 2]); hard[c] += 1 - col[i * 4 + 3] / 255; C[c]++; } }
+    for (let c = 0; c < n; c++) { const [x, z] = this.mid(c); Y[c] = Math.max(-80, rock.top(x, z)); hard[c] = C[c] ? hard[c] / C[c] : 0; }
+    // rock: how much of a patch can carry anything at all, and how well the light still reaches it. A patch deeper than 46 m is left out of the reckoning
+    { const land = []; for (let c = 0; c < n; c++) if (Y[c] > -1) land.push(this.mid(c)); this.off = new Float32Array(n).fill(999); if (land.length) for (let c = 0; c < n; c++) { const [x, z] = this.mid(c); for (const [a, b] of land) this.off[c] = Math.min(this.off[c], hyp(a - x, b - z)); } }                    // how far each patch is from dry land
+    this.can = new Float32Array(n); this.kin = new Float32Array(n); this.lit = new Float32Array(n); this.on = []; for (let c = 0; c < n; c++) { const y = Y[c], [x, z] = this.mid(c), in_ = ss(A - 1, A - 5, Math.max(Math.abs(x), Math.abs(z))), sandy = ss(1.25, 0.7, hyp((x - BOWL.at[0]) / BOWL.a, (z - BOWL.at[1]) / BOWL.b)); this.can[c] = ss(0.10, 0.55, hard[c]) * in_ * (1 - 0.8 * sandy) * ss(-1.2, -2.6, y); this.lit[c] = clamp(Math.exp((y + 11) / 26), 0, 1); this.kin[c] = this.can[c] * ss(-42, -25, y) * ss(-4.5, -7.5, y) * (1 - sandy); if (y > -46 && this.can[c] > 0.05) this.on.push(c); }
+    // urchins are counted by the patch, and how thick they stand is judged against a reef of the size these rates were found on
+    { let K = 0; for (const c of this.on) K += this.kin[c]; this.per = K / 215; }
+    this.W = 0; this.w = new Float32Array(n); for (const c of this.on) this.W += this.w[c] = this.can[c] * this.lit[c] ** 1.3 * ss(-44, -28, Y[c]);
+    this.next = this.on.map(c => { const i = c % G, j = c / G | 0, o = []; if (i > 0) o.push(c - 1); if (i < G - 1) o.push(c + 1); if (j > 0) o.push(c - G); if (j < G - 1) o.push(c + G); return o.filter(q => Y[q] > -46 && this.can[q] > 0.05); });
+    this.f = {}; for (const k of FIELDS) this.f[k] = new Float32Array(n); this.a = new Float32Array(n); this.du = new Float32Array(n); this.guard = new Float32Array(n); this.news = []; this.press = 0; this.her = { L: 1.4, act: 0, body: 14, alive: false }; this.open_(); this.turn = 1;
+  }
+  cell(x, z) { return clamp((z + A) / CELL | 0, 0, G - 1) * G + clamp((x + A) / CELL | 0, 0, G - 1); }
+  mid(c) { return [((c % G) + 0.5) * CELL - A, ((c / G | 0) + 0.5) * CELL - A]; }
+  // the page in the books: read, or begun from what the older books say
+  open_() {
+    const s = this.s, w = s.web, f = this.f; if (w?.v === 1 && FIELDS.every(k => typeof w.f?.[k] === 'string')) { try { for (const k of FIELDS) { const u = raw(w.f[k]); for (let c = 0; c < G * G; c++) f[k][c] = (u[c] ?? 0) / 255 * TOP[k]; } for (const k of KEYS) if (!(w.n[k] >= 0)) w.n[k] = 0; w.log ??= []; w.seen ??= {}; w.hist ??= ''; this.hist = Array.from(raw(w.hist)); this.sum(); return; } catch { /* begun again below */ } }
+    const seed = Math.random() * 1e9 | 0, q = s.web = { v: 1, seed, day: Math.floor(s.t / 86400), acc: 0, gate: true, w: { nut: 0.25, bloom: 0.12, air: 0.97 }, n: { seven: 0.3, ray: 2.4, lobster: 7, sun: 1, octo: 0, turtle: 0, mola: 0, jelly: 3, pilot: 0, remora: 0 }, stay: {}, school: 0.8, f: {}, log: [], seen: {}, hist: '' }; this.hist = [];
+    for (const c of this.on) { const [x, z] = this.mid(c), u = 0.5 + 0.28 * Math.sin(x * 0.21 + z * 0.13 + seed) + 0.28 * Math.sin(z * 0.27 - x * 0.09 + seed * 0.7), m = v => clamp(v * (0.45 + 1.1 * u), 0.02, 1); f.kelp[c] = m(s.kelp) * this.kin[c]; f.turf[c] = m(s.turf); f.coral[c] = m(s.coral); f.slime[c] = 0.02; } let S = 0; for (const c of this.on) S += this.a[c] = this.kin[c] * (0.2 + f.kelp[c]); for (const c of this.on) f.urchin[c] = s.n.urchin * this.a[c] / S; this.sum(); void q;
+  }
+  pack() { const w = this.s.web; for (const k of FIELDS) { const u = new Uint8Array(G * G); for (let c = 0; c < G * G; c++) u[c] = Math.round(clamp(this.f[k][c] / TOP[k], 0, 1) * 255); w.f[k] = b64(u); } w.hist = b64(Uint8Array.from(this.hist)); return w; }
+  get n() { return this.s.web.n; } get water() { return this.s.web.w; } get gate() { return this.s.web.gate; } set gate(v) { this.s.web.gate = !!v; this.say(v ? 'open' : 'shut'); }
+  // whole animals, for whoever has to draw or count them
+  many(k) { return Math.round(this.n[k]); }
+  // means over the reef, by which the older parts of the books go on
+  sum() { const { f, w, W, s } = this; let k = 0, K = 0, t = 0, g = 0, z = 0, d = 0, b = 0, u = 0, q = 0; for (const c of this.on) { const v = w[c]; k += f.kelp[c]; K += this.kin[c]; t += f.turf[c] * v; g += f.coral[c] * v; z += f.slime[c] * v; d += f.devil[c] * v; u += f.urchin[c]; const bare = this.kin[c] * ss(0.20, 0.06, f.kelp[c] / Math.max(0.2, this.kin[c])) * ss(0.25, 0.75, f.urchin[c] * this.per); b += bare; q += this.kin[c]; } s.kelp = clamp(k / K, 0.02, 1); s.turf = clamp(t / W, 0.03, 1); s.coral = clamp(g / W, 0.05, 1); this.slime = z / W; this.devil = d / W; this.bare = b / q; s.n.urchin = clamp(u, 5, URCHINS); this.turn = (this.turn ?? 0) + 1; }
+  // the value of a field at a place, smoothly
+  at(k, x, z) { const F = this.f[k], X = clamp((x + A) / CELL - 0.5, 0, G - 1.001), Z = clamp((z + A) / CELL - 0.5, 0, G - 1.001), i = X | 0, j = Z | 0, u = X - i, v = Z - j, c = j * G + i; return (F[c] * (1 - u) + F[c + 1] * u) * (1 - v) + (F[c + G] * (1 - u) + F[c + G + 1] * u) * v; }
+  // change it round a place: by so much in the middle, less toward r metres. Hands back how much that was altogether
+  dab(k, x, z, r, amt, mul = false) { const F = this.f[k], T = TOP[k], R = r + CELL, lim = v => clamp((v + A) / CELL | 0, 0, G - 1), i1 = lim(x + R), j1 = lim(z + R); let sum = 0; for (let j = lim(z - R); j <= j1; j++) for (let i = lim(x - R); i <= i1; i++) { const c = j * G + i, d = hyp((i + 0.5) * CELL - A - x, (j + 0.5) * CELL - A - z); if (d > R) continue; const g = ss(r + CELL * 0.6, r * 0.35, d), was = F[c]; F[c] = clamp(mul ? was * (1 - g * amt) : was + amt * g * (k === 'kelp' ? this.kin[c] : k === 'dung' || k === 'fear' || k === 'haunt' ? 1 : this.can[c]), 0, T); sum += F[c] - was; } this.turn++; return sum; }
+  // ---------------- the year ----------------
+  get year() { return this.s.t / 86400 / 365; } get season() { return ['spring', 'summer', 'fall', 'winter'][(this.year % 1) * 4 | 0]; }
+  climate() { const y = this.year % 1; return { sun: 0.5 + 0.5 * Math.sin(TAU * y), warm: 0.5 + 0.5 * Math.sin(TAU * (y - 0.15)), rise: Math.max(0, Math.sin(TAU * (y + 0.10))), storm: ss(0.35, 1, Math.sin(TAU * (y - 0.52))) }; }
+  // how much of the tank is hers. A pup counts for something, a grown one for everything; one that is starving, sick of it all or gone, for less or nothing
+  get rule() { const h = this.her; return h.alive ? clamp(h.act, 0, 1) * (0.30 + 0.70 * ss(1.3, 3.3, h.L)) : 0; }
+  // her rounds as they are when nobody looks: about the reef, wider the longer she is; along the shore of the island, once she is big enough to care about seals; and past the places where she has been fed
+  route(c) { const [x, z] = this.mid(c), L = this.her.L, d = hyp(x - BOWL.at[0] - 3, z - BOWL.at[1] - 2) / (11 + 2.6 * L), i = (this.off[c] - 5 - 1.5 * L) / (5 + 1.2 * L); return clamp(0.85 * Math.exp(-d * d) + 0.45 * ss(1.6, 3.4, L) * Math.exp(-i * i) + 0.9 * this.f.haunt[c], 0, 1); }
+  // she really is at a place, for dt seconds of yours. What is seen counts for more than what is only reckoned
+  pass(x, z, dt) { if (this.rule > 0) { this.dab('fear', x, z, 5, 0.010 * dt * this.rule); } }
+  // she has eaten at a place, and remembers it
+  fed(x, z, k = 1) { this.dab('haunt', x, z, 8, 0.16 * k); }
+  // what comes down. A big shark's leavings are spread over a tank that has grown used to them
+  manure(x, z, kg) { this.dab('dung', x, z, 4, 1.1 * kg / this.scale); }
+  // the same, from a shark nobody is watching: it comes down where she goes about
+  strew(kg) { let S = 1e-6; const { fear, dung } = this.f; for (const c of this.on) S += fear[c]; for (const c of this.on) dung[c] = clamp(dung[c] + 9 * kg / this.scale * fear[c] / S, 0, 4); }
+  get scale() { return (1 + this.her.body / 60) ** 0.9; }
+
+  // ---------------- time ----------------
+  // d: days of the tank's. rot, fert: kilograms that have gone into the water in that time. e: what the reef's own books need to know
+  live(d, rot = 0, fert = 0) { const w = this.s.web, q = w.w, k = 1 / this.scale; q.nut += (rot * 1.15 + fert * 0.9) * k; w.acc += d; while (w.acc >= 0.25 - 1e-9) { w.acc -= 0.25; this.step(0.25); const day = Math.floor(this.s.t / 86400 - w.acc + 1e-6); if (day > w.day) { w.day = Math.max(w.day + 1, day - 3); this.dawn(w.day); } } }
+  step(d) {
+    const { f, s, on, a, du, guard } = this, w = s.web, n = w.n, q = w.w, r = this.rule, { sun, warm, rise } = this.climate(), gate = w.gate ? 1 : 0, U = s.n.urchin, green = q.bloom;
+    // --- the water ---
+    const eat = 0.07 * s.kelp + 0.03 * s.turf + 0.20 * green; q.nut += d * (gate * (0.09 * (0.20 + 0.18 * rise - q.nut)) - (1 - gate) * 0.010 * q.nut + 0.012 - eat * q.nut); q.nut = clamp(q.nut, 0.02, 3);
+    q.bloom = clamp(q.bloom + d * (green * ((0.30 + 0.16 * sun) * q.nut / (q.nut + 0.55) - 0.115 - 0.10 * green - 0.035 * w.school - gate * 0.02) + 0.0025), 0.02, 1.6);
+    const foul = 0.42 * ss(0.55, 1.35, green) + 0.45 * Math.min(1, s.rot / this.scale / 1.6) + 0.12 * this.slime; q.air += (clamp(1 - foul * (gate ? 1 : 1.2), 0.1, 1) - q.air) * (1 - Math.exp(-d / 0.8)); const gasp = ss(0.62, 0.30, q.air);
+    // --- the middle of the chain: who fears her, and who fears them ---
+    n.seven = clamp(n.seven + d * (gate * 0.11 * (1 - r) ** 2 * (1 - n.seven / 5) - n.seven * (0.42 * r * r + 0.012)), 0, 5); n.ray = clamp(n.ray + d * (gate * 0.10 * (1 - 0.55 * r) * (1 - n.ray / 9) - n.ray * (0.014 * r + 0.012 * n.seven + 0.006)), 0, 9); const press = clamp(0.22 * n.seven + 0.07 * n.ray, 0, 1.5); let free = 0, room = 0; for (const c of on) { free += this.kin[c] * (1 - 0.94 * f.fear[c]); room += this.kin[c]; } free /= room; const crowd = press / (0.22 + free), held = this.press = crowd * free;
+    const fare = clamp(U / 50, 0.25, 1.2); n.lobster = clamp(n.lobster + d * (0.05 * n.lobster * fare * (1 - n.lobster / 22) + gate * 0.05 * (1 - n.lobster / 22) - 0.115 * held * n.lobster - 0.10 * gasp * n.lobster), 0, 22); n.sun = clamp(n.sun + d * (gate * 0.02 * (1 - n.sun / 5) * (1 - 0.8 * warm) - n.sun * (0.004 + 0.030 * ss(0.6, 1, warm) + 0.02 * held + 0.12 * gasp)), 0, 5);
+    s.n.head = clamp(s.n.head - d * s.n.head * 0.045 * Math.max(0, held - 0.12), 0.4, 9); s.n.crab = clamp(s.n.crab - d * s.n.crab * (0.020 * Math.max(0, n.ray * 0.12 - 0.2) * (1 - 0.5 * r) + 0.010 * Math.round(n.octo)), 2, 60);
+    n.jelly = clamp(n.jelly + d * (n.jelly * (0.26 * ss(0.22, 0.85, green) * (0.6 + 0.4 * warm) * (1 - n.jelly / 140) - 0.055 - 0.05 * Math.round(n.mola) - 0.025 * Math.round(n.turtle) - gate * 0.012) + 0.05 + gate * 0.12 * green), 0, 140); w.school = clamp(w.school + d * (0.05 * (clamp(0.55 + 0.9 * green, 0, 1.05) - w.school) - 0.10 * gasp * w.school - 0.0016 * n.jelly / 14 * w.school), 0.08, 1);
+    if (gasp > 0) for (const k of ['gar', 'fish', 'opal', 'head', 'bass', 'goby', 'crab', 'star']) { const lost = s.n[k] * 0.11 * gasp * d; s.n[k] = Math.max(k === 'fish' ? 12 : 1, s.n[k] - lost); s.rot += lost * 0.05 * this.scale; }
+    // --- who keeps the urchins down, place by place, and what an urchin likes ---
+    const lob = n.lobster / 13 * 0.62, head = s.n.head / 5 * 0.30, star = n.sun / 3 * 0.26; for (const c of on) { const m = crowd * (1 - 0.94 * f.fear[c]); guard[c] = (lob + head + star) * Math.exp(-2.1 * m) * (0.65 + 0.5 * this.lit[c]); a[c] = this.can[c] * ss(-45, -26, this.y[c]) * (0.07 + 1.25 * f.kelp[c] + 0.45 * f.turf[c] + 0.35 * f.devil[c]) * Math.exp(-1.9 * guard[c]) + 1e-4; du[c] = 0; }
+    on.forEach((c, i) => { for (const o of this.next[i]) if (o > c) { const F = 0.20 * d * (f.urchin[c] * a[o] - f.urchin[o] * a[c]) / (a[c] + a[o]); du[c] -= F; du[o] += F; } });
+    const larder = clamp(0.95 * s.kelp + 0.40 * s.turf + 0.3 * this.devil, 0.22, 1), left = 1 - U / URCHINS;
+    // --- what grows ---
+    const feed = clamp(0.40 + 0.75 * ss(0, 0.9, s.fert / this.scale * 1.1 + 0.8 * q.nut), 0, 1.15), dim = Math.exp(-1.15 * Math.max(0, green - 0.15)); for (const c of on) {
+      const L = this.lit[c] * dim, K = Math.max(0.02, this.kin[c]), m = f.dung[c], k = f.kelp[c], t = f.turf[c], g = f.coral[c], z = f.slime[c], v = f.devil[c], u = f.urchin[c], G_ = clamp(guard[c], 0, 1), T_ = (u * this.per) ** 2, out = T_ / (T_ + 1) * (1 - 0.86 * G_), can = this.can[c];
+      f.urchin[c] = clamp(u + du[c] + d * (u * (0.062 * larder * left - 0.085 * G_ - 0.004) + 0.0030 * this.kin[c] / this.per), 0, 6); f.dung[c] = Math.max(0, m * (1 - 0.16 * d)); f.haunt[c] *= 1 - d / 22; f.fear[c] += (r * this.route(c) - f.fear[c]) * (1 - Math.exp(-d / 5));
+      f.kelp[c] = clamp(k + d * (0.24 * k * (1 - k / K) * (0.30 + 0.70 * L) * (0.30 + 0.70 * feed + 0.15 * m) * (0.75 + 0.5 * rise) - 0.040 * k - 0.32 * out * k / (k + 0.10) - 0.06 * z * k - 0.06 * v * k + 0.0045 * K * (0.3 + s.kelp) * (1 - out)), 0, K);
+      f.turf[c] = clamp(t + d * (0.060 * (can * L * (0.35 + 0.6 * feed + 0.25 * Math.min(1, m)) * (1 - 0.35 * k) * (1 - 0.75 * v) - t) - 0.22 * out * t - 0.030 * Math.round(n.turtle) * t - 0.05 * z * t), 0.01, 1);
+      const rich = clamp(0.30 * m + 0.42 * Math.max(0, q.nut - 0.35), 0, 1.2); f.slime[c] = clamp(z + d * (0.55 * (z + 0.006) * (1 - z) * rich * (0.4 + 0.6 * L) * can - z * (0.075 + 0.10 * out + 0.006 * s.n.opal + 0.05 * Math.round(n.turtle))), 0, 1);
+      f.coral[c] = clamp(g + d * (0.016 * (can * (0.30 + 0.70 * L) * (0.45 + 0.50 * ss(0, 0.6, feed)) * (1 - 0.5 * ss(0.5, 1.2, green)) - g) - 0.09 * z * g - 0.045 * v * g - 0.018 * out * g - 0.10 * gasp * g + 0.010 * can * (1 - g) * ss(0.3, 0.8, k)), 0.01, 1);
+      f.devil[c] = clamp(v + d * (v * (0.23 * (1 - v) * (0.45 + 0.55 * L) * can * (1 - 0.85 * ss(0.25, 0.8, k)) * (1.25 - 0.7 * warm) - 0.045 - 0.03 * out)), 0, 1); if (f.devil[c] < 0.004) f.devil[c] = 0;
+    }
+    // devil weed sheds bits that take hold next door
+    if (this.devil > 0) on.forEach((c, i) => { if (f.devil[c] > 0.25) for (const o of this.next[i]) if (f.devil[o] < 0.05 && f.kelp[o] < 0.5 * this.kin[o] + 0.1) f.devil[o] = Math.min(1, f.devil[o] + 0.010 * d); }); this.sum(); this.stories();
+  }
+  // once a day: the things that come by chance
+  dawn(day) {
+    const s = this.s, w = s.web, n = w.n, q = w.w, r = this.rule, h = this.her, { warm, storm } = this.climate(), g = w.gate, p = i => dice(w.seed, day, i), hit = (i, c) => p(i) < c; this.mark();
+    // a storm tears at the shallow kelp and stirs everything up
+    if (hit(1, 0.030 * storm)) { const L = this.on.filter(c => this.lit[c] > 0.5), [x, z] = this.mid(L[p(2) * L.length | 0]), a = 0.45 + 0.4 * p(4); this.dab('kelp', x, z, 14, a, true); this.dab('devil', x, z, 14, a, true); this.dab('slime', x, z, 20, 0.8, true); q.bloom *= 0.7; q.air = Math.min(1, q.air + 0.2); this.sum(); this.say('storm', x, z); }
+    if (g && hit(5, 0.016 * (1.2 - 0.8 * s.kelp)) && this.devil < 0.02) { const L = this.on.filter(c => this.lit[c] > 0.45 && this.f.kelp[c] < 0.35); if (L.length) { const [x, z] = this.mid(L[p(6) * L.length | 0]); this.dab('devil', x, z, 3.5, 0.30); this.say('devil', x, z); } }
+    const come = (k, c, stay) => { if (n[k] < GUESTS[k].cap && hit(10 + KEYS.indexOf(k), c)) { n[k]++; w.stay[k] = Math.max(w.stay[k] ?? 0, day + stay * (0.6 + 0.8 * p(30 + KEYS.indexOf(k)))); if (n[k] === 1) this.say(k); } }, go = (k, c) => { if (n[k] >= 1 && (day > (w.stay[k] ?? 0) || hit(50 + KEYS.indexOf(k), c))) { n[k]--; if (n[k] >= 1) w.stay[k] = day + 9; else this.say(k + '-'); } };
+    if (g) { come('turtle', 0.05 * ss(0.35, 0.8, warm) * ss(0.18, 0.5, s.turf + this.slime + n.jelly / 200), 40); come('mola', 0.16 * ss(9, 40, n.jelly), 20); come('octo', 0.05 * ss(0.32, 0.6, s.coral) * ss(6, 14, s.n.crab), 90); go('turtle', ss(0.4, 0.2, warm) * 0.1); go('mola', ss(9, 3, n.jelly) * 0.12); } go('octo', ss(0.6, 0.3, q.air) * 0.3 + ss(0.25, 0.15, s.coral) * 0.1);
+    { const well = h.alive ? h.act * ss(1.5, 2.6, h.L) : 0, want = Math.round(9 * well); if (g && n.pilot < want && hit(20, 0.35)) { n.pilot += Math.min(want - n.pilot, 1 + (3 * p(21) | 0)); if (!w.seen.pilot) this.say('pilot'); w.seen.pilot ??= day; } if (n.pilot > want && hit(22, 0.4)) n.pilot--; const rm = h.alive ? Math.round(3 * ss(2.4, 4.2, h.L) * clamp(h.act + 0.3, 0, 1)) : 0; if (g && n.remora < rm && hit(23, 0.12)) { n.remora++; if (n.remora === 1) this.say('remora'); } if (n.remora > rm && hit(24, 0.2)) n.remora--; }
+    // hungry, and nobody feeding her: she takes what lives here
+    if (h.alive && h.hungry > 0.5 && hit(40, 0.30 * h.hungry)) { const k = this.quarry(p(41)); if (k) this.take(k); }
+  }
+  // what she would go for, of what there is. x: a throw of the dice
+  quarry(x) { const n = this.n, L = this.her.L, c = Object.entries(MEAT).filter(([k, [, l]]) => k !== 'mack' && L > l && n[k] >= 0.9).map(([k, [kg]]) => [k, Math.min(n[k], 3) * Math.sqrt(kg)]); if (L < 3 && this.s.web.school > 0.25) c.push(['mack', 6]); let S = c.reduce((a, v) => a + v[1], 0) * x; for (const [k, v] of c) if ((S -= v) <= 0) return k; return null; }
+  take(k) { const n = this.n, w = this.s.web; if (k === 'mack') { w.school = Math.max(0.08, w.school - 0.02); this.her.eat?.(0.05 * this.her.body, 'mack'); return; } const kg = MEAT[k][0]; n[k] = Math.max(0, n[k] - 1); const got = Math.min(0.09 * this.her.body, kg * 0.7); this.her.eat?.(got, k); this.s.rot += (kg - got) * 0.10; this.say('ate', k); }
+  // ---------------- for the eye ----------------
+  // What is shown lags a little behind the books, so that a patch fills in or thins out and does not jump. For every patch eight shares, 0 to 1:
+  // weed, animals, slime, devil weed; kelp, ground eaten bare, her rounds, manure. Says whether anything has changed that has to be sent to the graphics card
+  ease(dt) {
+    const N = G * G, S = this.eye ??= new Float32Array(N * 8), T = this.aim ??= new Float32Array(N * 8), B = this.pics ??= [new Uint8Array(N * 4), new Uint8Array(N * 4)], first = this.eased === undefined;
+    if (this.eased !== this.turn) { const { f, kin, per } = this; for (let c = 0; c < N; c++) { const j = c * 8, K = kin[c], q = K > 0.08 ? clamp(f.kelp[c] / Math.max(0.12, K), 0, 1) : 0, bare = ss(0.32, 0.95, f.urchin[c] * per) * (K > 0.08 ? ss(0.38, 0.10, q) : 1); T[j] = clamp(f.turf[c] / 0.40, 0, 1) * (1 - 0.92 * bare) * (1 - 0.6 * f.slime[c]); T[j + 1] = clamp(f.coral[c] / 0.62, 0, 1) * (1 - 0.7 * f.slime[c]) * (1 - 0.6 * bare); T[j + 2] = f.slime[c]; T[j + 3] = f.devil[c]; T[j + 4] = q; T[j + 5] = bare; T[j + 6] = f.fear[c]; T[j + 7] = clamp(f.dung[c] / 1.5, 0, 1); } this.eased = this.turn; this.going = 5; }
+    if (!(this.going > 0)) return false; const g = first ? 1 : 1 - Math.exp(-dt / 0.8); this.going -= first ? 5 : dt; for (let i = 0; i < N * 8; i++) S[i] += (T[i] - S[i]) * g; for (let c = 0; c < N; c++) for (let m = 0; m < 4; m++) { B[0][c * 4 + m] = S[c * 8 + m] * 255 + 0.5; B[1][c * 4 + m] = S[c * 8 + 4 + m] * 255 + 0.5; } return true;
+  }
+  // ---------------- what there is to tell ----------------
+  // k: what happened; a, b: where, or to whom
+  say(k, a, b) { const e = { k, t: Math.round(this.s.t) }; if (a !== undefined) e.a = typeof a === 'number' ? Math.round(a * 10) / 10 : a; if (b !== undefined) e.b = Math.round(b * 10) / 10; const w = this.s.web; w.log.push(e); if (w.log.length > 60) w.log.shift(); this.news.push(e); if (this.news.length > 40) this.news.shift(); if (GUESTS[k]) w.seen[k] ??= w.day; }
+  // turning points are told once, and again only after things have gone back
+  stories() { const w = this.s.web, n = w.n, on = w.on ??= {}, q = w.w, s = this.s, edge = (k, v, hi, lo, k2) => { if (!on[k] && v > hi) { on[k] = 1; this.say(k); } else if (on[k] && v < lo) { on[k] = 0; if (k2) this.say(k2); } }; edge('seven', n.seven, 0.6, 0.35, this.her.alive ? 'seven-' : null); edge('jelly', n.jelly, 22, 8, 'jelly-'); edge('green', q.bloom, 0.62, 0.32, 'clear'); edge('gasp', 1 - q.air, 0.42, 0.22, 'air'); edge('bare', this.bare, 0.33, 0.12, 'back'); edge('forest', s.kelp, 0.74, 0.52, null); edge('slime', this.slime, 0.20, 0.07, null); edge('garden', s.coral, 0.60, 0.45, null); for (const k of ['ray', 'lobster', 'sun', 'jelly', 'seven']) if (n[k] >= 0.6) w.seen[k] ??= w.day; }
+  // one line in the record for each day: kelp, urchins, garden, clear water, visitors
+  mark() { const s = this.s, w = s.web, b = v => Math.round(clamp(v, 0, 1) * 255); this.hist.push(b(s.kelp), b(s.n.urchin / URCHINS), b(s.coral), b(this.clear), b(this.kinds / 14)); if (this.hist.length > 5 * 365) this.hist.splice(0, 5); void w; }
+  // how clear the water is, 0 to 1
+  get clear() { return clamp(1.06 - 0.80 * this.water.bloom, 0, 1); }
+  // how many kinds are here now, beside the reef's own
+  get kinds() { return KEYS.filter(k => this.n[k] >= 0.6).length + ['gar', 'opal', 'head', 'bass'].filter(k => this.s.n[k] >= 1.5).length; }
+}

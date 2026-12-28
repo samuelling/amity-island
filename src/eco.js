@@ -7,12 +7,15 @@
 import { DIM } from './dim.js';
 import { BOWL } from './rock.js';
 import { Lives, WHO } from './shoal.js';
+import { Web, URCHINS, MEAT } from './web.js';
+import { FACTS } from './pet.js';
+import { massOf } from './body.js';
 const { A, H } = DIM, DAY = 86400, clamp = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const CLOCK = 7;
 // kg: weight of a grown one. need, bite: food it uses, and the most it can eat, in a day of the reef's, as a share of its weight. nat: how many the
 // reef keeps by itself, on sunlight and what drifts in. cap: how many there is room for. v: walking pace, metres a second. Sizes and appetites are rough figures for such animals, not measurements of these
 export const KINDS = {
-  crab: { kg: 0.35, need: 0.014, bite: 0.12, nat: 11, cap: 40, v: 0.16, one: 'crab' }, star: { kg: 0.09, need: 0.008, bite: 0.08, nat: 14, cap: 44, v: 0.035, one: 'star' }, urchin: { kg: 0.06, need: 0.010, bite: 0.04, nat: 42, cap: 110, v: 0.006, one: 'urchin' },
+  crab: { kg: 0.35, need: 0.014, bite: 0.12, nat: 11, cap: 40, v: 0.16, one: 'crab' }, star: { kg: 0.09, need: 0.008, bite: 0.08, nat: 14, cap: 44, v: 0.035, one: 'star' }, urchin: { kg: 0.06, need: 0.010, bite: 0.04, nat: 42, cap: URCHINS, v: 0.006, one: 'urchin' },
   gar: { kg: 0.45, need: 0.018, bite: 0.060, nat: 8, cap: 16, low: 3, one: 'garibaldi', eats: true }, fish: { kg: 0.07, need: 0.026, bite: 0.045, nat: 104, cap: 230, low: 20, one: 'small fish', eats: true }, opal: { kg: 0.6, need: 0.016, bite: 0.020, nat: 7, cap: 14, low: 3, one: 'opaleye', eats: true },
   head: { kg: 2.4, need: 0.010, bite: 0.012, nat: 4, cap: 7, low: 2, one: 'sheephead', eats: true }, bass: { kg: 1.2, need: 0.010, bite: 0.012, nat: 3, cap: 5, low: 1, one: 'kelp bass', eats: true }, goby: { kg: 0.0015, need: 0.030, bite: 0.10, nat: 34, cap: 80, low: 8, one: 'goby' } };
 const GIRTH = { crab: 0.165, star: 0.110, urchin: 0.080 }, WALK = ['urchin', 'star', 'crab'], SWIM = ['gar', 'fish', 'opal', 'head', 'bass', 'goby'], ALL = [...WALK, ...SWIM], RATE = CLOCK / DAY;
@@ -20,14 +23,14 @@ export const FRESH = () => ({ v: 1, t: 0, kelp: 0.55, turf: 0.5, coral: 0.45, fe
 
 export class Eco {
   constructor(sim, rock, r = Math.random, s = null) {
-    this.sim = sim; this.rock = rock.net(); this.r = r; this.s = s ?? FRESH(); this.settle(); this.items = []; this.walk = []; this.swim = []; this.fl = []; this.mk = []; this.time = 0; this.ban = 0; this.dark = 0; this.plan(); this.lives = new Lives(this); this.lives.K_ = KINDS; this.lives.rate = RATE; this.crowd(true); if (this.s.body) this.lay(this.s.body);
+    this.sim = sim; this.rock = rock.net(); this.r = r; this.s = s ?? FRESH(); this.settle(); this.web = new Web(this.rock, this.s); this.items = []; this.walk = []; this.swim = []; this.fl = []; this.mk = []; this.time = 0; this.ban = 0; this.dark = 0; this.plan(); this.lives = new Lives(this); this.lives.K_ = KINDS; this.lives.rate = RATE; this.crowd(true); if (this.s.body) this.lay(this.s.body);
   }
   static load(t) { try { const s = JSON.parse(t), f = FRESH(); if (!s || s.v !== 1 || !(s.n?.crab >= 0) || !(s.kelp >= 0)) return null; s.at ??= [3, 28]; for (const k in f) s[k] ??= f[k]; for (const k of ALL) { if (!(s.n[k] >= 0)) s.n[k] = f.n[k]; if (!(s.e[k] >= 0)) s.e[k] = 0.6; } return s; } catch { return null; } }
-  save(now = Date.now()) { const s = this.s; s.last = now; for (const k of ALL) { const g = (SWIM.includes(k) ? this.swim : this.walk).filter(q => q.k === k); if (g.length) s.e[k] = g.reduce((a, q) => a + q.e, 0) / g.length; } return JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(5) : v); }
+  save(now = Date.now()) { const s = this.s; s.last = now; for (const k of ALL) { const g = (SWIM.includes(k) ? this.swim : this.walk).filter(q => q.k === k); if (g.length) s.e[k] = g.reduce((a, q) => a + q.e, 0) / g.length; } this.web.pack(); return JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(5) : v); }
   // the rock has been moved and reshaped since the first reefs were kept: what lay on the old one goes along, and comes to rest on the new
   settle() { const s = this.s, dx = BOWL.at[0] - s.at[0], dz = BOWL.at[1] - s.at[1]; s.at = [...BOWL.at]; if (hyp(dx, dz) < 0.01) return; const lay = (p, r) => { for (let i = 0; i + 2 < p.length; i += 3) { p[i] = clamp(p[i] + dx, -A + 2, A - 2); p[i + 2] = clamp(p[i + 2] + dz, -A + 2, A - 2); const t = this.rock.top(p[i], p[i + 2]); if (Math.abs(t - BOWL.y) > 0.4 || p[i + 1] < t) p[i + 1] = Math.max(t, -H) + r; } }; if (s.body?.pose?.p) lay(s.body.pose.p, 0.07 * (s.body.L ?? 2)); for (const j of s.jaws) if (j.p) lay(j.p, 0.02); }
   // ---------------- where things can live ----------------
-  plan() { const { P, N, C, count } = this.rock, top = this.top = [], nook = this.nook = [], shelf = this.shelf = []; for (let i = 0; i < count; i++) { const y = P[i * 3 + 1], ny = N[i * 3 + 1]; if (y < -27 || ny < 0.1) continue; const b = C[i * 4 + 2] / 255, sand = C[i * 4 + 3] / 255; if (y > -16 && ny > 0.55) top.push(i); if (b < 0.75 && y > -20) nook.push(i); if (ny > 0.7 && sand < 0.3 && y > -15) shelf.push(i); } }
+  plan() { const { P, N, C, count } = this.rock, top = this.top = [], nook = this.nook = [], shelf = this.shelf = []; for (let i = 0; i < count; i++) { const y = P[i * 3 + 1], ny = N[i * 3 + 1]; if (y < -27 || y > -3.2 || ny < 0.1) continue; const b = C[i * 4 + 2] / 255, sand = C[i * 4 + 3] / 255; if (y > -16 && ny > 0.55) top.push(i); if (b < 0.75 && y > -20) nook.push(i); if (ny > 0.7 && sand < 0.3 && y > -15) shelf.push(i); } }
   spot(k) { const L = k === 'urchin' ? this.nook : this.top; return L[this.r() * L.length | 0]; }
   // the right number of creatures of each kind: new ones start small, near their own; the hungriest go first
   crowd(all) {
@@ -39,14 +42,19 @@ export class Eco {
   live(you, open = false) {
     const s = this.s; let left = you * CLOCK; while (left > 1e-9) { const dt = Math.min(left, 0.1 * DAY); left -= dt; const d = dt / DAY; s.t += dt; const plank = 0.55 + 0.45 * s.kelp;
       if (!open) { let mouths = 0; for (const k of ALL) mouths += s.n[k] * KINDS[k].kg * KINDS[k].bite * clamp(1.15 - s.e[k], 0, 1); for (const f of this.items) { const share = this.items.length ? 1 / this.items.length : 1, eat = Math.min(f.kg, (mouths * share * Math.min(1, f.kg / 0.3 + 0.2) + f.kg * 0.02) * d); this.bite(f, eat); const kg = eat / Math.max(1e-9, mouths); for (const k of ALL) s.e[k] = clamp(s.e[k] + kg * KINDS[k].bite * clamp(1.15 - s.e[k], 0, 1) / 0.25, 0, 1); } }
-      const rot = Math.min(s.rot, (0.10 + 0.5 * s.rot) * d); s.rot -= rot; s.fert += rot * 0.10; s.fert *= Math.exp(-d / 9);
-      for (const k of ALL) { const K = KINDS[k], sea = s.n.urchin / 42, env = Math.min(1.12, K.nat * (k === 'urchin' ? clamp(s.kelp * 1.5 + s.turf * 0.4, 0.22, 1.1) : k === 'fish' ? plank + 0.15 : k === 'opal' ? 0.62 + 0.75 * s.turf : k === 'head' ? 0.55 + 0.45 * Math.min(1.5, sea) : k === 'bass' ? 0.5 + 0.5 * Math.min(1.4, s.n.fish / 100) : k === 'goby' ? (plank + 0.15) * (0.7 + 0.3 * Math.min(1.3, sea)) : 0.85 + 0.3 * s.turf) / Math.max(1, s.n[k])), crumbs = rot * (k === 'star' || k === 'crab' ? 1.2 : 0.3) / Math.max(1, s.n[k] * K.kg), net = (K.need * (env - 1) * d + crumbs * 0.25) / 0.25; s.e[k] = clamp(s.e[k] + net, 0, 1); const n = s.n[k], room = 1 - n / K.cap; s.n[k] = clamp(n + n * d * (0.055 * ss(0.5, 0.95, s.e[k]) * room - 0.050 * ss(0.28, 0.0, s.e[k])) - (k === 'urchin' ? n * d * (0.004 * (s.n.star / 20) + (open ? 0 : 0.0022 * s.n.head / 4)) : 0), K.low ?? 5, K.cap); if (open) for (const q of SWIM.includes(k) ? this.swim : this.walk) if (q.k === k) { q.e = clamp(q.e + net, 0, 1); q.size = Math.min(1, q.size + d * 0.016 * q.e); } }
-      // kelp grows on sunlight and what is dissolved in the water. Urchins live on the pieces it sheds; when those run short they walk out and eat the plants themselves
-      const drift = s.kelp * 0.9, want = s.n.urchin / KINDS.urchin.cap, out = this.ban = ss(0.05, 0.40, want - drift); s.kelp = clamp(s.kelp + d * (0.075 * s.kelp * (1 - s.kelp) * (0.35 + 0.65 * ss(0, 0.6, s.fert)) - 0.055 * out * want) + d * 0.002 * (1 - s.kelp), 0.02, 1); s.turf = clamp(s.turf + d * (0.05 * (ss(0, 0.8, s.fert) * 0.9 + 0.15 - s.turf) - 0.03 * out), 0.03, 1); s.coral = clamp(s.coral + d * 0.012 * ((0.25 + 0.75 * ss(0, 0.5, s.fert)) * (1 - 0.35 * ss(0.8, 1.6, s.fert)) - s.coral), 0.08, 1); }
+      const rot = Math.min(s.rot, (0.10 + 0.5 * s.rot) * d); s.rot -= rot; s.fert += rot * 0.10; const gone = s.fert * (1 - Math.exp(-d / 9)); s.fert -= gone;
+      for (const k of ALL) { const K = KINDS[k], sea = s.n.urchin / 42, env = Math.min(1.12, K.nat * (k === 'urchin' ? clamp(s.kelp * 1.5 + s.turf * 0.4, 0.22, 1.1) : k === 'fish' ? plank + 0.15 : k === 'opal' ? 0.62 + 0.75 * s.turf : k === 'head' ? 0.55 + 0.45 * Math.min(1.5, sea) : k === 'bass' ? 0.5 + 0.5 * Math.min(1.4, s.n.fish / 100) : k === 'goby' ? (plank + 0.15) * (0.7 + 0.3 * Math.min(1.3, sea)) : 0.85 + 0.3 * s.turf) / Math.max(1, s.n[k])), crumbs = rot * (k === 'star' || k === 'crab' ? 1.2 : 0.3) / Math.max(1, s.n[k] * K.kg), net = (K.need * (env - 1) * d + crumbs * 0.25) / 0.25; s.e[k] = clamp(s.e[k] + net, 0, 1); const n = s.n[k], room = 1 - n / K.cap; if (k !== 'urchin') s.n[k] = clamp(n + n * d * (0.055 * ss(0.5, 0.95, s.e[k]) * room - 0.050 * ss(0.28, 0.0, s.e[k])) + d * 0.004 * Math.max(0, (K.low ?? 5) - n), 0, K.cap); if (open) for (const q of SWIM.includes(k) ? this.swim : this.walk) if (q.k === k) { q.e = clamp(q.e + net, 0, 1); q.size = Math.min(1, q.size + d * 0.016 * q.e); } }
+      // what grows, the water, and everyone who is not one of the reef's own: web.js. When the pieces that kelp sheds run short, urchins walk out and eat the plants themselves
+      this.web.live(d, rot, gone); this.ban = ss(0.05, 0.45, s.n.urchin / 110 - s.kelp * 0.9); }
     this.items = this.items.filter(f => f.body || f.kg > 0.002 * f.kg0 && !(f.bare > 90)); const b = s.body; if (b) this.waste(b, you * RATE);
   }
-  // somebody eats some of it
-  bite(f, kg) { kg = Math.min(kg, f.kg); f.kg -= kg; if (f.body) { f.body.kg = f.kg; } this.s.rot += kg * 0.05; return kg; }
+  // ---------------- she and the tank, together ----------------
+  // what the map has to know of her: her length, and how much of a presence she is. One that is starving drifts about, a bored one swims the same small lap, a fat one is lazy
+  know(p) { const h = this.web.her, s = p?.s; if (!s || s.dead) { h.alive = false; h.act = h.hungry = 0; return h; } h.alive = true; h.L = s.L; h.body = p.body; h.act = ss(0.010, 0.065, p.fat) * (1 - 0.5 * ss(0.4, 0.95, s.dull)) * (1 - 0.3 * ss(0.17, 0.23, p.fat)); h.hungry = s.keep || s.whale ? 0 : ss(0.22, 0.02, p.full) * ss(0.20, 0.11, p.fat) * (1 - 0.6 * ss(0.6, 0.95, s.dull)); h.eat = (kg, k) => { const room = Math.max(0, FACTS.stomach * massOf(s.L) * 0.9 - s.gut); p.eat(Math.min(kg, room), MEAT[k][2]); }; return h; }
+  // both live on while nobody looks, a day of theirs at a time, so that what one does reaches the other. If she dies it stops there. Says how long it went on
+  side(p, you) { let t = 0; while (t < you - 1e-6) { const dt = Math.min(you - t, DAY / CLOCK); this.know(p); p.live(dt); if (p.passed) { this.waste_(p.passed); p.passed = 0; } const lived = p.s.dead ? clamp(p.s.dead.you, 0, dt) : dt; this.live(lived); t += lived; if (p.s.dead) { p.s.dead.you = t; this.know(p); break; } } return t; }
+  // somebody eats some of it. A good part goes back into the water, there and then
+  bite(f, kg) { kg = Math.min(kg, f.kg); f.kg -= kg; if (f.body) { f.body.kg = f.kg; } this.s.rot += kg * 0.22; if (kg > 0) this.web.manure(f.p[0], f.p[2], kg * 0.25); return kg; }
   // flesh first, then the soft skeleton: a shark's is cartilage, and goes too. The jaws, hard with mineral, and the teeth stay
   waste(b, d) { if (b.kg < 0.02 * b.kg0) { b.kg = 0; b.bare = (b.bare ?? 0) + d; if (b.bare > 21) { const j = b.pose; this.s.jaws.push({ name: b.name, L: b.L, p: j.p.slice(0, 3), f: j.f, u: j.u, t: this.s.t }); if (this.s.jaws.length > 5) this.s.jaws.shift(); this.s.body = null; this.items = this.items.filter(f => f.body !== b); this.sim.events.push({ k: 'jaws', name: b.name }); } } }
   // about how many of your days until only the jaws are left: a steady appetite, and rot that takes a share of what there is
@@ -64,9 +72,9 @@ export class Eco {
   dung(p, kg, v, L) { const s = 0.030 * L * (0.8 + 0.5 * this.r()); this.cloud(p, v, s, s * s * 6e-4, 1); this.crumb(p, kg, 2, 1, v, 0.02 * L); }
   // murk in the water: 0 blood, 1 dung
   cloud(p, v, s, b, kind) { this.mk.push({ p: [...p], o: [...p], v: [...v], s, b, kind, t: 0, k: this.r() }); if (this.mk.length > 90) this.mk.shift(); }
-  sink(f) { if (f.kg > 0.12 && !f.kind) { this.land(f.p, f.kg, f.s * 2.2, 'scrap'); return; } this.s.rot += f.kg; if (f.kind) this.s.fert += f.kg * 0.35; }
+  sink(f) { if (f.kg > 0.12 && !f.kind) { this.land(f.p, f.kg, f.s * 2.2, 'scrap'); return; } this.s.rot += f.kg; if (f.kind) this.s.fert += f.kg * 0.35; this.web.manure(f.p[0], f.p[2], f.kg * (f.kind ? 0.9 : 0.5)); }
   // what she passes while nobody is looking goes the same way
-  waste_(kg) { this.s.rot += kg * 0.6; this.s.fert += kg * 0.4 * 0.35; }
+  waste_(kg) { this.s.rot += kg * 0.6; this.s.fert += kg * 0.4 * 0.35; this.web.strew(kg); }
   // ---------------- one step, page open ----------------
   // k: how much faster than usual they move, for a week that goes by in seconds
   step(dt, k = 1) {
@@ -96,17 +104,17 @@ export class Eco {
   nigh(B, p) { let b = 0, bd = 1e9; for (let i = 0; i < 13; i++) { const d = (B[i * 3] - p[0]) ** 2 + (B[i * 3 + 1] - p[1]) ** 2 + (B[i * 3 + 2] - p[2]) ** 2; if (d < bd) { bd = d; b = i; } } return b; }
   // walk along the net of the rock's surface, downhill in distance to a smell, or wandering. Says how far it got
   along(q, v, dt, D) {
-    const { P, N, C, at, adj, len } = this.rock; let left = v * dt, done = 0; q.go = v; for (let g = 0; g < 6 && left > 0; g++) { const room = (1 - q.t) * q.len; if (left < room) { q.t += left / q.len; done += left; break; } left -= room; done += room; q.a = q.b; q.t = 0; let best = -1, bs = -1e9; const a = q.a, ja = a * 3; for (let i = at[a]; i < at[a + 1]; i++) { const b = adj[i], jb = b * 3; let s; if (D) s = -D[b]; else { const dx = P[jb] - P[ja], dz = P[jb + 2] - P[ja + 2], hx = P[q.home * 3] - P[ja], hz = P[q.home * 3 + 2] - P[ja + 2], far = hyp(hx, hz); if (P[jb + 1] < -22 || N[jb + 1] < 0) continue; s = (dx * Math.cos(q.h) + dz * Math.sin(q.h)) / (len[i] + 1e-3) + (far > 5 ? (dx * hx + dz * hz) / (far * len[i]) : 0) + 0.7 * this.r() - (q.k === 'urchin' ? C[b * 4 + 2] / 255 : 0) - C[b * 4 + 3] / 255 * (q.k === 'star' ? 0 : 0.5); } if (s > bs) { bs = s; best = b; q.nl = len[i]; } } if (best < 0) break; if (D && D[best] >= D[a]) break; if (!D) q.h += (this.r() - 0.5) * 0.9; q.b = best; q.len = q.nl; } return done;
+    const { P, N, C, at, adj, len } = this.rock; let left = v * dt, done = 0; q.go = v; for (let g = 0; g < 6 && left > 0; g++) { const room = (1 - q.t) * q.len; if (left < room) { q.t += left / q.len; done += left; break; } left -= room; done += room; q.a = q.b; q.t = 0; let best = -1, bs = -1e9; const a = q.a, ja = a * 3; for (let i = at[a]; i < at[a + 1]; i++) { const b = adj[i], jb = b * 3; let s; if (D) s = -D[b]; else { const dx = P[jb] - P[ja], dz = P[jb + 2] - P[ja + 2], hx = P[q.home * 3] - P[ja], hz = P[q.home * 3 + 2] - P[ja + 2], far = hyp(hx, hz); if (P[jb + 1] < -22 || P[jb + 1] > -2.6 || N[jb + 1] < 0) continue; s = (dx * Math.cos(q.h) + dz * Math.sin(q.h)) / (len[i] + 1e-3) + (far > 5 ? (dx * hx + dz * hz) / (far * len[i]) : 0) + 0.7 * this.r() - (q.k === 'urchin' ? C[b * 4 + 2] / 255 : 0) - C[b * 4 + 3] / 255 * (q.k === 'star' ? 0 : 0.5); } if (s > bs) { bs = s; best = b; q.nl = len[i]; } } if (best < 0) break; if (D && D[best] >= D[a]) break; if (!D) q.h += (this.r() - 0.5) * 0.9; q.b = best; q.len = q.nl; } return done;
   }
   // the fish lead lives of their own: shoal.js
   shoal(dt, k) { this.lives.step(dt, k); }
   // a sheephead has cracked an urchin: bits of it drift about, and whoever is quick gets some
-  broken(u) { const i = this.walk.indexOf(u); if (i < 0) return; this.walk.splice(i, 1); this.s.n.urchin = Math.max(5, this.s.n.urchin - 0.15); const kg = 0.4 * KINDS.urchin.kg * u.size; this.crumb([u.p[0] + u.n[0] * 0.1, u.p[1] + u.n[1] * 0.1, u.p[2] + u.n[2] * 0.1], kg, 7, 0, [0, 0.12, 0], 0.07); this.cloud([u.p[0], u.p[1] + 0.1, u.p[2]], [0, 0.03, 0], 0.05, 1.2e-6, 1); }
+  broken(u) { const i = this.walk.indexOf(u); if (i < 0) return; this.walk.splice(i, 1); this.web.dab('urchin', u.p[0], u.p[2], 3, -0.012); const kg = 0.4 * KINDS.urchin.kg * u.size; this.crumb([u.p[0] + u.n[0] * 0.1, u.p[1] + u.n[1] * 0.1, u.p[2] + u.n[2] * 0.1], kg, 7, 0, [0, 0.12, 0], 0.07); this.cloud([u.p[0], u.p[1] + 0.1, u.p[2]], [0, 0.03, 0], 0.05, 1.2e-6, 1); }
   // and a bass has caught a small fish
-  taken(o) { const i = this.swim.indexOf(o); if (i < 0) return; this.swim.splice(i, 1); this.s.n[o.k] = Math.max(KINDS[o.k].low, this.s.n[o.k] - 1); }
+  taken(o) { const i = this.swim.indexOf(o); if (i < 0) return; this.swim.splice(i, 1); this.s.n[o.k] = Math.max(0, this.s.n[o.k] - 1); }
   // ---------------- in words ----------------
   get count() { const n = {}; for (const k of ALL) n[k] = Math.round(this.s.n[k]); n.swim = SWIM.reduce((a, k) => a + (k === 'goby' ? 0 : n[k]), 0); return n; }
   // how well it is doing altogether, 0 to 1
-  get rich() { const s = this.s; let a = 0; for (const k of ALL) a += s.n[k] / KINDS[k].cap; return clamp(a / ALL.length * 0.6 + s.kelp * 0.2 + s.coral * 0.2, 0, 1); }
+  get rich() { const s = this.s; let a = 0; for (const k of ALL) if (k !== 'urchin') a += s.n[k] / KINDS[k].cap; return clamp(a / (ALL.length - 1) * 0.5 + s.kelp * 0.25 + s.coral * 0.25, 0, 1); }
   away(now = Date.now()) { const s = this.s, you = clamp((now - (s.last ?? now)) / 1000, 0, 400 * DAY); this.live(you); s.last = now; this.crowd(); return you; }
 }
