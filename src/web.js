@@ -9,7 +9,8 @@
 // The chain is the one described from False Bay after its white sharks left (Hammerschlag and others 2025) and from the kelp forests of
 // southern California (Eisaguirre and others 2020). The rates are this tank's own: set so that weeks of its time are enough to see it.
 import { DIM } from './dim.js';
-import { BOWL } from './rock.js';
+import { BOWL, ISLE } from './rock.js';
+import { Garden } from './garden.js';
 const { A } = DIM, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, hyp = Math.hypot;
 export const G = 48, CELL = 2 * A / G, FIELDS = ['kelp', 'turf', 'coral', 'slime', 'devil', 'urchin', 'fear', 'dung', 'haunt'];
 const TOP = { kelp: 1, turf: 1, coral: 1, slime: 1, devil: 1, urchin: 6, fear: 1, dung: 4, haunt: 2 };                 // the largest value each can take: a patch is stored in one byte
@@ -49,7 +50,7 @@ export class Web {
     // no two patches are quite alike: one suits weed, the next corals, a third has more holes for urchins
     { const v = (x, z, a, b) => 0.5 + 0.25 * Math.sin(x * 0.31 + a) * Math.cos(z * 0.27 + b) + 0.25 * Math.sin(x * 0.13 - z * 0.19 + a * 2.3 + b); this.sort = [0, 1, 2].map(i => Float32Array.from({ length: n }, (_, c) => { const [x, z] = this.mid(c); return 0.55 + 0.9 * v(x, z, 1.7 + i * 2.1, 0.4 + i * 1.3); })); }
     this.next = this.on.map(c => { const i = c % G, j = c / G | 0, o = []; if (i > 0) o.push(c - 1); if (i < G - 1) o.push(c + 1); if (j > 0) o.push(c - G); if (j < G - 1) o.push(c + G); return o.filter(q => Y[q] > -46 && this.can[q] > 0.05); });
-    this.f = {}; for (const k of FIELDS) this.f[k] = new Float32Array(n); this.a = new Float32Array(n); this.du = new Float32Array(n); this.guard = new Float32Array(n); this.news = []; this.press = 0; this.her = { L: 1.4, act: 0, body: 14, alive: false }; this.open_(); this.turn = 1;
+    { const N = this.near = Array.from({ length: n }, () => []); this.on.forEach((c, i) => { N[c] = this.next[i]; }); for (let c = 0; c < n; c++) if (!N[c].length) { const i = c % G, j = c / G | 0; N[c] = [i > 0 ? c - 1 : -1, i < G - 1 ? c + 1 : -1, j > 0 ? c - G : -1, j < G - 1 ? c + G : -1].filter(q => q >= 0); } } this.out = new Float32Array(n); this.f = {}; for (const k of FIELDS) this.f[k] = new Float32Array(n); this.a = new Float32Array(n); this.du = new Float32Array(n); this.guard = new Float32Array(n); this.news = []; this.press = 0; this.her = { L: 1.4, act: 0, body: 14, alive: false }; { const old = s.t > 3 * 86400; this.open_(); this.garden = new Garden(this, BOWL, ISLE); this.garden.open(s.web, old); } this.turn = 1;
   }
   cell(x, z) { return clamp((z + A) / CELL | 0, 0, G - 1) * G + clamp((x + A) / CELL | 0, 0, G - 1); }
   mid(c) { return [((c % G) + 0.5) * CELL - A, ((c / G | 0) + 0.5) * CELL - A]; }
@@ -59,7 +60,7 @@ export class Web {
     const seed = Math.random() * 1e9 | 0, q = s.web = { v: 1, seed, day: Math.floor(s.t / 86400), acc: 0, gate: true, w: { nut: 0.25, bloom: 0.12, air: 0.97 }, n: { seven: 0.3, ray: 2.4, lobster: 7, sun: 1, octo: 0, turtle: 0, mola: 0, jelly: 3, pilot: 0, remora: 0 }, stay: {}, school: 0.8, f: {}, log: [], seen: {}, hist: '' }; this.hist = []; this.past = [];
     for (const c of this.on) { const [x, z] = this.mid(c), u = 0.5 + 0.28 * Math.sin(x * 0.21 + z * 0.13 + seed) + 0.28 * Math.sin(z * 0.27 - x * 0.09 + seed * 0.7), m = v => clamp(v * (0.45 + 1.1 * u), 0.02, 1); f.kelp[c] = m(s.kelp) * this.kin[c]; f.turf[c] = m(s.turf); f.coral[c] = m(s.coral); f.slime[c] = 0.02; } let S = 0; for (const c of this.on) S += this.a[c] = this.kin[c] * (0.2 + f.kelp[c]); for (const c of this.on) f.urchin[c] = s.n.urchin * this.a[c] / S; this.sum(); void q;
   }
-  pack() { const w = this.s.web; for (const k of FIELDS) { const u = new Uint8Array(G * G); for (let c = 0; c < G * G; c++) u[c] = Math.round(clamp(this.f[k][c] / TOP[k], 0, 1) * 255); w.f[k] = b64(u); } w.hist = b64(Uint8Array.from(this.hist)); w.past = b64(Uint8Array.from(this.past)); return w; }
+  pack() { const w = this.s.web; for (const k of FIELDS) { const u = new Uint8Array(G * G); for (let c = 0; c < G * G; c++) u[c] = Math.round(clamp(this.f[k][c] / TOP[k], 0, 1) * 255); w.f[k] = b64(u); } w.hist = b64(Uint8Array.from(this.hist)); w.past = b64(Uint8Array.from(this.past)); this.garden.pack(); return w; }
   get n() { return this.s.web.n; } get water() { return this.s.web.w; } get gate() { return this.s.web.gate; } set gate(v) { this.s.web.gate = !!v; this.say(v ? 'open' : 'shut'); }
   // whole animals, for whoever has to draw or count them
   many(k) { return Math.round(this.n[k]); }
@@ -92,8 +93,8 @@ export class Web {
   step(d) {
     const { f, s, on, a, du, guard } = this, w = s.web, n = w.n, q = w.w, r = this.rule, { sun, warm, rise } = this.climate(), gate = w.gate ? 1 : 0, U = s.n.urchin, green = q.bloom;
     // --- the water ---
-    const eat = 0.07 * s.kelp + 0.03 * s.turf + 0.20 * green; q.nut += d * (gate * (0.09 * (0.20 + 0.18 * rise - q.nut)) - (1 - gate) * 0.010 * q.nut + 0.012 - eat * q.nut); q.nut = clamp(q.nut, 0.02, 3);
-    q.bloom = clamp(q.bloom + d * (green * ((0.30 + 0.16 * sun) * q.nut / (q.nut + 0.55) - 0.115 - 0.10 * green - 0.035 * w.school - gate * 0.02) + 0.0025), 0.02, 1.6);
+    const eat = 0.07 * s.kelp + 0.03 * s.turf + 0.20 * green; q.nut += d * (gate * (0.09 * (0.20 + 0.18 * rise - q.nut)) - (1 - gate) * 0.010 * q.nut + 0.012 - (eat + 0.05 * this.garden.clears) * q.nut); q.nut = clamp(q.nut, 0.02, 3);
+    q.bloom = clamp(q.bloom + d * (green * ((0.30 + 0.16 * sun) * q.nut / (q.nut + 0.55) - 0.115 - 0.10 * green - 0.035 * w.school - 0.030 * this.garden.filter - gate * 0.02) + 0.0025), 0.02, 1.6);
     const foul = 0.42 * ss(0.55, 1.35, green) + 0.45 * Math.min(1, s.rot / this.scale / 1.6) + 0.12 * this.slime; q.air += (clamp(1 - foul * (gate ? 1 : 1.2), 0.1, 1) - q.air) * (1 - Math.exp(-d / 0.8)); const gasp = ss(0.62, 0.30, q.air);
     // --- the middle of the chain: who fears her, and who fears them ---
     n.seven = clamp(n.seven + d * (gate * 0.11 * (1 - r) ** 2 * (1 - n.seven / 5) - n.seven * (0.42 * r * r + 0.012)), 0, 5); n.ray = clamp(n.ray + d * (gate * 0.10 * (1 - 0.55 * r) * (1 - n.ray / 9) - n.ray * (0.014 * r + 0.012 * n.seven + 0.006)), 0, 9); const press = clamp(0.22 * n.seven + 0.07 * n.ray, 0, 1.5); let free = 0, room = 0; for (const c of on) { free += this.kin[c] * (1 - 0.94 * f.fear[c]); room += this.kin[c]; } free /= room; const crowd = press / (0.22 + free), held = this.press = crowd * free;
@@ -107,8 +108,8 @@ export class Web {
     const larder = clamp(0.95 * s.kelp + 0.40 * s.turf + 0.3 * this.devil, 0.22, 1), left = 1 - U / URCHINS;
     // --- what grows ---
     const feed = clamp(0.40 + 0.75 * ss(0, 0.9, s.fert / this.scale * 1.1 + 0.8 * q.nut), 0, 1.15), dim = Math.exp(-1.15 * Math.max(0, green - 0.15)); for (const c of on) {
-      const L = this.lit[c] * dim, K = Math.max(0.02, this.kin[c]), m = f.dung[c], k = f.kelp[c], t = f.turf[c], g = f.coral[c], z = f.slime[c], v = f.devil[c], u = f.urchin[c], G_ = clamp(guard[c], 0, 1), T_ = (u * this.per) ** 2, out = T_ / (T_ + 1) * (1 - 0.86 * G_), can = this.can[c];
-      f.urchin[c] = clamp(u + du[c] + d * (u * (0.062 * larder * left - 0.085 * G_ - 0.004) + 0.0030 * this.kin[c] / this.per), 0, 6); f.dung[c] = Math.max(0, m * (1 - 0.16 * d)); f.haunt[c] *= 1 - d / 22; f.fear[c] += (r * this.route(c) - f.fear[c]) * (1 - Math.exp(-d / 5));
+      const L = this.lit[c] * dim, K = Math.max(0.02, this.kin[c]), m = f.dung[c], k = f.kelp[c], t = f.turf[c], g = f.coral[c], z = f.slime[c], v = f.devil[c], u = f.urchin[c], G_ = clamp(guard[c], 0, 1), T_ = (u * this.per) ** 2, out = this.out[c] = T_ / (T_ + 1) * (1 - 0.86 * G_), can = this.can[c];
+      f.urchin[c] = clamp(u + du[c] + d * (u * (0.062 * larder * left - 0.085 * G_ - 0.004) + 0.0030 * this.kin[c] / this.per), 0, 6); f.dung[c] = Math.max(0, m * (1 - (0.16 + 0.10 * this.garden.sweeps) * d)); f.haunt[c] *= 1 - d / 22; f.fear[c] += (r * this.route(c) - f.fear[c]) * (1 - Math.exp(-d / 5));
       f.kelp[c] = clamp(k + d * (0.24 * k * (1 - k / K) * (0.30 + 0.70 * L) * (0.30 + 0.70 * feed + 0.15 * m) * (0.75 + 0.5 * rise) - 0.040 * k - 0.32 * out * k / (k + 0.10) - 0.06 * z * k - 0.06 * v * k + 0.0045 * K * (0.3 + s.kelp) * (1 - out)), 0, K);
       f.turf[c] = clamp(t + d * (0.060 * (can * this.sort[0][c] * L * (0.35 + 0.6 * feed + 0.25 * Math.min(1, m)) * (1 - 0.35 * k) * (1 - 0.75 * v) - t) - 0.22 * out * t - 0.030 * Math.round(n.turtle) * t - 0.05 * z * t), 0.01, 1);
       const rich = clamp(0.30 * m + 0.42 * Math.max(0, q.nut - 0.35), 0, 1.2); f.slime[c] = clamp(z + d * (0.55 * (z + 0.006) * (1 - z) * rich * (0.4 + 0.6 * L) * can - z * (0.075 + 0.10 * out + 0.006 * s.n.opal + 0.05 * Math.round(n.turtle))), 0, 1);
@@ -116,11 +117,11 @@ export class Web {
       f.devil[c] = clamp(v + d * (v * (0.23 * (1 - v) * (0.45 + 0.55 * L) * can * (1 - 0.85 * ss(0.25, 0.8, k)) * (1.25 - 0.7 * warm) - 0.045 - 0.03 * out)), 0, 1); if (f.devil[c] < 0.004) f.devil[c] = 0;
     }
     // devil weed sheds bits that take hold next door
-    if (this.devil > 0) on.forEach((c, i) => { if (f.devil[c] > 0.25) for (const o of this.next[i]) if (f.devil[o] < 0.05 && f.kelp[o] < 0.5 * this.kin[o] + 0.1) f.devil[o] = Math.min(1, f.devil[o] + 0.010 * d); }); this.sum(); this.stories();
+    if (this.devil > 0) on.forEach((c, i) => { if (f.devil[c] > 0.25) for (const o of this.next[i]) if (f.devil[o] < 0.05 && f.kelp[o] < 0.5 * this.kin[o] + 0.1) f.devil[o] = Math.min(1, f.devil[o] + 0.010 * d); }); this.sum(); this.garden.live(d); this.stories();
   }
   // once a day: the things that come by chance
   dawn(day) {
-    const s = this.s, w = s.web, n = w.n, q = w.w, r = this.rule, h = this.her, { warm, storm } = this.climate(), g = w.gate, p = i => dice(w.seed, day, i), hit = (i, c) => p(i) < c; this.mark();
+    const s = this.s, w = s.web, n = w.n, q = w.w, r = this.rule, h = this.her, { warm, storm } = this.climate(), g = w.gate, p = i => dice(w.seed, day, i), hit = (i, c) => p(i) < c; this.garden.dawn(day, p, g); this.mark();
     // a storm tears at the shallow kelp and stirs everything up
     if (hit(1, 0.030 * storm)) { const L = this.on.filter(c => this.lit[c] > 0.5), [x, z] = this.mid(L[p(2) * L.length | 0]), a = 0.45 + 0.4 * p(4); this.dab('kelp', x, z, 14, a, true); this.dab('devil', x, z, 14, a, true); this.dab('slime', x, z, 20, 0.8, true); q.bloom *= 0.7; q.air = Math.min(1, q.air + 0.2); this.sum(); this.say('storm', x, z); }
     if (g && hit(5, 0.016 * (1.2 - 0.8 * s.kelp)) && this.devil < 0.02) { const L = this.on.filter(c => this.lit[c] > 0.45 && this.f.kelp[c] < 0.35); if (L.length) { const [x, z] = this.mid(L[p(6) * L.length | 0]); this.dab('devil', x, z, 3.5, 0.30); this.say('devil', x, z); } }
