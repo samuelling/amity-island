@@ -282,6 +282,9 @@ body[data-game=leap] #game .tip{top:43%}#game.tag .num,#game.tag .sub{left:0;rig
 .carded #game .quit,.carded #game .dash,.carded #game .stick,#game.over .dash,#game.over .stick{display:none!important}
 @media (max-height:500px){#game .num{font-size:44px}#game .sub{top:calc(var(--t,12px) + 50px)}#game .end{bottom:12px;padding:14px 18px}#game .end>b{font-size:36px}#game .dash{width:92px;height:92px;bottom:20px}}
 #log .recs li{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;padding:11px 0 10px}#log .recs li span{font-size:15px;font-weight:650}#log .recs li b{font-size:24px;font-weight:780;font-stretch:112%;font-variant-numeric:tabular-nums}#log .recs li small{grid-column:1/-1}
+/* a postcard, held up before it is sent */
+body.posting #game{visibility:hidden}body.posting #game .end{pointer-events:none}
+#post{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:rgba(4,14,22,.72);padding:max(16px,var(--t,16px)) 14px max(16px,var(--b,16px));animation:rise .26s cubic-bezier(.2,.8,.2,1)}#post>div{display:grid;gap:14px;justify-items:center}#post img{display:block;max-width:min(920px,calc(100vw - 28px));max-height:calc(100dvh - 130px);box-shadow:0 20px 60px rgba(0,0,0,.5);transform:rotate(-.8deg)}#post .go_{display:flex;gap:8px}#post .b{min-height:46px;font-size:16px;padding:0 18px}#post .b:not(.q){background:var(--coat)}
 /* a tablet: the same, in the middle */
 @media (min-width:760px) and (min-height:501px){.hand:not([data-sec=adopt]) #panel{left:50%;right:auto;width:600px;transform:translate(-50%,var(--pull,0));padding-left:0;padding-right:0}.hand #label h1{--h:32px}.hand #label p{font-size:16px}.hand #gauges{max-width:300px}.hand #gauges div{font-size:13.5px}.hand #body{max-height:240px}.hand #about{place-items:center}.hand #about>div{padding:32px 36px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -299,7 +302,7 @@ body[data-game=leap] #game .tip{top:43%}#game.tag .num,#game.tag .sub{left:0;rig
 </div>
 <nav id="views" class="ui" aria-label="Look from"></nav>
 <p id="hint" class="ui"></p>
-<div id="eye" class="ui"><button id="what" aria-haspopup="dialog">What?</button><div id="rest"><button id="other"></button><button id="snd" aria-pressed="false">Sound</button><button id="slow" aria-pressed="false">Slow motion</button><button id="nud" hidden>Notifications</button><button id="pic">Save picture</button><button id="hide">Hide</button></div><button id="more" aria-label="More" aria-expanded="false">More</button></div>
+<div id="eye" class="ui"><button id="what" aria-haspopup="dialog">What?</button><div id="rest"><button id="other"></button><button id="snd" aria-pressed="false">Sound</button><button id="slow" aria-pressed="false">Slow motion</button><button id="dim" aria-pressed="false" hidden>Lights out</button><button id="nud" hidden>Notifications</button><button id="pic">Postcard</button><button id="hide">Hide</button></div><button id="more" aria-label="More" aria-expanded="false">More</button></div>
 <div id="tag" class="ui" role="status"><b></b><span></span></div>
 <a id="mega" class="ui" href="https://megazine.org/" target="_blank" rel="noopener" aria-label="A MEGAzine production">a <b>MEGA<i>zine</i></b> production</a>
 <aside id="shop" class="ui" aria-label="Every number"></aside>
