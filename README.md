@@ -116,7 +116,8 @@ water (nutrients, plankton, oxygen) and the numbers of everything that swims or 
   them. None of it harms the shark: the reef pays first. The gate to the sea lets new kinds in, and mates, and now and then a weed nobody wants. You can plant
   kelp, scrub a patch, and take out what you touch.
 
-A new pup starts with some 25 kinds. Well kept for a year of the shark's, 45 to 54 live there; neglected, it falls back to rock, urchins and slime. The rates are this
+A new pup starts with some 25 kinds and kelp on half the ground there is for it. Fed and played with once a day for two months, it has 49 and four fifths. With six fish
+too many thrown in every day the oxygen is down to three quarters by then and falling, and once the shark is gone the kelp is grazed to a fiftieth within a month. The rates are this
 tank's own, set so that a few weeks of its time are enough to see the change. *Tank log* counts everybody, says for each kind what it eats and what it needs, and draws
 the last months of the water: oxygen, nutrients, plankton, how far one can see, warmth.
 
@@ -157,7 +158,7 @@ two a day and none at night unless you say otherwise. All of it happens on the d
 Grey reef sharks at one atoll were worked out to drop up to 51 kg of nitrogen a day (Williams 2018, corrected 2019).
 
 **After she dies** she sinks into the sand bowl and is eaten. A 28 kg body is bare in five or six of your days and gone but for the jaws in nine; a
-640 kg one takes three weeks. That is slow for a carcass, on purpose. On the deep-sea floor one of 28 kg usually lasts about three days, but
+640 kg one takes four weeks. That is slow for a carcass, on purpose. On the deep-sea floor one of 28 kg usually lasts about three days, but
 scavengers are put off by shark, and one 23 kg shark went at 0.4 kg a day (figures gathered by Higgs 2014). The skeleton is only cartilage and goes
 too. While you watch, they eat in turns. A fish finds a stretch where nobody else is, comes in slantwise, tugs, backs off and makes room; crabs and
 bat stars draw up along her side by side. The next shark swims over what is left.
