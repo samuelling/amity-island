@@ -24,6 +24,7 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     private(set) var web: Web?
     private let hand = Hand()
     private var stops: [Date] = []
+    private var guest: String?
 
     private override init() {
         super.init()
@@ -72,7 +73,8 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     private func greeting() -> String {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))"
-        let hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count]
+        var hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count]
+        if let guest, stops.isEmpty { hello["first"] = guest }
         guard let data = try? JSONSerialization.data(withJSONObject: hello) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }
@@ -99,6 +101,14 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     }
     @objc nonisolated private func reset(_ n: Notification) { Task { @MainActor in Tank.shared.up(lost: true) } }
 
+    /// A friend's shark, sent as a link: amityisland://shark/<letters>. The page may still be on its way.
+    func visit(_ url: URL) {
+        let code = url.lastPathComponent
+        guard url.host == "shark", code.count < 400, !code.isEmpty, code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }) else { return }
+        guest = code
+        say("window.JAWZ && (window.ready ? JAWZ.visit('\(code)') : (JAWZ.first = '\(code)'))")
+    }
+
     func say(_ script: String) { web?.evaluateJavaScript(script, completionHandler: nil) }
 
     // MARK: what the page asks
@@ -114,6 +124,10 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
             let want = m["on"] as? Bool ?? false
             Task { @MainActor in let on = await Nudge.shared.ask(want); say("window.JAWZ && JAWZ.nudged && JAWZ.nudged(\(on))") }
         case "nudges": Nudge.shared.set(m["list"] as? [[String: Any]] ?? [])
+        case "link": if let u = (m["url"] as? String).flatMap(URL.init(string:)), u.host == "linglab.org" { offer([m["text"] as? String ?? "", u]) }
+        case "meet-on": if let c = m["code"] as? String { Meet.shared.on(code: c, name: m["name"] as? String ?? "") }
+        case "meet-off": Meet.shared.off()
+        case "meet-took": Meet.shared.took()
         case "again": again()
         default: break
         }
@@ -121,10 +135,15 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
 
     /// A picture, or the table of her lessons.
     private func share(_ text: String, as name: String) {
-        guard let data = Data(base64Encoded: text), let web, let from = web.window?.rootViewController, from.presentedViewController == nil else { return }
+        guard let data = Data(base64Encoded: text) else { return }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(String((name as NSString).lastPathComponent.suffix(80)))
         guard (try? data.write(to: file, options: .atomic)) != nil else { return }
-        let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        offer([file])
+    }
+
+    private func offer(_ what: [Any]) {
+        guard let web, let from = web.window?.rootViewController, from.presentedViewController == nil else { return }
+        let sheet = UIActivityViewController(activityItems: what, applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = web                      // an iPad hangs it from the three dots
         sheet.popoverPresentationController?.sourceRect = CGRect(x: web.bounds.maxX - 40 - web.safeAreaInsets.right, y: web.safeAreaInsets.top + 34, width: 1, height: 1)
         from.present(sheet, animated: true)

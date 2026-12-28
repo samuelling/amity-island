@@ -19,8 +19,9 @@ struct JawzApp: App {
             .preferredColorScheme(.dark)
             .statusBarHidden(true)
             .persistentSystemOverlays(.hidden)                    // the home bar fades while there is only something to watch
+            .onOpenURL { Tank.shared.visit($0) }                  // a friend's shark
         }
         // on the way out her books are closed, and the reminders worked out if there are to be any; in front again, the sound is seen to
-        .onChange(of: phase) { _, now in if now == .active { Nudge.shared.back(); Tank.shared.up() } else { Tank.shared.down() } }
+        .onChange(of: phase) { _, now in if now == .active { Nudge.shared.back(); Tank.shared.up() } else { Tank.shared.down(); if now == .background { Meet.shared.off() } } }
     }
 }
