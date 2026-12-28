@@ -68,6 +68,24 @@ hollow, and she returns to it when she is hungry, also while the page is closed.
 share. What is made up is how she lines up on it: she needs a run of three lengths to come in straight. At the real ones there were up to 40 sharks at once, and
 the small ones kept their distance.
 
+**Be the shark** (`src/race.js`, `src/leap.js`, `src/games.js`). Eleven hoops stand round the island, 239 m in all. You point, and her own muscles and reflexes do the
+rest: a bend is as wide as her body makes it, and a sprint lasts six and a half seconds, after which she needs eleven to get her wind back. A hoop gives her some of it. The first
+rival is a wild one that never misses. After that it is whoever was fastest at her size, as a ghost on the way it really took. A hand that is a third of a second late gets a pup round
+in 94 seconds and a grown one in 57. For the big leap you pull a board shaped like a seal. She follows from far below, the deeper the longer you hold on, until she has seen that it is a
+board. Let go, and how high she gets is what her muscles and her weight make of it: 0.8 to 0.9 m for a pup, 1.6 to 2.6 m for one of 4 to 5 m, at the snout. Records are kept by size, with
+the name of the shark, and stay when she is gone.
+
+**Lights out** (`dim` in `src/care.js`). The only light left is what plankton give off where something moves, as dinoflagellates do. How bright each thing glows follows how fast it goes.
+
+**What washes in** (`src/flotsam.js`, `src/drift.js`). With the gate open, the tide pushes something in through the pipe every few days, and it comes up from 27 m down like a cork. All of it floats
+on its own weight and lift in the same water as everything else. The barrel is on a rope. She takes the rope in her mouth and pulls, the barrel pulls back at up to a sixth of her weight, she gets it
+one to four meters under, and when she lets go it leaves the water at up to 3 m/s. The crate gives way after a few knocks, or after one if she comes from below, and lets out twenty bath ducks. A shark of three meters or
+more takes a duck the way she would take a seal, and lets go of it in the air. It happened much like that: on 10 January 1992 a container with 28,800 bath toys went over the side in the
+North Pacific, and where they turned up on the beaches of Alaska was used to test a model of the currents ([Ebbesmeyer & Ingraham 1994](https://doi.org/10.1029/94EO01056), read as an
+abstract). The bottles have letters in them. Those from your own sharks at sea say where they are, and that is where white sharks of their size are at that time of the year. The rest is made up.
+
+**Postcards** (`src/postcard.js`). A photo of her as she is, with the name of the place in block letters and a postmark with the day.
+
 **What she wants** (`src/pet.js`, `src/toys.js`). Hungry, she swims laps at the top where fish came from last. Full, after about six helpings, she lets
 them sink. A ball, a hanging bed of kelp, a hoop, a light in the dark, a fish on a string and the school hold her interest for a
 minute or two each and win it back with rest. A fish frozen in ice floats and thaws in three minutes, or cracks sooner if she tries her teeth on it. One
@@ -220,16 +238,16 @@ steep change of course she rolls and bends into it.
 surface beats her threshold for that light, distance and size; each glimpse is noisy, and a simple tracker guesses where the seal will be by the
 time she could reach it. The run-up, the speed at the surface and the height of the breach come from her muscles. Seals glance down now and then
 and feel the water she shoves ahead of her; one that notices in time jinks. Their loops keep to deep water, and she leaves alone what swims over
-the reef, where she could not come up from the dark. In eight hours of simulated hunting in calm water, with the reef in the tank, she struck 344
-times and caught 171 (50%; give or take 5), at 4.3 m/s on average. At Seal Island, wild sharks caught 47% (Martin 2005). How watchful the seals are
+the reef, where she could not come up from the dark. In eight hours of simulated hunting in calm water, with the reef in the tank, she struck 383
+times and caught 166 (43%; give or take 5), at 4.2 m/s on average. At Seal Island, wild sharks caught 47% (Martin 2005). How watchful the seals are
 was fitted to that figure, so it is not a prediction. (`node test/measure.mjs hunt` with 9000 and 9100 after it, four hours each.)
 
 **Chum and smell** (`src/scent.js`). A bucket of chum and a hung bag of fish become parcels of juice carried by the same water that moves everything
 else: a slow current, the slosh, passing bodies. Each spreads and thins until it is below what a shark's nose can register. She has two nostrils and
 no other knowledge of where the source is. She turns to the side that smells it first if the other follows within about half a second, swims up the
 current while she smells it, turns back when she loses it, then casts from side to side. The rules come from experiments on smaller sharks, mostly
-smooth dogfish; how a white shark does it has not been tested. Started 28 m down-current, she found the bait in 52 of 60 tries, in 48 of 60 with one
-nostril plugged, in 44 of 60 in still water, and in 3 of 20 with her lateral line switched off.
+smooth dogfish; how a white shark does it has not been tested. Started 28 m down-current, she found the bait in 17 of 20 tries, in 18 with one
+nostril plugged, in 15 in still water, in 6 with her lateral line switched off, and never when there was none.
 
 **The water** (`src/slosh.js`). The surface is a sum of 20,736 natural modes of a square tank, each an exact
 oscillator, so waves have the right speed, bounce off the glass, and drive the right flow underneath. Tilting
@@ -289,7 +307,7 @@ The 48 papers it leans on most are listed on the page itself, under *What?*, eac
 ## Working on it
 
     python3 -m http.server          # then open http://localhost:8000
-    npm test                        # water against theory; swimming, hunting, smell, growth and hunger against field and lab numbers; lessons, toys and foods; whale and tuna; the reef's books; the gulls. About a quarter of an hour
+    npm test                        # water against theory; swimming, hunting, smell, growth and hunger against field and lab numbers; lessons, toys and foods; whale and tuna; the reef's books; the gulls; the games; what washes in. About half an hour
     node test/measure.mjs           # every number quoted above
     python3 tools/sculpt.py /tmp/out 0.0010 shark ; python3 tools/skin.py assets ; python3 tools/reef.py assets ; python3 tools/seal.py assets ; python3 tools/fish.py assets ; python3 tools/ground.py assets ; python3 tools/people.py assets ; python3 tools/people.py assets crowd ; python3 tools/gull.py assets ; python3 tools/whale.py assets ; python3 tools/sounds.py assets
     python3 tools/shots.py out.jpg '[{"step":3}]' 1280 760       # headless stills; add --pet, --phone (393 852) or --webkit (Safari's engine)

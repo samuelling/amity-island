@@ -1,6 +1,6 @@
-# App Store listing, version 1.0
+# App Store listing, version 1.1
 
-Sent to Apple on December 25, 2026, with build 2612260002.
+Not sent to Apple yet. Version 1.0 went on December 25, 2026, with build 2612260002; its text is in the history of this file.
 
 Pictures are in `iphone` (1320 × 2868, the 6.9-inch slot), `iphone-6.3` (1206 × 2622, the one App Store Connect opens with) and `ipad` (2752 × 2064), numbered in the order they appear. They are the app's own page at those sizes: `python3 store/shots.py iphone`, the same for `ipad`, then `python3 store/frame.py`. The scenes and the words over them are in `scenes.json`.
 
@@ -27,13 +27,31 @@ Pictures are in `iphone` (1320 × 2868, the 6.9-inch slot), `iphone-6.3` (1206 �
 
 A shark hunts seals and bites, and there is blood in the water, which is most of what the simulator is for: cartoon or fantasy violence, frequent. The pet can starve and be eaten by the reef: horror or fear, infrequent. Everything else: none or no. No web access, no chat, no ads, no purchases, no user content. Apple makes that 13+ (12+ in Brazil, South Korea and Vietnam).
 
+## What's new
+
+The tank has grown, and it is alive.
+
+An island, a tank 160 meters wide, and a reef that gains and loses kinds, depending on how you look after it. There are 58.
+
+A gate to the sea. Mates come in through it, and a grown shark can have pups. One of them can stay, with traits somewhere between its parents'. Hold two iPhones together, and your shark meets a friend's.
+
+Be the shark: a race round the island, through eleven hoops, against the ghost of the best run.
+
+The big leap: pull a board cut like a seal over the deep water, let go, and see how high she comes.
+
+Things wash in: a barrel on a rope, a crate of bath ducks, letters in bottles.
+
+Lights out: everything that moves in the water glows.
+
+Postcards, a book of records, and you pick what the app tells you about, and when.
+
 ## Promotional text
 
-A white shark in a glass cube of sea water, 100 meters wide. Name her, feed her, teach her. Nobody animated her: she swims by physics, and she does get hungry.
+A white shark in a glass tank of sea water, 160 meters wide. Name her, feed her, race her round the island. Nobody animated her: she swims by physics, and she does get hungry.
 
 ## Description
 
-A white shark in a glass cube of sea water, 100 meters wide. She is yours to name, feed, teach and keep alive.
+A white shark in a glass tank of sea water, 160 meters wide, with a reef and an island in it. She is yours to name, feed, teach and keep alive, and so is the reef.
 
 Nobody animated her. Muscles pull on a jointed body, the water pushes back, and the way she swims is what comes of it. What she sees, smells and hears is worked out from what has been measured in sharks, and she decides from there.
 
@@ -41,19 +59,25 @@ YOUR SHARK
 Take in a newborn, 1.4 meters long, or one that is half grown or grown. A day for you is a week for her, and it goes on while you are away. She has her favorites, tires of the same thing every day, and does best on a mix. Well fed, she grows to more than four meters. From three on she can take big prey: seals, which she has to catch, and a dead whale that lasts her for days.
 
 PLAY
-Give her a ball, a hoop to swim through, a light to chase, a fish in a block of ice, or one hidden in the reef for her nose to find. With nothing to do for days, she goes off her food.
+Give her a ball, a hoop to swim through, a light to chase, a fish in a block of ice, or one hidden in the reef for her nose to find. With nothing to do for days, she goes off her food. Or be the shark yourself, in a race round the island. Or pull a board over the deep water, let go, and see how high she leaps.
 
 LESSONS
 Ring the bell and feed her, and after a while she comes when it rings. Then lower two lit panels with a fish behind one of them: shapes, bigger numbers, and bars so faint that you find out how well she sees. She learns from what she gets right and wrong, at her own pace, and her results are drawn as you go.
 
+FAMILY
+No two are alike: how bold, how playful, how fast they learn, how long they get. A grown shark that does well gets a visitor from the sea sooner or later, and a year of hers later there are pups. One can stay. Send the mother out to sea and call her back in when you like. Hold two iPhones together, and your shark meets a friend's.
+
 THE REEF
-It lives on light and on what she drops. Every fish, crab and starfish down there has its own errands. Tap one to see who it is and what it is doing.
+It starts out nearly bare. Fifty-eight kinds of weed, animals and birds can live here, and each settles, spreads, gets crowded out or dies out on its own, depending on her and on you. Every fish, crab and starfish down there has its own errands. Tap one to see who it is and what it is doing.
+
+THE GATE
+It lets new kinds in from the sea, and now and then something washes up through it: a barrel on a rope, a crate, a letter in a bottle.
 
 IF YOU FORGET HER
-She starves in one to three weeks of yours, and the reef eats her. If you like, your phone tells you when she is hungry.
+She starves in one to three weeks of yours, and the reef eats her. If you like, your phone tells you when she is hungry, or when something else in there needs you.
 
 THE SIMULATOR
-The other half. A grown shark hunts seals that slip off a raft, and leaps out of the water after them. Pour blood in the sea and she smells her way to it. Steer her yourself. Slide her skin off to see muscle, skeleton and nerves at work. Shove the tank and watch 540,000 tonnes of water slosh, or give it the Moon's gravity. At night the water lights up wherever she stirs it.
+The other half. A grown shark hunts seals that slip off a raft, and leaps out of the water after them. Pour blood in the sea and she smells her way to it. Steer her yourself. Slide her skin off to see muscle, skeleton and nerves at work. Shove the tank and watch 1.3 million tonnes of water slosh, or give it the Moon's gravity. At night the water lights up wherever she stirs it.
 
 HOW MUCH OF IT IS TRUE
 The numbers come from published measurements of white sharks, or of their relatives where nobody has measured one. What is a guess says so, number by number, and the papers are listed in the app.
@@ -68,18 +92,18 @@ great,virtual pet,aquarium,ocean,reef,seal,sea,fish tank,marine biology,whale,si
 
 A screen recording from an iPhone is attached. It starts on the home screen, opens the app, and goes through feeding, play, a lesson, time passing and the views.
 
-No sign-in, no purchases, no network use. The whole app is on the device and works in airplane mode.
+No sign-in, no purchases, and nothing goes to or comes from the internet. The whole app is on the device and works in airplane mode.
 
 What it is for: a virtual pet and a physics simulation of a white shark, for anyone from about 13 who likes animals, the sea or science. It is the same everywhere: no regional differences, no regulated field, and no material that belongs to somebody else. The animals, the reef, the sounds and the texts were made for this app; the typefaces are under the SIL Open Font License.
 
 To see it quickly:
 1. Open the app, give the shark a name, pick girl or boy and a size, and press the button. "Newborn" is the pet at its smallest; "Grown" can take big prey.
 2. Tap the water: a mackerel goes in, and she comes for it. "Feed" has the rest of the menu.
-3. "Play", "Learn", "Reef" and "Growth" are along the bottom. In "Learn", press "Ring the bell", or pick "Shapes" and "Lower the panels". In "Growth", "Let a week go by" shows how time passes.
-4. The three dots at the top right: reminders, sound, and "Open the simulator", which is the other half of the app. There, "Behavior" has the hunt and the leap, "Tank" the waves, gravity and night, and "Body" takes the skin off.
+3. "Play", "Learn", "Tank", "Family" and "Growth" are along the bottom. "Play" has "Race" (a thumb steers, Sprint speeds up) and "Big leap" (hold the board, then let go). In "Learn", press "Ring the bell", or pick "Shapes" and "Lower the panels". In "Growth", a year with the keepers shows how time passes.
+4. The three dots at the top right: notifications, sound, "Lights out", "Postcard", and "Open the simulator", which is the other half of the app. There, "Behavior" has the hunt and the leap, "Tank" the waves, gravity and night, and "Body" takes the skin off.
 5. "What?" at the top explains all of it, with the sources.
 
-What the app does with the device: it keeps the shark in a file of its own, knocks in the hand when she bites (haptics), keeps the screen lit while she is being watched, shares a picture or a table when you ask for it, and, only if you switch it on, sends at most three local reminders that she is hungry. The drawing is done with WebGL in a web view from files inside the app; nothing is loaded from the internet, and links open in Safari.
+What the app does with the device: it keeps the shark in a file of its own, knocks in the hand when she bites (haptics), keeps the screen lit while she is being watched, shares a picture or a table when you ask for it, and, only if you switch it on, sends local notifications about the topics you pick, at most two a day. Under "Family", "A friend's shark" finds a second iPhone that is held beside this one, over Bluetooth, the local network and Nearby Interaction, and only while that page is open; what goes across is the shark's name, size and traits. The drawing is done with WebGL in a web view from files inside the app; nothing is loaded from the internet, and links open in Safari.
 
 It draws a whole sea, so it asks something of the device. It settles on its own finer or coarser picture within a few seconds. Sound follows the silent switch.
 

@@ -9,7 +9,7 @@ const DAY = 86400, KEY = 'jawz.tell', AHEAD = 14, STEP = 0.1, { max, min, round,
 // k: its name in the books. t: what it is called on the page. u: how much it matters, when there are more than you want in one day
 export const TOPICS = [
   { g: 'her', t: 'The shark', L: [{ k: 'hungry', t: 'Hungry', u: 3 }, { k: 'thin', t: 'Getting thin', u: 6 }, { k: 'bored', t: 'Bored for days', u: 4 }, { k: 'danger', t: 'Close to starving', u: 9 }, { k: 'old', t: 'Very old', u: 7 }] },
-  { g: 'tank', t: 'The tank', L: [{ k: 'gasp', t: 'Oxygen running low', u: 6 }, { k: 'green', t: 'Water turning green', u: 3 }, { k: 'slime', t: 'Slime spreading', u: 3 }, { k: 'bare', t: 'Urchins stripping the rock', u: 4 }] },
+  { g: 'tank', t: 'The tank', L: [{ k: 'gasp', t: 'Oxygen running low', u: 6 }, { k: 'green', t: 'Water turning green', u: 3 }, { k: 'slime', t: 'Slime spreading', u: 3 }, { k: 'bare', t: 'Urchins stripping the rock', u: 4 }, { k: 'wash', t: 'Something has washed in', u: 2 }] },
   { g: 'kin', t: 'Family', L: [{ k: 'mate', t: 'A mate has come in', u: 6 }, { k: 'due', t: 'Pups about to be born', u: 8 }, { k: 'choose', t: 'Pups about to leave', u: 8 }] },
   { g: 'reef', t: 'The reef', L: [{ k: 'last', t: 'A kind about to die out', u: 5 }, { k: 'new', t: 'A new kind has moved in', u: 1 }] }];
 const FLAT = TOPICS.flatMap(g => g.L), first = () => ({ v: 1, t: Object.fromEntries(FLAT.map(q => [q.k, q.k !== 'new'])), quiet: [21, 9], most: 2 });
@@ -40,6 +40,7 @@ export class Notify {
     if (this.seen) { const past = (Date.now() - this.seen.at) / 1000, n = p && !p.s.dead ? `${c.name}’s tank` : 'the tank', said = new Set(); for (const e of this.seen.L) { const t = e.t * DAY - past, q = GROWS[e.a], f = FOLK[e.a] ?? GUESTS[e.a], one = q?.one ?? f?.one ?? 'one of them', many = q?.many ?? one, id = e.k + (e.a ?? ''); if (t < 0 || said.has(id)) continue; said.add(id);
       if (e.k === 'gasp') put('gasp', t, 'The water is short of oxygen', `Fish hang at the surface in ${n}, gasping. Something in there is rotting.`); if (e.k === 'green') put('green', t, 'The water is turning green', `There is too much food in ${n} for the plankton. An open sea gate thins it out.`); if (e.k === 'slime') put('slime', t, 'Slime is spreading over the reef', 'It lives on what is left lying about. Brush it off, and feed a little less.'); if (e.k === 'bare') put('bare', t, 'Urchins are eating the reef bare', 'Take some of them out, or plant kelp where it has gone.');
       if (e.k === 'last') put('last', max(t - DAY, t * 0.5), `The last ${one} is about to go`, `${Cap(q?.likes ?? f?.likes ?? 'what it needs')}: that is what ${q && !q.flora || f ? 'they' : 'it'} would need.`); if (e.k === 'new') put('new', t, `New on the reef: ${q ? many : an(one)}`, 'Have a look, the tank log knows more about it.'); } }
+    const w = c.drift.s; if (w && !w.here && w.next && c.eco.web.gate && p && !p.s.dead) put('wash', max(1800, (w.next - Date.now()) / 1000 + 60), 'Something has washed in', `It came up out of the gate, and floats about in ${c.name}’s tank.`);
     return L.sort((a, b) => a.t - b.t);
   }
   // no more than you asked for in a day, never in the quiet hours, and what matters most goes first

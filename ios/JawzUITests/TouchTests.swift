@@ -3,7 +3,7 @@ import XCTest
 /// Real fingers on a simulated iPhone. The page was written with emulated touches; this asks whether UIKit, the keyboard, the web view and
 /// the edges of the screen let the same strokes through, and whether she is still there after the app was closed.
 final class TouchTests: XCTestCase {
-    private struct State: Decodable { var sec: String; var shut: Bool; var pet: String; var fed: Int; var az, dist, t: Double; var sound: String; var clock: Double; var nudge: Bool; var w, h, y: Double; var log: Int }
+    private struct State: Decodable { var sec: String; var shut: Bool; var pet: String; var fed: Int; var az, dist, t: Double; var sound: String; var clock: Double; var nudge: Bool; var w, h, y: Double; var log: Int; var game: String; var leg: Int; var push: Bool }
     private let app = XCUIApplication()
     private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
 
@@ -109,13 +109,22 @@ final class TouchTests: XCTestCase {
         picture("asked"); if allow.exists { allow.tap() }
         until(8, "notifications are on") { $0.nudge }
         sleep(3); picture("notifications"); press("Close"); sleep(1)
-        press("More"); press("Save picture")
+        press("More"); press("Postcard"); _ = app.webViews.buttons["Send"].firstMatch.waitForExistence(timeout: 20); sleep(1); picture("postcard"); press("Send")
         let sheet = app.otherElements["ActivityListView"].firstMatch
         XCTAssertTrue(sheet.waitForExistence(timeout: 20) || app.navigationBars.firstMatch.exists, "no share sheet")
         _ = app.cells.firstMatch.waitForExistence(timeout: 20); sleep(1); picture("share")
-        let close = app.buttons["Close"].firstMatch
-        if close.exists { close.tap() } else { at(0.5, 0.08).tap() }
-        sleep(2)
+        let ways = [sheet.buttons["Close"].firstMatch, app.navigationBars.buttons["Close"].firstMatch]
+        if let b = ways.first(where: { $0.exists && $0.isHittable }) { b.tap() } else { at(0.5, 0.05).tap() }
+        sleep(2); press("Close"); sleep(1)
+
+        // a race: one thumb steers, and a second finger on the glass is a sprint. Then the leap: hold the board, and let go
+        if now()?.shut == true { press("Play") } else if now()?.sec != "play" { press("Play") }
+        until(5, "Play opens") { !$0.shut && $0.sec == "play" }; press("Race"); until(6, "the race is on") { $0.game == "race" }; sleep(2); picture("race")
+        let sprint = app.webViews.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.84, dy: 0.88)); sprint.press(forDuration: 2.5)
+        at(0.30, 0.70).press(forDuration: 0.1, thenDragTo: at(0.34, 0.68), withVelocity: .slow, thenHoldForDuration: 3); picture("racing"); print("RACE at hoop", now()?.leg ?? -1)
+        press("Stop"); until(6, "the race is over") { $0.game == "" }; sleep(1)
+        if now()?.shut == true { press("Play") }; press("Big leap"); until(6, "the leap is on") { $0.game == "leap" }; sleep(2); picture("leap")
+        at(0.5, 0.72).press(forDuration: 7); until(60, "she has leapt") { $0.game == "leap over" }; sleep(1); picture("leapt"); press("Done"); until(6, "back to the tank") { $0.game == "" }; sleep(2)
 
         // away and back, and then closed altogether: she is still there
         let e = now()!

@@ -69,7 +69,7 @@ struct StateLabel: View {
     @State private var text = "{}"
     private let beat = Timer.publish(every: 0.15, on: .main, in: .common).autoconnect()
     private let ask = """
-    window.ready && window.app && app.care ? (app.awake = true, JSON.stringify({ sec: document.body.dataset.sec || '', shut: document.body.classList.contains('shut'), pet: app.care.pet ? app.care.pet.s.name : '', fed: app.care.pet ? app.care.pet.s.fed : 0, az: app.cam.want.az, dist: app.cam.want.dist, t: app.sim.time, sound: app.snd.cx ? app.snd.cx.state : '', clock: app.snd.cx ? app.snd.cx.currentTime : 0, nudge: !!JAWZ.nudge, w: innerWidth, h: innerHeight, y: scrollY + (window.visualViewport ? visualViewport.offsetTop : 0), log: window.__log.length })) : '{}'
+    window.ready && window.app && app.care ? (app.awake = true, JSON.stringify({ sec: document.body.dataset.sec || '', shut: document.body.classList.contains('shut'), pet: app.care.pet ? app.care.pet.s.name : '', fed: app.care.pet ? app.care.pet.s.fed : 0, az: app.cam.want.az, dist: app.cam.want.dist, t: app.sim.time, sound: app.snd.cx ? app.snd.cx.state : '', clock: app.snd.cx ? app.snd.cx.currentTime : 0, nudge: !!JAWZ.nudge, w: innerWidth, h: innerHeight, y: scrollY + (window.visualViewport ? visualViewport.offsetTop : 0), log: window.__log.length, game: app.care.games.kind + (app.care.games.end ? ' over' : ''), leg: app.care.games.g ? (app.care.games.g.next || 0) : 0, push: !!app.care.games.push })) : '{}'
     """
     var body: some View {
         Text(text).font(.system(size: 3)).foregroundStyle(.gray.opacity(0.02)).lineLimit(1)

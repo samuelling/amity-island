@@ -81,7 +81,15 @@ export class Sound {
       case 'puff': S('puff', { far: 8, v: 0.45 * (e.v ?? 1), rate: e.rate ?? 1 }); break;
       case 'tap': this.shot('tap', { v: 0.9 }); this.shot('tap', { v: 0.7, sea: true, rate: 0.9 }); break;
       case 'ring': this.shot('bell', { p, far: 70, v: 0.75 * clamp(e.v ?? 1, 0.25, 1.2), sea: true, rate: 0.995 + 0.01 * Math.random() }); if (!this.ear.under) this.shot('bell', { p, far: 50, v: 0.22 * clamp(e.v ?? 1, 0.25, 1.2) }); break;
-      case 'bonk': S('bonk', { far: 12, v: clamp(e.v / 2, 0.15, 1), sea: true }); if (p[1] > -2) S('plop', { far: 12, v: 0.3 * clamp(e.v / 2, 0.2, 1) }); break;
+      case 'bonk': if (e.thing === 'barrel') { both('drum', { far: 18, v: clamp(e.v / 2, 0.2, 0.9), rate: clamp(1.25 - 0.1 * T, 0.7, 1.15) }); break; } if (e.thing === 'crate') { both('clack', { far: 16, v: clamp(e.v / 2, 0.2, 0.9), rate: 0.5 }); break; } S('bonk', { far: 12, v: clamp(e.v / 2, 0.15, 1), sea: true }); if (p[1] > -2) S('plop', { far: 12, v: 0.3 * clamp(e.v / 2, 0.2, 1) }); break;
+      case 'creak': both('boards', { far: 18, v: 0.55 * clamp(e.v, 0.6, 1.4), take: Math.random() < 0.5 ? 0 : 1 }); break;
+      case 'burst': both('boards', { far: 40, v: 1, take: 2 }); both('splash', { far: 34, v: clamp(0.35 + 0.2 * (e.v ?? 1), 0.4, 1), rate: 1.15 }); break;
+      case 'pop': both('splash', { far: 30, v: clamp(0.25 * e.v, 0.2, 0.9), rate: clamp(1.35 - 0.4 * (e.size ?? 0.5), 0.8, 1.4) }); if (e.thing === 'barrel') both('drum', { far: 20, v: clamp(0.2 * e.v, 0.15, 0.6), at: 0.05, rate: clamp(1.25 - 0.1 * T, 0.7, 1.15) }); S('bubbles', { far: 14, v: 0.5 }); break;
+      case 'squeak': both(e.out ? 'squish' : 'squeak', { far: 14, v: 0.55 * (e.v ?? 1), rate: 0.95 + 0.1 * Math.random() }); break;
+      case 'plip': S('plop', { far: 8, v: 0.22 * clamp(e.v, 0.4, 2), rate: 1.45 }); break;
+      case 'clink': S('clink', { far: 10, v: 0.5 }); break;
+      case 'uncork': this.shot('cork', { v: 0.8 }); break;
+      case 'grip': S('bite', { far: 12, v: 0.45, sea: true, take: 0, rate: 0.95 }); break;
       case 'rammed': both('boom', { far: 45, v: 0.55 * e.v, rate: 1.8 }); S('bonk', { far: 30, v: 0.8 * e.v, sea: true, rate: 0.55 }); break;
       case 'clack': S('clack', { far: 16, v: 0.7 * (e.v ?? 1), sea: true }); break;
       case 'lit': S('clack', { far: 9, v: 0.18, sea: true, rate: 0.72 }); break;

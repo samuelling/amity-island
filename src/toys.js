@@ -6,13 +6,14 @@ import { DIM } from './dim.js';
 import { helping, serving, fits, FOODS } from './food.js';
 import { BITTEN } from './gear.js';
 import { BOWL } from './rock.js';
+import { Flotsam } from './flotsam.js';
 const { A, H, RIM } = DIM, RHO = 1025, clamp = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const nrm = v => { const l = hyp(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const fishFor = (TL, k = 'mackerel', whole = false) => (whole ? serving : helping)(fits(k, TL) ? k : 'salmon', TL);
 const KN = 13;                                                                // joints in one strand of kelp
 
 export class Toys {
-  constructor(sim, r = Math.random) { this.sim = sim; this.r = r; this.fish = []; this.shards = []; this.ball = this.kelp = this.line = this.ice = this.hid = this.torch = null; this.hoops = null; this.bell = null; this.time = 0; this.food = 'mackerel'; }
+  constructor(sim, r = Math.random) { this.sim = sim; this.r = r; this.fish = []; this.shards = []; this.ball = this.kelp = this.line = this.ice = this.hid = this.torch = null; this.hoops = null; this.bell = null; this.time = 0; this.food = 'mackerel'; this.drift = new Flotsam(this); }
   get portion() { return fishFor(this.sim.P.TL, this.food); }
   y(x, z) { return this.sim.sl.height(clamp(x, -A, A), clamp(z, -A, A), 40); }
   flow(p) { return this.sim.water(p[0], Math.min(p[1], 0), p[2], this.fo ??= [0, 0, 0]); }
@@ -115,7 +116,7 @@ export class Toys {
   shine(o, d) { const S = this.sim, l = hyp(...d) || 1, u = d.map(v => v / l); let t = 0.4, hit = false; for (; t < 15; t += Math.max(0.12, hit ? 0 : 0.2)) { const q = o.map((v, i) => v + u[i] * t); if (S.rock && q[1] < -4 && S.rock.d(q[0], q[1], q[2]) < 0.12 || q[1] < -H || Math.max(Math.abs(q[0]), Math.abs(q[2])) > A || q[1] > this.y(q[0], q[2])) { hit = true; break; } } t = Math.min(t, hit ? 15 : 9); const p = o.map((v, i) => v + u[i] * t), b = this.torch ??= { p: [...p], v: [0, 0, 0], still: 0 }; b.o = [...o]; b.d = u; b.to = p; b.hit = hit; return b; }
   beam(b, dt) { const k = Math.min(1, dt * 12); let m = 0; for (let i = 0; i < 3; i++) { const d = (b.to[i] - b.p[i]) * k; b.p[i] += d; b.v[i] += (d / dt - b.v[i]) * Math.min(1, dt * 5); m += b.v[i] ** 2; } b.still = m < 0.03 ? b.still + dt : 0; }
   // ---------------- one step of all of it ----------------
-  step(dt) { this.time += dt; for (let i = this.fish.length - 1; i >= 0; i--) { const b = this.fish[i]; this.fall(b, dt); if (b.gone || b.floor > 40) this.fish.splice(i, 1); } if (this.ball) this.roll(this.ball, dt); if (this.bell) this.swing(this.bell, dt); if (this.kelp) this.sway(this.kelp, dt); if (this.line) this.tug(this.line, dt); if (this.hoops) for (const h of this.hoops) this.hover(h, dt); if (this.ice) this.thaw(this.ice, dt); if (this.hid) this.seek(this.hid, dt); if (this.torch) this.beam(this.torch, dt); if (this.shards.length) this.shards = this.shards.filter(c => this.melt(c, dt)); }
-  clear() { if (this.hid) this.unhide(); this.fish.length = this.shards.length = 0; this.ball = this.kelp = this.line = this.ice = this.torch = null; this.hoops = null; }
+  step(dt) { this.time += dt; for (let i = this.fish.length - 1; i >= 0; i--) { const b = this.fish[i]; this.fall(b, dt); if (b.gone || b.floor > 40) this.fish.splice(i, 1); } if (this.ball) this.roll(this.ball, dt); if (this.bell) this.swing(this.bell, dt); if (this.kelp) this.sway(this.kelp, dt); if (this.line) this.tug(this.line, dt); if (this.hoops) for (const h of this.hoops) this.hover(h, dt); if (this.ice) this.thaw(this.ice, dt); if (this.hid) this.seek(this.hid, dt); if (this.torch) this.beam(this.torch, dt); this.drift.step(dt); if (this.shards.length) this.shards = this.shards.filter(c => this.melt(c, dt)); }
+  clear() { if (this.hid) this.unhide(); this.fish.length = this.shards.length = 0; this.ball = this.kelp = this.line = this.ice = this.torch = null; this.hoops = null; this.drift.clear(); }
 }
 export const KELP_JOINTS = KN;
