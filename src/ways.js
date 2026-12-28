@@ -4,6 +4,8 @@ import { DIM } from './dim.js';
 const { A } = DIM, N = 64, C = 2 * A / N, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, at = v => clamp((v + A) / C | 0, 0, N - 1), mid = i => (i + 0.5) * C - A;
 export class Ways {
   constructor(rock) { const T = this.top = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let m = -1e3; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) m = Math.max(m, rock.top(clamp(mid(i) + a * C * 0.42, 1 - A, A - 1), clamp(mid(j) + b * C * 0.42, 1 - A, A - 1))); T[j * N + i] = m; } this.g = new Float32Array(N * N); this.from = new Int32Array(N * N); this.seen = new Uint32Array(N * N); this.run = 0; }
+  // how far from a place, in a direction, the ground is at last more than so many metres down
+  off(x, z, a, deep) { const c = Math.cos(a), s = Math.sin(a); for (let q = 2; q < 45; q += 1.5) if (this.top[at(z + s * q) * N + at(x + c * q)] < -deep) return q; return 45; }
   // room: how much water somebody needs under the surface
   shut(x, z, room) { return this.top[at(z) * N + at(x)] > -room; }
   line(ax, az, bx, bz, room) { const l = hyp(bx - ax, bz - az), n = Math.ceil(l / (C * 0.4)); for (let i = 1; i < n; i++) if (this.shut(ax + (bx - ax) * i / n, az + (bz - az) * i / n, room)) return false; return true; }

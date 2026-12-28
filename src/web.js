@@ -46,6 +46,8 @@ export class Web {
     // urchins are counted by the patch, and how thick they stand is judged against a reef of the size these rates were found on
     { let K = 0; for (const c of this.on) K += this.kin[c]; this.per = K / 215; }
     this.W = 0; this.w = new Float32Array(n); for (const c of this.on) this.W += this.w[c] = this.can[c] * this.lit[c] ** 1.3 * ss(-44, -28, Y[c]);
+    // no two patches are quite alike: one suits weed, the next corals, a third has more holes for urchins
+    { const v = (x, z, a, b) => 0.5 + 0.25 * Math.sin(x * 0.31 + a) * Math.cos(z * 0.27 + b) + 0.25 * Math.sin(x * 0.13 - z * 0.19 + a * 2.3 + b); this.sort = [0, 1, 2].map(i => Float32Array.from({ length: n }, (_, c) => { const [x, z] = this.mid(c); return 0.55 + 0.9 * v(x, z, 1.7 + i * 2.1, 0.4 + i * 1.3); })); }
     this.next = this.on.map(c => { const i = c % G, j = c / G | 0, o = []; if (i > 0) o.push(c - 1); if (i < G - 1) o.push(c + 1); if (j > 0) o.push(c - G); if (j < G - 1) o.push(c + G); return o.filter(q => Y[q] > -46 && this.can[q] > 0.05); });
     this.f = {}; for (const k of FIELDS) this.f[k] = new Float32Array(n); this.a = new Float32Array(n); this.du = new Float32Array(n); this.guard = new Float32Array(n); this.news = []; this.press = 0; this.her = { L: 1.4, act: 0, body: 14, alive: false }; this.open_(); this.turn = 1;
   }
@@ -100,7 +102,7 @@ export class Web {
     n.jelly = clamp(n.jelly + d * (n.jelly * (0.26 * ss(0.22, 0.85, green) * (0.6 + 0.4 * warm) * (1 - n.jelly / 140) - 0.055 - 0.05 * Math.round(n.mola) - 0.025 * Math.round(n.turtle) - gate * 0.012) + 0.05 + gate * 0.12 * green), 0, 140); w.school = clamp(w.school + d * (0.05 * (clamp(0.55 + 0.9 * green, 0, 1.05) - w.school) - 0.10 * gasp * w.school - 0.0016 * n.jelly / 14 * w.school), 0.08, 1);
     if (gasp > 0) for (const k of ['gar', 'fish', 'opal', 'head', 'bass', 'goby', 'crab', 'star']) { const lost = s.n[k] * 0.11 * gasp * d; s.n[k] = Math.max(k === 'fish' ? 12 : 1, s.n[k] - lost); s.rot += lost * 0.05 * this.scale; }
     // --- who keeps the urchins down, place by place, and what an urchin likes ---
-    const lob = n.lobster / 13 * 0.62, head = s.n.head / 5 * 0.30, star = n.sun / 3 * 0.26; for (const c of on) { const m = crowd * (1 - 0.94 * f.fear[c]); guard[c] = (lob + head + star) * Math.exp(-2.1 * m) * (0.65 + 0.5 * this.lit[c]); a[c] = this.can[c] * ss(-45, -26, this.y[c]) * (0.07 + 1.25 * f.kelp[c] + 0.45 * f.turf[c] + 0.35 * f.devil[c]) * Math.exp(-1.9 * guard[c]) + 1e-4; du[c] = 0; }
+    const lob = n.lobster / 13 * 0.62, head = s.n.head / 5 * 0.30, star = n.sun / 3 * 0.26; for (const c of on) { const m = crowd * (1 - 0.94 * f.fear[c]); guard[c] = (lob + head + star) * Math.exp(-2.1 * m) * (0.65 + 0.5 * this.lit[c]); a[c] = this.can[c] * ss(-45, -26, this.y[c]) * this.sort[2][c] ** 1.5 * (0.07 + 1.25 * f.kelp[c] + 0.45 * f.turf[c] + 0.35 * f.devil[c]) * Math.exp(-1.9 * guard[c]) + 1e-4; du[c] = 0; }
     on.forEach((c, i) => { for (const o of this.next[i]) if (o > c) { const F = 0.20 * d * (f.urchin[c] * a[o] - f.urchin[o] * a[c]) / (a[c] + a[o]); du[c] -= F; du[o] += F; } });
     const larder = clamp(0.95 * s.kelp + 0.40 * s.turf + 0.3 * this.devil, 0.22, 1), left = 1 - U / URCHINS;
     // --- what grows ---
@@ -108,9 +110,9 @@ export class Web {
       const L = this.lit[c] * dim, K = Math.max(0.02, this.kin[c]), m = f.dung[c], k = f.kelp[c], t = f.turf[c], g = f.coral[c], z = f.slime[c], v = f.devil[c], u = f.urchin[c], G_ = clamp(guard[c], 0, 1), T_ = (u * this.per) ** 2, out = T_ / (T_ + 1) * (1 - 0.86 * G_), can = this.can[c];
       f.urchin[c] = clamp(u + du[c] + d * (u * (0.062 * larder * left - 0.085 * G_ - 0.004) + 0.0030 * this.kin[c] / this.per), 0, 6); f.dung[c] = Math.max(0, m * (1 - 0.16 * d)); f.haunt[c] *= 1 - d / 22; f.fear[c] += (r * this.route(c) - f.fear[c]) * (1 - Math.exp(-d / 5));
       f.kelp[c] = clamp(k + d * (0.24 * k * (1 - k / K) * (0.30 + 0.70 * L) * (0.30 + 0.70 * feed + 0.15 * m) * (0.75 + 0.5 * rise) - 0.040 * k - 0.32 * out * k / (k + 0.10) - 0.06 * z * k - 0.06 * v * k + 0.0045 * K * (0.3 + s.kelp) * (1 - out)), 0, K);
-      f.turf[c] = clamp(t + d * (0.060 * (can * L * (0.35 + 0.6 * feed + 0.25 * Math.min(1, m)) * (1 - 0.35 * k) * (1 - 0.75 * v) - t) - 0.22 * out * t - 0.030 * Math.round(n.turtle) * t - 0.05 * z * t), 0.01, 1);
+      f.turf[c] = clamp(t + d * (0.060 * (can * this.sort[0][c] * L * (0.35 + 0.6 * feed + 0.25 * Math.min(1, m)) * (1 - 0.35 * k) * (1 - 0.75 * v) - t) - 0.22 * out * t - 0.030 * Math.round(n.turtle) * t - 0.05 * z * t), 0.01, 1);
       const rich = clamp(0.30 * m + 0.42 * Math.max(0, q.nut - 0.35), 0, 1.2); f.slime[c] = clamp(z + d * (0.55 * (z + 0.006) * (1 - z) * rich * (0.4 + 0.6 * L) * can - z * (0.075 + 0.10 * out + 0.006 * s.n.opal + 0.05 * Math.round(n.turtle))), 0, 1);
-      f.coral[c] = clamp(g + d * (0.016 * (can * (0.30 + 0.70 * L) * (0.45 + 0.50 * ss(0, 0.6, feed)) * (1 - 0.5 * ss(0.5, 1.2, green)) - g) - 0.09 * z * g - 0.045 * v * g - 0.018 * out * g - 0.10 * gasp * g + 0.010 * can * (1 - g) * ss(0.3, 0.8, k)), 0.01, 1);
+      f.coral[c] = clamp(g + d * (0.016 * (can * this.sort[1][c] * (0.30 + 0.70 * L) * (0.45 + 0.50 * ss(0, 0.6, feed)) * (1 - 0.5 * ss(0.5, 1.2, green)) - g) - 0.09 * z * g - 0.045 * v * g - 0.018 * out * g - 0.10 * gasp * g + 0.010 * can * (1 - g) * ss(0.3, 0.8, k)), 0.01, 1);
       f.devil[c] = clamp(v + d * (v * (0.23 * (1 - v) * (0.45 + 0.55 * L) * can * (1 - 0.85 * ss(0.25, 0.8, k)) * (1.25 - 0.7 * warm) - 0.045 - 0.03 * out)), 0, 1); if (f.devil[c] < 0.004) f.devil[c] = 0;
     }
     // devil weed sheds bits that take hold next door
@@ -136,7 +138,7 @@ export class Web {
   // weed, animals, slime, devil weed; kelp, ground eaten bare, her rounds, manure. Says whether anything has changed that has to be sent to the graphics card
   ease(dt) {
     const N = G * G, S = this.eye ??= new Float32Array(N * 8), T = this.aim ??= new Float32Array(N * 8), B = this.pics ??= [new Uint8Array(N * 4), new Uint8Array(N * 4)], first = this.eased === undefined;
-    if (this.eased !== this.turn) { const { f, kin, per } = this; for (let c = 0; c < N; c++) { const j = c * 8, K = kin[c], q = K > 0.08 ? clamp(f.kelp[c] / Math.max(0.12, K), 0, 1) : 0, bare = ss(0.32, 0.95, f.urchin[c] * per) * (K > 0.08 ? ss(0.38, 0.10, q) : 1); T[j] = clamp(f.turf[c] / 0.40, 0, 1) * (1 - 0.92 * bare) * (1 - 0.6 * f.slime[c]); T[j + 1] = clamp(f.coral[c] / 0.62, 0, 1) * (1 - 0.7 * f.slime[c]) * (1 - 0.6 * bare); T[j + 2] = f.slime[c]; T[j + 3] = f.devil[c]; T[j + 4] = q; T[j + 5] = bare; T[j + 6] = f.fear[c]; T[j + 7] = clamp(f.dung[c] / 1.5, 0, 1); } this.eased = this.turn; this.going = 5; }
+    if (this.eased !== this.turn) { const { f, kin, per } = this; for (let c = 0; c < N; c++) { const j = c * 8, K = kin[c], q = K > 0.08 ? clamp(f.kelp[c] / Math.max(0.12, K), 0, 1) : 0, bare = ss(0.24, 0.72, f.urchin[c] * per) * (K > 0.08 ? ss(0.38, 0.10, q) : 1); T[j] = clamp(f.turf[c] / 0.40, 0, 1) * (1 - 0.92 * bare) * (1 - 0.6 * f.slime[c]); T[j + 1] = clamp(f.coral[c] / 0.62, 0, 1) * (1 - 0.7 * f.slime[c]) * (1 - 0.6 * bare); T[j + 2] = f.slime[c]; T[j + 3] = f.devil[c]; T[j + 4] = q; T[j + 5] = bare; T[j + 6] = f.fear[c]; T[j + 7] = clamp(f.dung[c] / 1.5, 0, 1); } this.eased = this.turn; this.going = 5; }
     if (!(this.going > 0)) return false; const g = first ? 1 : 1 - Math.exp(-dt / 0.8); this.going -= first ? 5 : dt; for (let i = 0; i < N * 8; i++) S[i] += (T[i] - S[i]) * g; for (let c = 0; c < N; c++) for (let m = 0; m < 4; m++) { B[0][c * 4 + m] = S[c * 8 + m] * 255 + 0.5; B[1][c * 4 + m] = S[c * 8 + 4 + m] * 255 + 0.5; } return true;
   }
   // ---------------- what there is to tell ----------------

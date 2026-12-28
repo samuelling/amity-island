@@ -5,7 +5,7 @@
 // Nothing here moves her. She still has to swim there on her own muscles.
 import { massOf } from './body.js';
 import { DIM } from './dim.js';
-import { BOWL } from './rock.js';
+import { BOWL, ISLE } from './rock.js';
 import { Toys } from './toys.js';
 import { Diet, FOODS } from './food.js';
 const { A, H } = DIM, DAY = 86400, clamp = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -85,6 +85,7 @@ export class Pet {
 }
 
 // what she does about it
+const FAR = [37, 35];                                 // the lone rock across the sand
 export class Mind {
   constructor(sim, pet, r = Math.random) { this.sim = sim; this.pet = pet; this.r = r; this.toys = new Toys(sim, r); this.home = [BOWL.at[0] + 6, BOWL.at[1] + 2]; this.st = 'idle'; this.t = 0; this.out = { to: [0, 0, 0], e: 0.1, burst: false, free: false, steep: 0.6, tight: 0 }; this.past = 0; this.tick = 0; this.busyWith = null; this.called = -99; this.lap = null; this.rangAt = -99; this.pushed = -99; this.done = {}; this.school = null; this.board = null; this.g = 0; }
   get TL() { return this.sim.P.TL; } get busy() { return this.st !== 'idle'; } go(st, o = null) { if (this.st === 'idle') this.hd = undefined; if (this.st === 'whale' && st !== 'whale') { this.sim.n.shake = 0; if (this.sim.whale) this.sim.whale.ph = 'pick'; } this.pn = null; this.st = st; this.t = 0; this.past = 0; this.o = o; this.ph = 0; this.miss = 0; }
@@ -192,6 +193,8 @@ export class Mind {
     else if (mood === 'starving') { const B = BOWL.at, a = r() * 6.283; x = B[0] + Math.cos(a) * Math.min(3.4, 2 * TL); z = B[1] + Math.sin(a) * Math.min(2.2, 1.5 * TL); y = BOWL.y + 0.9 + 0.7 * TL; pace = 0; T = 14; }                                       // spent: she hangs low over the reef, barely moving
     else if (mood === 'hungry' || mood === 'thin') { const c = P.s.spot ?? H0, a = Math.atan2(p[2] - c[1], p[0] - c[0]) + (this.dir ??= r() < 0.5 ? -1 : 1) * (0.9 + 0.5 * r()), q = (2.2 + 2.2 * r()) * TL; x = c[0] + Math.cos(a) * q; z = c[1] + Math.sin(a) * q; y = -(0.8 + 0.7 * r()) * TL; pace = mood === 'hungry' ? 0.10 + 0.10 * r() : 0.04; T = 9; }                       // close to the top, where the last fish came from
     else if (mood === 'bored' || mood === 'off') { const l = this.lap ??= { a: r() * 6.283, i: 0 }; l.i ^= 1; const s = l.i ? 1 : -1; x = H0[0] + Math.cos(l.a) * 4.5 * TL * s; z = H0[1] + Math.sin(l.a) * 4.5 * TL * s; y = -2.2 * TL; pace = 0.09; T = 40; }                                       // the same lap, over and over
+    else if (S.ways && TL > 1.9 && r() < (mood === 'full' ? 0.12 : 0.30)) { this.lap = null; const C = ISLE.at, a = Math.atan2(p[2] - C[1], p[0] - C[0]) + (this.dir ??= r() < 0.5 ? -1 : 1) * (0.7 + 0.5 * r()), deep = 3 + 1.1 * TL, q = S.ways.off(C[0], C[1], a, deep + 2) + 1.5 + 5 * r(); x = C[0] + Math.cos(a) * q; z = C[1] + Math.sin(a) * q; y = -(1.2 + r() * deep); pace = 0.05 + 0.08 * r(); T = 24; }      // along the shore of the island, where a seal might slip into the water
+    else if (S.ways && TL > 2.4 && r() < 0.06) { this.lap = null; const a = r() * 6.283; x = FAR[0] + Math.cos(a) * 11; z = FAR[1] + Math.sin(a) * 11; y = -(9 + 12 * r()); pace = 0.10; T = 90; }      // now and then all the way across, to the rock on the far side
     else if (S.rock && r() < (mood === 'full' ? 0.55 : 0.62)) { this.lap = null; const B = BOWL.at, a = Math.atan2(p[2] - B[1], p[0] - B[0]) + (this.dir ??= r() < 0.5 ? -1 : 1) * (0.7 + 0.6 * r()), edge = r() < 0.45; if (r() < 0.12) this.dir *= -1; x = B[0] + Math.cos(a) * (edge ? 15 + 2 * TL : 3 + 8 * r()); z = B[1] + 2 + Math.sin(a) * (edge ? 11 + 1.6 * TL : 2 + 6 * r()); const top = S.rock.top(x, z); y = top > -20 ? top + 0.9 + (0.55 + 0.7 * r()) * TL : -(10 + 5 * r()); pace = mood === 'full' ? 0.0 : 0.02 + 0.10 * r() ** 2; T = 20; }      // along the reef, or out round its edge
     else { this.lap = null; const a = r() * 6.283, q = (mood === 'full' ? 4 : 9) * TL * Math.sqrt(r()) + 2; x = H0[0] + Math.cos(a) * q; z = H0[1] + Math.sin(a) * q; y = mood === 'full' ? -(3.5 + 1.5 * r()) * TL : -(1 + 3.6 * r() ** 1.3) * TL; pace = mood === 'full' ? 0.0 : 0.03 + 0.13 * r() ** 2; T = 16; }
     S.way = [clamp(x, -m, m), clamp(y, -H + TL, -0.6 * TL), clamp(z, -m, m)]; S.wayT = T; S.pace = pace;
