@@ -23,18 +23,18 @@ export function open(code) {
 
 export class Share {
   constructor(care) { this.c = care; this.st = 'idle'; this.guest = null; this.pup = null; if (app) { app.met = m => this.word(m); app.visit = code => this.arrive(code); } }
-  // the page has opened: was it opened by a link?
-  begin() { let code = app?.first ?? null; if (app) app.first = null; else { const u = new URL(location.href); code = u.searchParams.get('shark'); if (code) { u.searchParams.delete('shark'); history.replaceState(null, '', u); } } if (code) setTimeout(() => this.arrive(code), 900); }
+  // the page has opened: was it opened by a link? The shark is behind the #, a part of the address that browsers keep to themselves
+  begin() { if (app) { const code = app.first; app.first = null; if (code) setTimeout(() => this.arrive(code), 900); return; } const read = wait => { const m = /[#&]shark=([\w-]+)/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search); setTimeout(() => this.arrive(m[1]), wait); }; read(900); addEventListener('hashchange', () => read(0)); }
   get F() { return this.c.family; } get me() { return get('jawz.me') ?? ''; } set me(v) { keep('jawz.me', v || null); }
   // ---------------- what goes out ----------------
   // the pet, or the pup that is picked
   papers() { const c = this.c, p = c.pet, F = this.F, q = this.pup && F.s.pups.find(v => v.id === this.pup); if (q) { const e = F.s.line.find(v => v.id === q.id), n = id => F.s.line.find(v => v.id === id)?.name ?? ''; return { kind: 'pup', name: '', sex: q.sex, L: q.L, g: q.g, is: q.is, taste: q.taste, from: this.me, mum: n(e?.mum), dad: n(e?.dad) }; } return { kind: 'shark', name: p.s.name, sex: p.s.sex, L: p.s.L, g: p.s.gen, is: p.s.learn?.is, taste: p.s.diet?.taste, from: this.me }; }
-  async send() { const o = this.papers(), url = `${HOME}?shark=${pack(o)}`, t = o.kind === 'pup' ? `A white shark pup for your tank${this.me ? `, from ${this.me}` : ''}.` : `${o.name}, a white shark${this.me ? ` from ${this.me}’s tank` : ''}, wants to visit yours.`, how = await link(url, t); if (how === 'copied') this.c.note('The link is copied. Paste it into a message.', 4); if (how && o.kind === 'pup') this.gone(this.pup); }
+  async send() { const o = this.papers(), url = `${HOME}#shark=${pack(o)}`, t = o.kind === 'pup' ? `A white shark pup for your tank${this.me ? `, from ${this.me}` : ''}.` : `${o.name}, a white shark${this.me ? ` from ${this.me}’s tank` : ''}, wants to visit yours.`, how = await link(url, t); if (how === 'copied') this.c.note('The link is copied. Paste it into a message.', 4); if (how && o.kind === 'pup') this.gone(this.pup); }
   // a pup that has been handed over has left
   gone(id) { const F = this.F, q = F.s.pups.find(v => v.id === id); this.pup = null; if (!q) return; const e = F.s.line.find(v => v.id === id); if (e) e.end = 'gift'; q.out = 0; F.s.pups = F.s.pups.filter(v => v !== q); F.sync(); F.save(); this.c.redo?.(); }
   // ---------------- what comes in ----------------
   // a link was opened, on the website or in the app
-  arrive(code) { const o = open(code), c = this.c; if (!o) { c.note('That link does not hold a shark.', 4); return false; } this.guest = o; this.st = 'guest'; if (!c.pet && o.kind === 'pup') { c.given = o; c.go('adopt'); this.guest = null; return true; } this.show(); return true; }
+  arrive(code) { const o = open(code), c = this.c; if (!o) { c.note('That link does not hold a shark.', 4); return false; } document.querySelector('#about.open .x')?.click(); this.guest = o; this.st = 'guest'; if (!c.pet && o.kind === 'pup') { c.given = o; c.go('adopt'); this.guest = null; return true; } this.show(); return true; }
   // why not, if not
   bar(o) {
     const F = this.F, p = this.c.pet, s = F.s, n = this.c.name, T = o.sex === 'f' ? 'She' : 'He'; if (!p || p.s.dead) return 'You need a shark of your own first.'; if (this.c.lapse || F.scene) return 'Not just now. Try again in a minute.'; if (o.kind === 'pup') return F.s.pups.length > 9 ? 'There are too many pups in here already.' : '';

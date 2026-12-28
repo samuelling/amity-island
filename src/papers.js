@@ -28,6 +28,8 @@ export const PAPERS = [
     ['Semmens 2013', doi + '10.1038/srep01471', 'how much energy a white shark uses'],
     ['Pethybridge 2014', doi + '10.1371/journal.pone.0097877', 'the fat and the energy in their liver and muscle'],
     ['Tanaka 2011', doi + '10.1071/mf10130', 'how long they are at what age'],
+    ['Hamady 2014', doi + '10.1371/journal.pone.0084006', 'how old they get, from what the bomb tests left in their backbones'],
+    ['Anderson 2022', doi + '10.1371/journal.pone.0268914', 'how much oxygen a young one uses'],
     ['Stillwell & Kohler 1982', doi + '10.1139/f82-058', 'how much fits in the stomach of a mako'],
     ['Grainger 2020', doi + '10.3389/fmars.2020.00422', 'what young ones eat in the wild']]],
   ['Learning', [
@@ -36,7 +38,16 @@ export const PAPERS = [
     ['Kreuter 2021', doi + '10.3390/ani11092634', 'bamboo sharks and rays telling more from fewer'],
     ['Ryan 2016', doi + '10.1242/jeb.132100', 'the faintest stripes a small shark will follow'],
     ['Guttridge & Brown 2013', doi + '10.1007/s10071-013-0673-4', 'a signal that comes to mean food, and how long it is remembered']]],
+  ['Family', [
+    ['Sato 2016', doi + '10.1242/bio.017939', 'how many pups there can be, and what they live on before they are born'],
+    ['Ritter & Amin 2018', doi + '10.1007/s10211-018-0301-z', 'the scars that mating leaves'],
+    ['Weng 2012', doi + '10.1201/b11532-33', 'what became of the young ones that an aquarium let go']]],
   ['The reef', [
+    ['Hammerschlag 2025', doi + '10.3389/fmars.2025.1530362', 'a bay that lost its white sharks, and what came after'],
+    ['Hammerschlag 2019', doi + '10.1038/s41598-018-37576-6', 'the sevengill sharks that moved in there'],
+    ['Eisaguirre 2020', doi + '10.1002/ecy.2993', 'sheephead, lobsters and sea stars, which keep urchins down between them'],
+    ['Filbee-Dexter & Scheibling 2014', doi + '10.3354/meps10573', 'reefs that tip from kelp to bare rock, and stay that way'],
+    ['Graham 2018', doi + '10.1038/s41586-018-0202-3', 'droppings of sea birds that make a reef richer'],
     ['Bray 1981', doi + '10.1126/science.214.4517.204', 'fish that eat above the reef by day and feed it by night'],
     ['Clarke 1970', doi + '10.2307/1942295', 'garibaldis and the patch each one defends'],
     ['Hamilton & Caselle 2015', doi + '10.1098/rspb.2014.1817', 'sheephead, which eat urchins and so look after the kelp'],

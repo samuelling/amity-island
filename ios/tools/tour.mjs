@@ -11,19 +11,29 @@ const open = id => awake + `{const h=[...document.querySelectorAll('.head')].fin
 const shut = `if(!document.body.classList.contains('shut')){const h=document.querySelector('.sec.open .head');h&&h.click()}`;
 const from = (v, s = 5) => awake + shut + `app.mine();app.from(${JSON.stringify(v)});` + rest(s) + pace + tell, name = (n, L) => `app.care.adopt(${JSON.stringify(n)},'f',${L});`;
 const heard = `app.snd.set(true);${till('app.snd.cx&&app.snd.cx.state==="running"', 20)}${rest(3)}const an=app.snd.cx.createAnalyser();an.fftSize=32768;app.snd.out.connect(an);${rest(1.6)}const x=new Float32Array(32768);an.getFloatTimeDomainData(x);let e=0,p=0;for(const v of x){e+=v*v;p=Math.max(p,Math.abs(v))}return JSON.stringify({state:app.snd.cx.state,rate:app.snd.cx.sampleRate,out:[+Math.sqrt(e/x.length).toFixed(4),+p.toFixed(3)]})`;
+// a friend's shark as it comes in a link (src/meet.js), and time that goes by faster than it can be watched
+const friend = 'AQIBhmtjY3GJTW6P7kRvokAggGiAgICAgICAgAVSw7xkaQRFbW1hAADU', skip = (test, most) => `for(let i=0;!(${test});i++){if(i>${most})throw new Error('${most} s and not '+${JSON.stringify(test)});app.run2(1);if(i%5===4)await new Promise(r=>setTimeout(r,0))}`, push = re => `{const b=[...document.querySelectorAll('#log button')].find(b=>${re}.test(b.textContent));if(!b)throw new Error('no button '+${JSON.stringify(re)});b.click()}`;
 const long = [
   { name: 'start', js: till('window.ready===true||window.fail', 150) + `if(window.fail)throw new Error(window.fail);const g=app.view.G.gl,x=g.getExtension('WEBGL_debug_renderer_info');await document.fonts.ready;` + rest(2) + pace + `return JSON.stringify({fps,app:{...JAWZ,kept:Object.keys(JAWZ.kept)},origin:location.origin,safe:isSecureContext,gl:x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'',ext:['EXT_color_buffer_float','EXT_color_buffer_half_float','OES_texture_float_linear','EXT_texture_filter_anisotropic'].filter(k=>g.getExtension(k)),err:g.getError(),lost:g.isContextLost(),inset:['top','right','bottom','left'].map(k=>{const d=document.createElement('i');d.style.cssText='position:fixed;padding-top:env(safe-area-inset-'+k+')';document.body.append(d);const v=getComputedStyle(d).paddingTop;d.remove();return v}),fonts:[...document.fonts].map(f=>f.status),size:[innerWidth,innerHeight,devicePixelRatio],hand:document.body.classList.contains('hand'),files:performance.getEntriesByType("resource").length,rehearsed:app.rehearsed,took:Math.round(performance.now()),agent:navigator.userAgent})` },
   { name: 'named', js: `document.getElementById('name').value='Ida';document.getElementById('name').dispatchEvent(new Event('input',{bubbles:true}));` + press('Meet the pup') + till(`app.care.pet`, 5) + rest(9) + pace + tell },
   { name: 'feed', js: open('Feed') + rest(1.2) + `return document.getElementById('body').getBoundingClientRect().height/innerHeight` },
   { name: 'fed', js: `app.care.feed();` + till(`app.care.pet.s.fed>0`, 90) + rest(0.4) + pace + tell },
-  ...['Play', 'Learn', 'Reef', 'Growth'].map(s => ({ name: s.toLowerCase(), js: open(s) + rest(2) + `return +(document.getElementById('body').getBoundingClientRect().height/innerHeight).toFixed(2)` })),
+  ...['Play', 'Learn', 'Tank', 'Family', 'Growth'].map(s => ({ name: s.toLowerCase(), js: open(s) + rest(2) + `return +(document.getElementById('body').getBoundingClientRect().height/innerHeight).toFixed(2)` })),
   ...['her', 'close', 'reef', 'tank', 'hall'].map(v => ({ name: 'from-' + v, js: from(v) })),
   { name: 'menu', js: awake + `document.getElementById('more').click();` + rest(0.6) + `return [...document.querySelectorAll('#rest button')].filter(b=>b.offsetParent).map(b=>b.textContent).join(' | ')` },
-  { name: 'what', js: `document.getElementById('more').click();document.getElementById('what').click();` + rest(0.8) + `return 1` },
+  { name: 'log', js: `document.getElementById('more').click();app.care.keeper.log(true);` + rest(0.8) + `return document.getElementById('log').innerText.length` },
+  { name: 'log-water', js: `const l=document.getElementById('log');l.scrollTop=l.scrollHeight*0.45;` + rest(0.4) + `return 1` },
+  { name: 'notify', js: `app.care.keeper.log(true,'notify');` + rest(0.8) + `return 1` },
+  { name: 'what', js: `app.care.keeper.log(false);document.getElementById('what').click();` + rest(0.8) + `return 1` },
   { name: 'sound', js: `document.querySelector('#about .x').click();` + heard },
   { name: 'saved', js: `app.down();` + rest(0.5) + `return JSON.stringify([Object.entries(JAWZ.kept).map(([k,v])=>[k,v&&v.length]),app.care.pet.ahead()])` },
   { name: 'grown', js: name('Ida', 4) + rest(8) + pace + tell },
-  { name: 'whale', js: `const q=app.care.ahead(3);app.care.letIn(q);` + till('app.sim.whale&&app.sim.whale.st==="float"', 40) + rest(6) + pace + tell },
+  { name: 'friend', js: name('Ida', 4.7) + rest(3) + `JAWZ.visit('${friend}');` + till(`document.querySelector('#log.open')`, 8) + rest(1.2) + `return document.getElementById('log').innerText.slice(0,200)` },
+  { name: 'visitor', js: push('/^Let/') + rest(9) + pace + tell },
+  { name: 'pups', js: `const F=app.care.family;F.s.mate.met=1;` + skip('F.scene', 200) + skip('!F.scene', 160) + `app.care.wait();` + skip('!app.care.lapse', 40) + skip('F.scene', 90) + skip('!F.scene', 300) + `app.care.go('kin');` + rest(5) + pace + tell },
+  { name: 'pup', js: `app.care.keeper.log(true,'shark:'+app.care.family.sel);` + rest(0.8) + `return document.getElementById('log').innerText.slice(0,300)` },
+  { name: 'tree', js: `app.care.keeper.log(true,'tree');` + rest(0.8) + `return document.getElementById('log').innerText.slice(0,300)` },
+  { name: 'whale', js: `app.care.keeper.log(false);` + name('Ida', 4) + rest(3) + `const q=app.care.ahead(3);app.care.letIn(q);` + till('app.sim.whale&&app.sim.whale.st==="float"', 40) + rest(6) + pace + tell },
   { name: 'biting', js: till('app.sim.whale.ph==="hold"&&app.sim.whale.g>4&&!(app.sim.whale.taste>0)', 140) + pace + tell },
   { name: 'simulator', js: `document.getElementById('m-sim').click();` + rest(6) + shut + pace + tell },
   { name: 'seals', js: from('seals') },
@@ -33,5 +43,5 @@ const long = [
   { name: 'back-up', turn: 'up', js: till('innerWidth<innerHeight', 20) + rest(2) + `return JSON.stringify([innerWidth,innerHeight,document.getElementById('c').width])` },
 ];
 // on an iPad: no turning, because the windows of iPadOS 26 take no orders about it (TouchTests turns the device itself instead)
-const pick = ['start', 'named', 'feed', 'from-close', 'from-hall', 'what', 'grown', 'whale', 'simulator', 'seals'], ipad = { what: s => s.replace("document.getElementById('more').click();", ''), grown: s => `document.querySelector('#about .x').click();` + s };
+const pick = ['start', 'named', 'feed', 'from-close', 'from-hall', 'log', 'what', 'grown', 'friend', 'visitor', 'whale', 'simulator', 'seals'], ipad = { log: s => s.replace("document.getElementById('more').click();", ''), grown: s => `document.querySelector('#about .x').click();` + s };
 console.log(JSON.stringify(process.argv[2] === 'short' ? long.filter(s => pick.includes(s.name)).map(s => ({ ...s, js: (ipad[s.name] ?? (x => x))(s.js) })) : long));

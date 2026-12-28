@@ -1,6 +1,6 @@
 # Amity Island
 
-A white shark of your own, in a glass cube of sea water 100 meters wide, simulated from muscle, water, light and smell.
+A white shark of your own, in a glass tank of sea water 160 meters wide, with a reef and an island in it that thrive or wither with the way you look after them. All of it is simulated: muscle, water, light, smell, and who eats whom.
 
 Live at https://linglab.org/amity-island/
 
@@ -11,8 +11,12 @@ It was called JAWZ until December 25, 2026. That name was taken in the App Store
 You name a newborn and look after her: find out what she likes to eat, give her something to do, teach her shapes and numbers and find out how well
 she sees. She lives a week for every day of yours, whether the page is open or not. Forget her and she dies, and the reef below eats her down to the jaws.
 
+The reef starts out nearly bare. Up to fifty-eight kinds of weed, animals and birds move in, spread, get crowded out and die out, each on its own and place by
+place, and what decides it is where she patrols and what you do. Grown and well kept, she finds a mate and has pups, each with traits from both of its parents. She
+grows old and dies, or goes out to sea when you would rather be with the next one, and her line goes on.
+
 The simulator is the rest of it. Watch a grown one hunt: seals slip off a raft, she waits in the dark below, picks one out against the light and
-goes. Pour chum anywhere on the water and she has to smell her way to it. Steer her yourself, make her leap, shove the tank so that 540,000 tonnes of
+goes. Pour chum anywhere on the water and she has to smell her way to it. Steer her yourself, make her leap, shove the tank so that 1.3 million tonnes of
 water slosh, change gravity, peel her to muscle, bone and nerve, or turn the light out and let the plankton show you where the water moves.
 https://linglab.org/amity-island/#simulator goes straight there.
 
@@ -26,8 +30,9 @@ closed section says how things stand in it.
 | Feed | choose what she eats, and throw it to her; from 3 m, seals to catch and a dead whale | Behavior | hunt, smell or steer; a whole tuna or a dead whale for her; make her leap; skip the waiting |
 | Play | ball, hoops, kelp, a light, a fish in ice, on a string or hidden in the reef, and waves | Tank | shove, grab, shake, gravity, light |
 | Learn | the bell, and four lessons with two lit panels | Body | take the skin off |
-| Reef | who lives there; drop it a fish; keep one of them company | Workshop | what if she were different, and every number |
-| Growth | how long she is; let time go by; let her go | | |
+| Tank | a chart of the reef; the gate to the sea; plant, scrub, or take something out; the tank log | Workshop | what if she were different, and every number |
+| Family | mate, pups, who stays, who is out at sea, the family tree; a friend's shark | | |
+| Growth | how long she is; a year with the keepers; send her out to sea | | |
 
 *What?* at the top explains the whole thing. Click any fish, crab or seal and a tag says who it is and what it is up to; click the tag to go along with
 it. Where you look from has its own row at the bottom and never changes anything else. What you set in the simulator stays set from section to section,
@@ -93,21 +98,60 @@ Unfed, she burns the oil in her liver, and sinks more as it goes, which tags hav
 burns muscle, and dies when 30% of it is gone, which is a guess. The newborn loses 0.5% of her weight for each day of hers; starved young lemon
 sharks lost 1.1% (Cortés & Gruber 1994). That having nothing to do puts her off her food is an invention. A minute or so with the ball mends it.
 
-**The little reef** (`src/eco.js`; built by `tools/reef.py`, grown and drawn in `src/reef.js`, `src/reefgl.js`, `src/sea.js`, `src/kelp.js`). A
-drowned headland that fills a third of the tank. Its crest stands 10 m below the surface toward the back; from there spurs, gullies and ledges run
-down to boulders and sand, and the deep half is left to her and the seals. The script lays out the ridges, wears them with running water and sliding
-stones, breaks them into blocks along tilted beds, and lets the loose sand settle. It is the cool kind of reef found off California: giant kelp,
-strawberry anemones, hydrocorals, sea fans, red weed, urchins, bat stars, rock crabs and seven kinds of fish. It lives on light, on what she
-drops and on her dung. Every animal has to walk or swim to its dinner; those that find some breed and those that find none waste away. Left to
-itself for a month it keeps about nine crabs and nine stars; with one good feed a day, twenty and forty. Urchins stay in their cracks while the kelp
-sheds enough for them and come out to graze the living plants when it does not (Harrold & Reed 1985).
+**The reef and the island** (`src/web.js`, `src/garden.js`, `src/eco.js`; built by `tools/reef.py`, grown and drawn in `src/reef.js`, `src/reefgl.js`,
+`src/sea.js`, `src/kelp.js`, `src/guests.js`). A drowned headland that fills a third of the tank. Its top stands six meters out of the water as an island of some 200
+square meters, where birds rest and surf breaks. From there spurs, gullies and ledges run down to boulders and sand, and the deep half is left to her and the
+seals. The script lays out the ridges, wears them with running water and sliding stones, breaks them into blocks along tilted beds, and lets the loose sand
+settle. It is the cool kind of reef found off California.
+
+What lives on it is a map of 48 by 48 patches, a little over three meters each. On every patch 31 kinds of weed and fixed animals settle, spread, crowd each other
+out and die back, each with its own likes for light, depth, swell, company and manure, and urchins walk from patch to patch after food. Over the whole tank go the
+water (nutrients, plankton, oxygen) and the numbers of everything that swims or crawls. What is drawn stands where the map has it. Two hands move all this:
+
+- *She* keeps sevengill sharks and bat rays away from wherever she patrols. What those would have eaten comes out of its cracks, lobsters and sheephead above
+  all, and eats the urchins, and where urchins are few the kelp stands. Where she never goes the rock is grazed bare. False Bay went that way after it lost its
+  white sharks (Hammerschlag 2025), and the kelp forests of southern California hang on the same few animals (Eisaguirre 2020). A pup rules nobody yet.
+- *You* decide what falls in and what is left lying. A little of it feeds the garden. A lot turns the water green, which shades the kelp, brings slime and sea
+  nettles and takes the oxygen, by night first. Then fish gasp at the surface, and after that the reef dies back. A dead whale is a feast for days and foul water after
+  them. None of it harms the shark: the reef pays first. The gate to the sea lets new kinds in, and mates, and now and then a weed nobody wants. You can plant
+  kelp, scrub a patch, and take out what you touch.
+
+A new pup starts with some 25 kinds. Well kept for a year of the shark's, 45 to 54 live there; neglected, it falls back to rock, urchins and slime. The rates are this
+tank's own, set so that a few weeks of its time are enough to see the change. *Tank log* counts everybody, says for each kind what it eats and what it needs, and draws
+the last months of the water: oxygen, nutrients, plankton, how far one can see, warmth.
 
 **Its fish** (`src/shoal.js`). Blacksmiths hang up in the water by day, picking plankton, and sleep each in its own crack at night, where their dung
 feeds the reef (Bray, Miller & Geesey 1981). Señoritas pick over the kelp and clean the blacksmiths. A garibaldi keeps one patch of rock, and a male
 weeds and guards a nest of red algae (Clarke 1970). Sheephead crack urchins (Hamilton & Caselle 2015), opaleyes graze in a band, kelp bass stand among
-the fronds and mostly miss, and gobies the size of a thumb sit under the urchins (Hartney & Grorud 2002). They fear her by how fast and how near she
-comes. Who does what comes from those papers, of which only the abstracts were read; how often and how fast is chosen to look right. The 640 mackerel of
-the big school (`src/school.js`) each mind only their neighbours and her.
+the fronds and mostly miss, and gobies the size of a thumb sit under the urchins (Hartney & Grorud 2002). Rockfish, treefish, black perch and a giant sea bass come
+once the garden suits them. They fear her by how fast and how near she comes. Who does what comes from those papers, of which only the abstracts were read; how often
+and how fast is chosen to look right. The big school (`src/school.js`), up to 640 mackerel, minds only its neighbours and her, and shrinks and grows with the tank.
+
+**Who else comes** (`src/guests.js`). Sevengill sharks, bat rays, leopard and horn sharks, lobsters, a sunflower star, an octopus, a green turtle, an ocean sunfish, sea
+nettles, and pilot fish and remoras that keep her company when she does well. Each comes for a reason that the log gives, and leaves when it is gone.
+
+**Family** (`src/family.js`, `src/white.js`, `src/duet.js`). A grown shark, 4.5 m for a female and 3.5 m for a male, that is well fed, in a tank with its gate open,
+gets a visitor from the sea sooner or later. Left in peace the two swim closer and closer, and mate, he with her fin in his mouth, which is how grown females get their scars (Ritter & Amin 2018). She
+carries for a year, which is 52 of your days, or one year with the keepers. How long a white shark carries nobody knows, and a year is the usual guess. Then there are 2 to 10
+pups, about 1.2 to 1.5 m long, that look after themselves from the first minute. They stay for a few days, and one of them may stay for good. There is room for three grown ones.
+
+**Traits** (`src/genes.js`, `src/traits.js`). Nerve, play, leaps, depth, learning, numbers, eyesight, growth, length, length of life, shade and tint, and favorite foods. A
+pup lands between its parents in each, give or take, and what it is shows in what it does: a playful one keeps at a toy for longer, a leaper leaps for no reason, one that likes it
+deep swims deep. The family tree draws how each trait has moved from one generation to the next. That sharks differ in such ways is known. How any of it is handed down in
+white sharks is not, so this is invented.
+
+**Old age, and the sea.** A white shark lives for decades: bomb carbon in their backbones gave ages up to 73 (Hamady 2014). Here it is about thirty years, more or less by her
+traits, so that you can see a whole life: some four years of yours, or thirty turns with the keepers. She slows down, eats less, carries scars, and dies when you are
+there. If a pup of hers stayed, it is yours next. You can also make the pup yours early and send its mother out through the gate. Out there she keeps her name and all she has
+learned, goes on growing and aging, and can be called back in. Nobody dies out there: an old one comes home first.
+
+**A friend's shark** (`src/meet.js`). A shark packs into a code of some 62 letters: name, size, traits. Two iPhones with the app, held together, hand each other theirs (in the app
+only, over the local network and Bluetooth, nothing goes through a server). Anywhere else it travels as a link. It comes in by the gate as a visitor with a name, stays yours to look
+at while its owner keeps the real one, and if the two take to each other, both owners get a litter. A pup can be given away the same way.
+
+**Notifications** (`src/notify.js`). You pick what for: her hunger, her weight, boredom, danger and age; oxygen, green water, slime and urchins; a mate, a birth, pups that wait for
+an answer; a kind that is about to vanish or has come. When you put the phone down, the page runs a copy of the tank two weeks ahead and books what it finds there, at most
+two a day and none at night unless you say otherwise. All of it happens on the device.
 
 **Dung.** Within a minute of a meal she lets go what is left of the last one, in a cloud. Small fish take what they can and the rest feeds the rock.
 Grey reef sharks at one atoll were worked out to drop up to 51 kg of nitrogen a day (Williams 2018, corrected 2019).
@@ -144,11 +188,11 @@ for each pixel whether it looks at skin, at thick white blubber or at the meat u
 **The hall** (`src/hall.js`, `tools/people.py`). A dark hall, 250 m high, with the tank in the middle, a railing with lamps round it, and visitors in twos and
 threes who turn their heads after her. *Hall* among the views puts you on the floor beside them.
 
-**The gulls** (`tools/gull.py`, `src/gulls.js`). Every minute or three one western gull, or a pair, comes down through the roof and settles on the rim,
-the raft or the water, where it rides the waves. It preens, naps, calls, and may steal a small fish that floats too long. It leaves by itself, or in a
-hurry when she comes up under it. Tagged white sharks do look into birds and floating things (Hammerschlag and others 2012).
+**The birds** (`tools/gull.py`, `src/gulls.js`). Every minute or two one or two come down through the roof and settle on the island, the rim, the raft or the water, where
+they ride the waves. Western gulls preen, nap, call, and may steal a small fish that floats too long. Cormorants dive for fish and hang their wings out to dry. Brown pelicans
+circle and plunge. More come when there are more fish, and what they drop feeds the shallows (Graham 2018). They leave by themselves, or in a hurry when she comes up under them. Tagged white sharks do look into birds and floating things (Hammerschlag and others 2012).
 
-**The fish and the ground** (`tools/fish.py`, `tools/ground.py`). Twelve fish bodies are modelled and painted by a script from proportions in photographs and
+**The fish and the ground** (`tools/fish.py`, `tools/ground.py`). The fish bodies are modelled and painted by a script from proportions in photographs and
 field guides. What covers the rock is five tiles of thousands of small modelled things laid on one another: turf, pink crusts, anemones, silt, shelly sand.
 
 **Sound** (`tools/sounds.py`, `src/sound.js`). Nothing is a recording. Splashes and wash are thousands of ringing bubbles, each at the pitch its size gives it;
@@ -219,12 +263,14 @@ Every parameter in `src/params.js` carries a tag, shown under Workshop, Every nu
 | F | fitted here, once |
 | G | guess, no data found |
 
-The 38 papers it leans on most are listed on the page itself, under *What?*, each with its link (`src/papers.js`).
+The 48 papers it leans on most are listed on the page itself, under *What?*, each with its link (`src/papers.js`).
 
 ## Known limits
 
 - Your own shark is a model of a white shark's body with guesses for its spirits. White sharks do not keep: the longest stay at Monterey was 198 days.
-- The reef's numbers are rough figures for such animals, set so that it thins and thickens over weeks. Strawberry anemones are drawn several times life size.
+- The reef's numbers are rough figures for such animals, set so that it thins and thickens over weeks. Strawberry anemones are drawn several times life size. Of the papers on
+  the reef, Hammerschlag 2025 was read in full and the others as abstracts; the same goes for those on mating and birth.
+- Mating is staged from what is known of sharks in general and from the scars. Hardly anybody has seen white sharks do it.
 - What a white shark can learn, how many she can tell apart and how faint a pattern she sees are borrowed from small sharks. Fuss 2014 and Daniel 2020 were read as abstracts only.
 - Nobody has measured what a white shark's dung does for a reef, or how fast a white shark's body is eaten in shallow water.
 - Much of the hunt and most of the search for scent rests on guesses or on other species. The tags say which.
@@ -247,7 +293,7 @@ The 38 papers it leans on most are listed on the page itself, under *What?*, eac
     python3 tools/sculpt.py /tmp/out 0.0010 shark ; python3 tools/skin.py assets ; python3 tools/reef.py assets ; python3 tools/seal.py assets ; python3 tools/fish.py assets ; python3 tools/ground.py assets ; python3 tools/people.py assets ; python3 tools/people.py assets crowd ; python3 tools/gull.py assets ; python3 tools/whale.py assets ; python3 tools/sounds.py assets
     python3 tools/shots.py out.jpg '[{"step":3}]' 1280 760       # headless stills; add --pet, --phone (393 852) or --webkit (Safari's engine)
 
-Your shark, the reef and the sharks before her are kept in the browser's own storage on this device (`jawz.pet`, `jawz.reef`, `jawz.past`: the old name, so that nobody lost a shark over the new one) and sent nowhere.
+Your shark, the reef and the sharks before her are kept in the browser's own storage on this device (`jawz.pet`, `jawz.reef`, `jawz.kin` and a few more: the old name, so that nobody lost a shark over the new one) and sent nowhere.
 
 `?low` asks for the lighter settings used on phones, and `?low&plain` for lighter ones still. Keys: 1 to 5 for the sections, space to throw a fish or leap, arrows to look
 around, S for slow motion, M for sound, H to hide the controls, ? for what all this is. Sound starts with the first click, since browsers allow it no sooner.
@@ -257,9 +303,10 @@ that keeps them busy for five seconds. Whatever is made only once has to be made
 her in it, and with the lightest settings when it happens again within five minutes.
 
 **The app** is in `ios/` (`Jawz` in its files, *Amity Island* on the phone): this page, packed whole into an app for iPhone and iPad, so it needs no connection at all. `src/host.js` is
-the page's side of it. It does five things a page in Safari cannot. It keeps her books in a file of its own, since what a browser stores for a page may be
+the page's side of it. It does seven things a page in Safari cannot. It keeps her books in a file of its own, since what a browser stores for a page may be
 cleared after a week without a visit. It knocks in the hand when she meets the glass, bites or comes down on the water. It hands pictures to the share
-sheet, and keeps the screen lit while you watch. And if you ask for them, it sets up to three reminders when you put her down, worked out on the device. The
+sheet, and keeps the screen lit while you watch. If you ask for them, it books notifications when you put her down. It finds a friend's iPhone beside yours and lets the sharks
+meet, and it opens links with a shark in them. The
 workflow *iPhone app* builds it and goes through every screen on a simulated iPhone and iPad; it is started by hand. What the App Store
 says about it is in `store/LISTING.md`, with the pictures and the script that takes them.
 

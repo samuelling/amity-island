@@ -5,10 +5,12 @@ import { DIM } from './dim.js';
 const { A, H } = DIM, TAU = Math.PI * 2, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 export class School {
   constructor(sim, n, r = Math.random) {
-    this.sim = sim; this.n = n; this.r = r; const f = k => new Float32Array(n * k); this.p = f(4); this.v = f(3); this.d = f(3); this.o = f(4); this.b = f(4); this.goal = [10, -12, 8]; this.t = 0; this.mode = 'go'; this.mt = 14; this.c = [-20, -14, -10]; this.cell = new Map(); this.k = 1; this.rub = []; this.rubT = 5; this.near = null; this.spin = 1; this.fear = 0;
+    this.sim = sim; this.n = this.all = n; this.r = r; const f = k => new Float32Array(n * k); this.p = f(4); this.v = f(3); this.d = f(3); this.o = f(4); this.b = f(4); this.goal = [10, -12, 8]; this.t = 0; this.mode = 'go'; this.mt = 14; this.c = [-20, -14, -10]; this.cell = new Map(); this.k = 1; this.rub = []; this.rubT = 5; this.near = null; this.spin = 1; this.fear = 0;
     for (let i = 0; i < n; i++) { const j = i * 4, k = i * 3; this.p[j] = 22 + 6 * r(); this.p[j + 1] = -15 + 4 * r(); this.p[j + 2] = 16 + 6 * r(); this.p[j + 3] = 0.33 + 0.17 * r(); this.v[k] = -1.2; this.v[k + 2] = 0.3 * (r() - 0.5); this.d[k] = -1; this.o[j] = r(); this.b[j] = r() * TAU; this.b[j + 3] = 0.6 + 0.8 * r(); }
   }
-  scale(k) { if (k === this.k) return; for (let i = 0; i < this.n; i++) this.p[i * 4 + 3] *= k / this.k; this.k = k; }
+  // how many there are just now, as a share of the most there can be. New ones join next to somebody
+  many(k) { const n = Math.max(20, Math.round(this.all * clamp(k, 0, 1))), { p, v, d } = this; while (this.n < n) { const i = this.n++, a = Math.floor(this.r() * i); for (let c = 0; c < 3; c++) { p[i * 4 + c] = p[a * 4 + c] + (this.r() - 0.5) * 0.8; v[i * 3 + c] = v[a * 3 + c]; d[i * 3 + c] = d[a * 3 + c]; } } this.n = n; this.rub = this.rub.filter(u => u.i < n); }
+  scale(k) { if (k === this.k) return; for (let i = 0; i < this.all; i++) this.p[i * 4 + 3] *= k / this.k; this.k = k; }
   aim() {
     const r = this.r, n = this.near, R = this.sim.rock; for (let t = 0; t < 30; t++) { this.goal = n ? [n[0] + (r() * 2 - 1) * 15, Math.min(-1.5, n[1] - 5 * r()), n[2] + (r() * 2 - 1) * 15] : [(r() * 2 - 1) * A * 0.8, -3 - r() ** 1.4 * 30, (r() * 2 - 1) * A * 0.8]; for (const i of [0, 2]) this.goal[i] = clamp(this.goal[i], -A + 5, A - 5); if (!R || R.d(...this.goal) > 3.5) break; }
   }

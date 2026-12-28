@@ -99,13 +99,16 @@ final class TouchTests: XCTestCase {
         at(0.5, 0.80).press(forDuration: 0.02, thenDragTo: at(0.5, 0.95), withVelocity: .fast, thenHoldForDuration: 0)
         until(5, "a flick down closes it") { $0.shut }
 
-        // the rest, behind three dots: a reminder, which iOS asks about, and a picture to keep
+        // the rest, behind three dots: notifications, which iOS asks about, and a picture to keep
         press("More"); sleep(1); picture("more")
-        press("Remind me")
+        press("Notifications"); sleep(2)
+        let on = app.webViews.switches["Notifications"].firstMatch
+        XCTAssertTrue(on.waitForExistence(timeout: 10), "no switch for notifications"); on.tap()
         let allow = springboard.buttons["Allow"].firstMatch
         let asked = Date(); XCTAssertTrue(allow.waitForExistence(timeout: 600), "iOS did not ask about notifications"); print("ASKED after", Int(Date().timeIntervalSince(asked)), "s")     // at once, but not in the first minutes of a new iOS 27 simulator: its home screen then leaves everyone waiting, Apple's own apps too
         picture("asked"); if allow.exists { allow.tap() }
-        until(8, "reminders are on") { $0.nudge }
+        until(8, "notifications are on") { $0.nudge }
+        sleep(3); picture("notifications"); press("Close"); sleep(1)
         press("More"); press("Save picture")
         let sheet = app.otherElements["ActivityListView"].firstMatch
         XCTAssertTrue(sheet.waitForExistence(timeout: 20) || app.navigationBars.firstMatch.exists, "no share sheet")
@@ -132,7 +135,7 @@ final class TouchTests: XCTestCase {
         app.launchArguments = ["-Trace", "YES"]
         app.launch()
         let f = until(180, "she is there again") { $0.pet == "Ida" && $0.sec != "adopt" }
-        XCTAssertTrue(f?.nudge == true, "the reminder was forgotten")
+        XCTAssertTrue(f?.nudge == true, "it forgot that notifications are on")
         sleep(5); picture("back again")
         print("END", app.staticTexts["state"].firstMatch.label)
     }
