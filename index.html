@@ -22,7 +22,7 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#0b1114;color:var(--paper);font:400 15px/1.45 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;opacity:0;transition:opacity 1.4s}
-body.on canvas{opacity:1}
+body.on #c{opacity:1}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--coat);outline-offset:3px}
@@ -102,10 +102,18 @@ input[type=range]::-moz-range-track{height:3px;background:currentColor;opacity:.
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:24px;margin-top:-10.5px;background:var(--coat);border:0;border-radius:0}
 input[type=range]::-moz-range-thumb{width:12px;height:24px;background:var(--coat);border:0;border-radius:0}
 .ticks{position:relative;height:19px;font-size:13px}.ticks button{position:absolute;transform:translateX(-50%);opacity:.86;white-space:nowrap}.ticks button:last-child{transform:translateX(-72%)}.ticks button:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
-/* what lives on the reef, counted */
-#house{flex:1 0 100%!important;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-bottom:9px}
-#house div{display:grid;grid-template-columns:auto 1fr;font-size:13.5px;line-height:1.3;gap:4px 10px}#house b{font-weight:600}#house span{text-align:right;font-variant-numeric:tabular-nums}
-#house .bar{grid-column:1/-1;height:4px;background:rgba(243,245,244,.2)}#house .bar::after{background:var(--paper)}
+/* the tank from above, and what you can do in it */
+.desk{flex:1 0 100%!important;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.chart{position:static;opacity:1!important;display:block;cursor:crosshair;touch-action:manipulation;background:var(--paper)}.chart:focus-visible{outline:2px solid var(--coat);outline-offset:2px}
+.tools{display:grid;gap:5px;align-content:stretch}.tools .b{padding:0 4px;font-size:13.5px;text-align:center;min-height:0}
+.tools .gate[aria-pressed=true]{background:rgba(243,245,244,.15);color:var(--paper);box-shadow:inset 0 -3px 0 var(--coat)}.tools .gate{box-shadow:inset 0 -3px 0 rgba(243,245,244,.35)}
+/* the tank log: the water in figures, who lives here, and what has happened */
+#log h4{margin:15px 0 0;font-size:13.5px;font-weight:650}#log p.fine{font-size:13px;color:#46545a;margin-top:10px}#log ul{list-style:none;margin:0;padding:0}
+.wt{display:grid;grid-template-columns:1fr auto;gap:1px 12px;padding:8px 0 7px;border-bottom:1px solid #dbe1e0;font-size:14px;line-height:1.35}.wt b{font-weight:600}.wt span{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}.wt strong{font-size:17px;font-weight:700}.wt i{grid-column:2;grid-row:2;width:118px;height:30px}.wt svg{display:block;width:118px;height:30px;overflow:visible}.wt small{font-size:13px;color:#46545a;align-self:end}
+.wt path{fill:none;stroke-linejoin:round}.wt .l{stroke:var(--deep);stroke-width:1.6}.wt .g{stroke:#a9b4b6;stroke-width:1;stroke-dasharray:3 3}.wt circle{fill:var(--deep)}.wt.bad strong{box-shadow:0 3px 0 var(--coat)}.wt.bad small{color:var(--ink);font-weight:600}
+#log li{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #dbe1e0}#log li>svg{width:58px;height:38px}#log li path{fill:var(--ink)}#log li .un path{fill:none;stroke:#7d8b8f;stroke-width:2;stroke-dasharray:5 4}
+#log li div{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px;line-height:1.36}#log li b{font-weight:650}#log li span{font-variant-numeric:tabular-nums}#log li small{grid-column:1/-1;font-size:13px;color:#46545a}#log li.go{cursor:pointer}#log li.go:hover b{text-decoration:underline;text-underline-offset:3px}
+#log .diary li{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:baseline;font-size:14px;line-height:1.38;padding:6px 0}#log .diary span{color:#46545a;font-size:13px}
 /* how long she is, from birth to full size */
 .ruler{position:relative;flex:1 0 100%!important;height:46px;margin:0 0 6px;border-bottom:1px solid rgba(243,245,244,.65)}
 .ruler i{position:absolute;bottom:-1px;height:4px;background:var(--coat)}.ruler b{position:absolute;bottom:0;width:1px;height:9px;background:rgba(243,245,244,.7)}
@@ -125,13 +133,13 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;background:var(--coat
 #eye button{text-shadow:0 1px 8px rgba(5,14,20,.8);opacity:.9;padding:4px 0}#eye button:hover{opacity:1}#eye button[aria-pressed=true]{box-shadow:0 2px 0 var(--coat);opacity:1}
 body.bare #eye button:not(#hide){display:none}body.bare #eye{opacity:.4}
 
-#shop{right:0;top:0;bottom:0;width:min(390px,100vw);background:var(--paper);color:var(--ink);overflow:auto;padding:22px 22px 40px;transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain;visibility:hidden;z-index:4}
-#shop.open{transform:none;visibility:visible}
-#shop h2{font-size:22px;font-stretch:120%;font-weight:750;margin:0 0 6px}
-#shop h3{font-size:16px;font-stretch:112%;font-weight:700;margin:26px 0 4px;padding-top:12px;border-top:1px solid #cfd6d5}
-#shop p{margin:0 0 10px;font-size:14px}
+#shop,#log{position:fixed;right:0;top:0;bottom:0;width:min(390px,100vw);background:var(--paper);color:var(--ink);overflow:auto;padding:22px 22px 40px;transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain;visibility:hidden;z-index:4}
+#shop.open,#log.open{transform:none;visibility:visible}
+#shop h2,#log h2{font-size:22px;font-stretch:120%;font-weight:750;margin:0 0 6px}
+#shop h3,#log h3{font-size:16px;font-stretch:112%;font-weight:700;margin:26px 0 4px;padding-top:12px;border-top:1px solid #cfd6d5}
+#shop p,#log p{margin:0 0 10px;font-size:14px}
 #shop a{color:var(--deep)}
-#shop .x{position:absolute;right:20px;top:20px;font-weight:600}
+#shop .x,#log .x{position:absolute;right:20px;top:20px;font-weight:600}
 .pr{padding:9px 0 8px;border-bottom:1px solid #e0e5e4}
 .pr label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px}.pr output{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr small{display:block;font-size:12.5px;line-height:1.38;color:#46545a}.pr small b{font-weight:650;color:var(--ink)}
@@ -180,7 +188,7 @@ body.on #tag.show{opacity:1;pointer-events:auto;cursor:pointer}body.on #tag:not(
 /* in the hand: a phone or a tablet. The tank has the whole screen. What there is to press lies along the edges, opens only when it is
    touched, takes a quarter of the screen at most, and goes away again when it is let alone */
 body.hand{--e:max(16px,env(safe-area-inset-left));--r:max(16px,env(safe-area-inset-right));--t:max(12px,env(safe-area-inset-top));--b:env(safe-area-inset-bottom);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.hand button{touch-action:manipulation}.hand input,.hand #about,.hand #shop{-webkit-user-select:text;user-select:text}
+.hand button{touch-action:manipulation}.hand input,.hand #about,.hand #shop,.hand #log{-webkit-user-select:text;user-select:text}
 body.hand::before,body.hand::after{content:"";position:fixed;z-index:1;left:0;right:0;pointer-events:none;transition:opacity .45s}
 body.hand::before{top:0;height:calc(var(--t) + 128px);background:linear-gradient(rgba(5,16,24,.62),rgba(5,16,24,.30) 55%,transparent)}
 body.hand::after{bottom:0;height:calc(var(--b) + 104px);background:linear-gradient(transparent,rgba(5,16,24,.34) 45%,rgba(5,16,24,.66))}
@@ -217,14 +225,14 @@ body.hand.rest::before,body.hand.rest::after,body.hand.rest .ui:not(#note):not(#
 .hand .b{min-height:44px;padding:0 15px;font-size:15.5px;display:inline-flex;align-items:center;justify-content:center}.hand .b[hidden]{display:none}.hand .seg .b{padding:0 4px;line-height:1.15}
 .hand .strip{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;flex:1 0 calc(100% + 32px)!important}.hand .strip::-webkit-scrollbar{display:none}.hand .strip .b{padding:0 13px;font-size:15px}.hand .pair .b{font-size:15.5px}
 .hand .lab{font-size:14px;margin-top:4px}.hand .ticks{height:26px;font-size:13.5px}.hand .ticks button{padding:2px 4px 8px}.hand input[type=range]{height:34px}.hand input[type=range]::-webkit-slider-thumb{width:16px;height:28px;margin-top:-12.5px}
-.hand #house{order:9;grid-template-columns:repeat(3,1fr);gap:7px 16px;margin:8px 0 4px}.hand[data-sec=reef] .lab{display:none}.hand #house div{font-size:13px}
+.hand .tools{grid-template-columns:1fr 1fr;gap:6px}.hand .tools .b{min-height:0;font-size:15px;padding:0 4px}.hand[data-sec=reef] #body{padding-bottom:9px}.hand[data-sec=reef] #say{font-size:14.5px;line-height:1.32;margin-bottom:9px}
 /* where from: the place it is now, and the others when that is touched */
 .hand #views{left:auto;right:var(--r);bottom:calc(var(--ph,52px) + 10px);transform:none;flex-direction:column;align-items:stretch;padding:0;background:rgba(8,27,41,.66);-webkit-backdrop-filter:none;backdrop-filter:none}
 .hand #views span,.hand #views:not(.up) button:not(.now){display:none}.hand #views button{height:44px;padding:0 16px;font-size:15px;font-weight:600;text-align:left;box-shadow:none}.hand #views.up button[aria-pressed=true]{box-shadow:inset 3px 0 0 var(--coat)}
 #views .now{display:none}.hand #views:not(.up) .now{display:block}#views .now::after{content:"";display:inline-block;margin-left:9px;border:4.5px solid transparent;border-top:0;border-bottom:6px solid currentColor;vertical-align:2px}
 .hand[data-sec=adopt] #views,.hand:not(.shut) #views{display:none}
 .hand #note{left:50%;top:26%;width:min(86vw,17em);font-size:clamp(21px,5.6vw,30px)}
-.hand #shop{width:min(420px,100vw);padding:calc(var(--t) + 12px) calc(var(--r) + 4px) calc(var(--b) + 40px) 20px}.hand #shop .x{top:calc(var(--t) + 6px);right:var(--r);padding:8px 0 8px 14px}
+.hand #shop,.hand #log{width:min(420px,100vw);padding:calc(var(--t) + 12px) calc(var(--r) + 4px) calc(var(--b) + 40px) 20px}.hand #shop .x,.hand #log .x{top:calc(var(--t) + 6px);right:var(--r);padding:8px 0 8px 14px}
 .hand #about{place-items:end center}.hand #about>div{width:min(640px,100vw);max-height:calc(100dvh - var(--t) - 28px);padding:24px max(22px,var(--r)) calc(var(--b) + 26px) max(22px,var(--e))}
 body.hand #mega{right:var(--r);bottom:calc(var(--b) + 12px)}body.hand.on:not([data-sec=adopt]) #mega{display:none}
 /* naming her: one card at the top, clear of the keyboard, and the pup below it */

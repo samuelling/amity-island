@@ -13,7 +13,7 @@ import { BOWL } from './rock.js';
 const { A } = DIM, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, hyp = Math.hypot;
 export const G = 48, CELL = 2 * A / G, FIELDS = ['kelp', 'turf', 'coral', 'slime', 'devil', 'urchin', 'fear', 'dung', 'haunt'];
 const TOP = { kelp: 1, turf: 1, coral: 1, slime: 1, devil: 1, urchin: 6, fear: 1, dung: 4, haunt: 2 };                 // the largest value each can take: a patch is stored in one byte
-export const URCHINS = 240;
+export const URCHINS = 240, HEAP = 25;                 // what is counted is heaps of them, each of so many
 // Who else may live here. cap: how many there is room for. does: what it is to the tank. eats, comes: for the guide
 export const GUESTS = {
   seven: { one: 'sevengill shark', many: 'sevengill sharks', cap: 5, does: 'thins out', eats: 'rays, small sharks, lobsters and fish', comes: 'when no great white rules the tank' },
@@ -55,11 +55,11 @@ export class Web {
   mid(c) { return [((c % G) + 0.5) * CELL - A, ((c / G | 0) + 0.5) * CELL - A]; }
   // the page in the books: read, or begun from what the older books say
   open_() {
-    const s = this.s, w = s.web, f = this.f; if (w?.v === 1 && FIELDS.every(k => typeof w.f?.[k] === 'string')) { try { for (const k of FIELDS) { const u = raw(w.f[k]); for (let c = 0; c < G * G; c++) f[k][c] = (u[c] ?? 0) / 255 * TOP[k]; } for (const k of KEYS) if (!(w.n[k] >= 0)) w.n[k] = 0; w.log ??= []; w.seen ??= {}; w.hist ??= ''; this.hist = Array.from(raw(w.hist)); this.sum(); return; } catch { /* begun again below */ } }
-    const seed = Math.random() * 1e9 | 0, q = s.web = { v: 1, seed, day: Math.floor(s.t / 86400), acc: 0, gate: true, w: { nut: 0.25, bloom: 0.12, air: 0.97 }, n: { seven: 0.3, ray: 2.4, lobster: 7, sun: 1, octo: 0, turtle: 0, mola: 0, jelly: 3, pilot: 0, remora: 0 }, stay: {}, school: 0.8, f: {}, log: [], seen: {}, hist: '' }; this.hist = [];
+    const s = this.s, w = s.web, f = this.f; if (w?.v === 1 && FIELDS.every(k => typeof w.f?.[k] === 'string')) { try { for (const k of FIELDS) { const u = raw(w.f[k]); for (let c = 0; c < G * G; c++) f[k][c] = (u[c] ?? 0) / 255 * TOP[k]; } for (const k of KEYS) if (!(w.n[k] >= 0)) w.n[k] = 0; w.log ??= []; w.seen ??= {}; w.hist ??= ''; this.hist = Array.from(raw(w.hist)); this.past = Array.from(raw(w.past ?? '')); this.sum(); return; } catch { /* begun again below */ } }
+    const seed = Math.random() * 1e9 | 0, q = s.web = { v: 1, seed, day: Math.floor(s.t / 86400), acc: 0, gate: true, w: { nut: 0.25, bloom: 0.12, air: 0.97 }, n: { seven: 0.3, ray: 2.4, lobster: 7, sun: 1, octo: 0, turtle: 0, mola: 0, jelly: 3, pilot: 0, remora: 0 }, stay: {}, school: 0.8, f: {}, log: [], seen: {}, hist: '' }; this.hist = []; this.past = [];
     for (const c of this.on) { const [x, z] = this.mid(c), u = 0.5 + 0.28 * Math.sin(x * 0.21 + z * 0.13 + seed) + 0.28 * Math.sin(z * 0.27 - x * 0.09 + seed * 0.7), m = v => clamp(v * (0.45 + 1.1 * u), 0.02, 1); f.kelp[c] = m(s.kelp) * this.kin[c]; f.turf[c] = m(s.turf); f.coral[c] = m(s.coral); f.slime[c] = 0.02; } let S = 0; for (const c of this.on) S += this.a[c] = this.kin[c] * (0.2 + f.kelp[c]); for (const c of this.on) f.urchin[c] = s.n.urchin * this.a[c] / S; this.sum(); void q;
   }
-  pack() { const w = this.s.web; for (const k of FIELDS) { const u = new Uint8Array(G * G); for (let c = 0; c < G * G; c++) u[c] = Math.round(clamp(this.f[k][c] / TOP[k], 0, 1) * 255); w.f[k] = b64(u); } w.hist = b64(Uint8Array.from(this.hist)); return w; }
+  pack() { const w = this.s.web; for (const k of FIELDS) { const u = new Uint8Array(G * G); for (let c = 0; c < G * G; c++) u[c] = Math.round(clamp(this.f[k][c] / TOP[k], 0, 1) * 255); w.f[k] = b64(u); } w.hist = b64(Uint8Array.from(this.hist)); w.past = b64(Uint8Array.from(this.past)); return w; }
   get n() { return this.s.web.n; } get water() { return this.s.web.w; } get gate() { return this.s.web.gate; } set gate(v) { this.s.web.gate = !!v; this.say(v ? 'open' : 'shut'); }
   // whole animals, for whoever has to draw or count them
   many(k) { return Math.round(this.n[k]); }
@@ -147,7 +147,20 @@ export class Web {
   // turning points are told once, and again only after things have gone back
   stories() { const w = this.s.web, n = w.n, on = w.on ??= {}, q = w.w, s = this.s, edge = (k, v, hi, lo, k2) => { if (!on[k] && v > hi) { on[k] = 1; this.say(k); } else if (on[k] && v < lo) { on[k] = 0; if (k2) this.say(k2); } }; edge('seven', n.seven, 0.6, 0.35, this.her.alive ? 'seven-' : null); edge('jelly', n.jelly, 22, 8, 'jelly-'); edge('green', q.bloom, 0.62, 0.32, 'clear'); edge('gasp', 1 - q.air, 0.42, 0.22, 'air'); edge('bare', this.bare, 0.33, 0.12, 'back'); edge('forest', s.kelp, 0.74, 0.52, null); edge('slime', this.slime, 0.20, 0.07, null); edge('garden', s.coral, 0.60, 0.45, null); for (const k of ['ray', 'lobster', 'sun', 'jelly', 'seven']) if (n[k] >= 0.6) w.seen[k] ??= w.day; }
   // one line in the record for each day: kelp, urchins, garden, clear water, visitors
-  mark() { const s = this.s, w = s.web, b = v => Math.round(clamp(v, 0, 1) * 255); this.hist.push(b(s.kelp), b(s.n.urchin / URCHINS), b(s.coral), b(this.clear), b(this.kinds / 14)); if (this.hist.length > 5 * 365) this.hist.splice(0, 5); void w; }
+  mark() { const s = this.s, w = s.web, b = v => Math.round(clamp(v, 0, 1) * 255); this.hist.push(b(s.kelp), b(s.n.urchin / URCHINS), b(s.coral), b(this.clear), b(this.kinds / 14)); if (this.hist.length > 5 * 365) this.hist.splice(0, 5); const q = w.w; this.past.push(b(q.air), b(q.nut / 3), b(q.bloom / 1.6), b(this.climate().warm)); if (this.past.length > 4 * 365) this.past.splice(0, 4); }
+  // the water as a laboratory would put it. Oxygen: what sea water can hold at that temperature, times how full of it this is. The other scales are set so
+  // that a clean day here reads like a clean day off southern California, and a bloom like a bloom
+  static lab(air, nut, bloom, warm) { const T = 12.5 + 7.5 * warm, full = 0.81 * (14.62 - 0.3898 * T + 0.006969 * T * T - 5.897e-5 * T ** 3); return { oxygen: air * full, full, nitrate: 22 * nut, algae: 11 * bloom, sight: 30 * Math.exp(-1.65 * clamp((bloom - 0.10) / 1.3, 0, 1.15)), temp: T }; }
+  get lab() { const q = this.water; return Web.lab(q.air, q.nut, q.bloom, this.climate().warm); }
+  // the same for each of the last days, oldest first
+  days(n = 60) { const P = this.past, o = []; for (let i = Math.max(0, P.length / 4 - n) | 0; i < P.length / 4; i++) o.push(Web.lab(P[i * 4] / 255, P[i * 4 + 1] / 255 * 3, P[i * 4 + 2] / 255 * 1.6, P[i * 4 + 3] / 255)); o.push(this.lab); return o; }
+  // ---------------- your hands ----------------
+  // Each says what came of it. x, z: where. What is done several times in a row is one line in the diary
+  did(k, a, n = 1) { const L = this.s.web.log, e = L.at(-1); if (e?.k === k && e.a === a && this.s.t - e.t < 86400) { e.n = (e.n ?? 1) + n; return; } this.say(k, a); L.at(-1).n = n; }
+  plant(x, z) { const c = this.cell(x, z), K = this.kin[c], was = this.at('kelp', x, z); if (this.can[c] < 0.12) return 'sand'; if (this.y[c] < -26) return 'deep'; if (K < 0.15) return this.y[c] > -8 ? 'shallow' : 'deep'; if (was > 0.85 * K) return 'thick'; this.dab('kelp', x, z, 5, 0.32); this.sum(); this.did('plant'); return this.f.urchin[c] * this.per > 0.45 ? 'urchins' : this.f.slime[c] > 0.3 ? 'slime' : 'ok'; }
+  brush(x, z) { const s = this.at('slime', x, z), v = this.at('devil', x, z); if (s < 0.05 && v < 0.04) return 'clean'; this.dab('slime', x, z, 5.5, 0.85, true); this.dab('devil', x, z, 5.5, 0.88, true); this.dab('dung', x, z, 5.5, 0.6, true); this.water.nut = Math.min(3, this.water.nut + 0.02 * s); this.sum(); this.did('brush', v > s ? 'devil' : 'slime'); return v > s ? 'devil' : 'slime'; }
+  cull(x, z) { const was = this.s.n.urchin; this.dab('urchin', x, z, 7, 0.85, true); this.sum(); const n = Math.max(0, Math.round((was - this.s.n.urchin) * HEAP / 5) * 5); if (n) this.did('cull', undefined, n); return n; }
+  net(k, c = 1) { const n = this.n, got = Math.min(Math.round(n[k]), c); n[k] = Math.max(0, n[k] - c); if (got > 0) this.did('net', k, got); return got; }
   // how clear the water is, 0 to 1
   get clear() { return clamp(1.06 - 0.80 * this.water.bloom, 0, 1); }
   // how many kinds are here now, beside the reef's own
