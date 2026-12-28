@@ -221,7 +221,7 @@ export class Family {
   }
   // ---------------- on the page ----------------
   acts() {
-    const c = this.c, s = this.s, { el, press, toggle } = c, pair = (...e) => el('div', { className: 'pair' }, ...e), along = b => { if (b) c.shadowOf(b); }, out = []; if (c.lapse || !c.pet) return []; const bar = (k, a, b) => { const e = el('div', { className: 'prog' }, el('i'), el('span', { textContent: a }), el('span', { textContent: b })); e.firstChild.style.width = `${clamp(k, 0.01, 1) * 100}%`; return e; };
+    const c = this.c, s = this.s, { el, press, toggle } = c, pair = (...e) => el('div', { className: e.length > 3 ? 'pair four' : 'pair' }, ...e), along = b => { if (b) c.shadowOf(b); }, out = []; if (c.lapse || !c.pet) return []; const bar = (k, a, b) => { const e = el('div', { className: 'prog' }, el('i'), el('span', { textContent: a }), el('span', { textContent: b })); e.firstChild.style.width = `${clamp(k, 0.01, 1) * 100}%`; return e; };
     const book = id => pair(press('Traits', () => c.keeper.log(true, `shark:${id}`), { quiet: true }), press('Family tree', () => c.keeper.log(true, 'tree'), { quiet: true }));
     if (this.naming) return c.nameBox('Keep', v => { const id = this.naming; this.naming = null; this.stay(id, v); }, () => { this.naming = null; c.redo(); }, 'Not this one');
     if (this.scene) return []; if (this.asking) { const q = this.chosen; if (!q || !this.co.includes(q)) this.asking = false; else return [press(`Send ${c.name} to sea`, () => { this.asking = false; c.swap(q.s.id, false); }), press(`${c.name} stays on`, () => { this.asking = false; c.swap(q.s.id, true); }, { quiet: true }), press('Not yet', () => { this.asking = false; c.redo(); }, { quiet: true, bare: true })]; }
