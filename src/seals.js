@@ -32,11 +32,11 @@ void main(){ if(vH<0.) discard; cut(); vec3 n=normalize(vN), T=normalize(vT), V=
 export class Seals {
   static async load(G, base) { return new Seals(G, await loadMesh(`${base}/seal.mesh.txt`)); }
   constructor(G, m, max = 12) {
-    this.G = G; this.max = max; this.rig = new SealRig(m.head, m); this.data = new Float32Array(56 * 4 * max); this.tex = G.texture(56, max, 'rgba32f', { filter: 'nearest' }); this.n = 0; this.list = []; this.ball = new Float32Array(96 * 4);
+    this.G = G; this.max = max; this.rig = new SealRig(m.head, m); this.data = new Float32Array(56 * 4 * max); this.tex = G.texture(56, max, 'rgba32f', { filter: 'nearest' }); this.n = 0; this.list = []; this.ball = new Float32Array(96 * 4); this.land = new Float32Array(32 * 4); this.ashore = 0;
     this.lod = m.head.lods.map(([o, n, io, il]) => G.mesh([{ data: m.pos.slice(o * 3, (o + n) * 3), size: 3 }, { data: m.nor.slice(o * 3, (o + n) * 3), size: 3 }, { data: m.col.slice(o * 4, (o + n) * 4), size: 4 }, { data: m.bone.slice(o * 4, (o + n) * 4), size: 4 }, { data: m.wt.slice(o * 4, (o + n) * 4), size: 4 }], new Uint16Array(m.idx.subarray(io, io + il))));
   }
   // see: where they should all be looking, if anything is worth it
-  step(list, dt, see) { this.list = list.slice(0, this.max); this.n = this.list.length; for (const s of this.list) this.rig.step(s, dt, see); }
+  step(list, dt, see) { this.list = list.slice(0, this.max); this.n = this.list.length; let n = 0; for (const s of this.list) { this.rig.step(s, dt, see); if (s.wild && n < 4 && s.p[1] > -0.6) this.land.set(s.rig.ball, n++ * 32); } this.ashore = n * 8; }          // land: the balls of those that throw a shadow on the island
   // once a frame, before the first of them is drawn: bones to the graphics card, and how finely each needs drawing
   pack(cam, px) {
     const D = this.data; let nb = 0; this.what = this.list.map((s, i) => { if (!s.rig) return null; D.set(s.rig.out, i * 224); this.ball.set(s.rig.ball, i * 32); nb = (i + 1) * 8; const d = Math.max(0.1, Math.hypot(s.p[0] - cam[0], s.p[1] - cam[1], s.p[2] - cam[2]) - s.L * 0.4), w = s.L / (d * px); return { i, w, l: w > 420 ? 0 : w > 130 ? 1 : w > 34 ? 2 : 3 }; }).filter(Boolean); this.balls = nb; if (this.n) this.G.upload(this.tex, D); this.what.sort((a, b) => b.w - a.w); this.what.forEach((q, k) => { q.shells = q.w > 330 && k < 3 ? Math.min(12, 4 + (q.w / 110 | 0)) : 0; });

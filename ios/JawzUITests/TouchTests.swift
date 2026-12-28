@@ -114,8 +114,9 @@ final class TouchTests: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 20) || app.navigationBars.firstMatch.exists, "no share sheet")
         _ = app.cells.firstMatch.waitForExistence(timeout: 20); sleep(1); picture("share")
         let ways = [sheet.buttons["Close"].firstMatch, app.navigationBars.buttons["Close"].firstMatch]
-        if let b = ways.first(where: { $0.exists && $0.isHittable }) { b.tap() } else { at(0.5, 0.05).tap() }
-        sleep(2); press("Close"); sleep(1)
+        // iOS 27 gives it a cross. On iOS 26 the first touch may only make it taller, and only then is there one; a flick down sends it off as well
+        for n in 0 ..< 6 where sheet.exists || n == 0 { if n % 3 < 2, let b = ways.first(where: { $0.exists && $0.isHittable }) { b.tap() } else { at(0.5, 0.60).press(forDuration: 0.05, thenDragTo: at(0.5, 0.98), withVelocity: .fast, thenHoldForDuration: 0) }; sleep(2) }
+        press("Close"); sleep(1)
 
         // a race: one thumb steers, and a second finger on the glass is a sprint. Then the leap: hold the board, and let go
         if now()?.shut == true { press("Play") } else if now()?.sec != "play" { press("Play") }

@@ -31,13 +31,15 @@ A shark hunts seals and bites, and there is blood in the water, which is most of
 
 The tank has grown, and it is alive.
 
-An island, a tank 160 meters wide, and a reef that gains and loses kinds, depending on how you look after it. There are 58.
+An island, a tank 160 meters wide, and a reef that gains and loses kinds, depending on how you look after it. There are 59.
 
 A gate to the sea. Mates come in through it, and a grown shark can have pups. One of them can stay, with traits somewhere between its parents'. Hold two iPhones together, and your shark meets a friend's.
 
 Be the shark: a race round the island, through eleven hoops, against the ghost of the best run.
 
 The big leap: pull a board cut like a seal over the deep water, let go, and see how high she comes.
+
+Fur seals haul out on the island. They tease a pup, and a hungry shark of three meters or more hunts them by herself.
 
 Things wash in: a barrel on a rope, a crate of bath ducks, letters in bottles.
 
@@ -68,10 +70,10 @@ FAMILY
 No two are alike: how bold, how playful, how fast they learn, how long they get. A grown shark that does well gets a visitor from the sea sooner or later, and a year of hers later there are pups. One can stay. Send the mother out to sea and call her back in when you like. Hold two iPhones together, and your shark meets a friend's.
 
 THE REEF
-It starts out nearly bare. Fifty-eight kinds of weed, animals and birds can live here, and each settles, spreads, gets crowded out or dies out on its own, depending on her and on you. Every fish, crab and starfish down there has its own errands. Tap one to see who it is and what it is doing.
+It starts out nearly bare. Fifty-nine kinds of weed, animals and birds can live here, and each settles, spreads, gets crowded out or dies out on its own, depending on her and on you. Every fish, crab and starfish down there has its own errands. Tap one to see who it is and what it is doing.
 
 THE GATE
-It lets new kinds in from the sea, and now and then something washes up through it: a barrel on a rope, a crate, a letter in a bottle.
+It lets new kinds in from the sea, and now and then something washes up through it: a barrel on a rope, a crate, a letter in a bottle. Fur seals come too, and haul out on the island. They tease a pup. A grown shark who is hungry hunts them.
 
 IF YOU FORGET HER
 She starves in one to three weeks of yours, and the reef eats her. If you like, your phone tells you when she is hungry, or when something else in there needs you.

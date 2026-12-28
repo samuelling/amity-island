@@ -11,7 +11,7 @@ It was called JAWZ until December 25, 2026. That name was taken in the App Store
 You name a newborn and look after her: find out what she likes to eat, give her something to do, teach her shapes and numbers and find out how well
 she sees. She lives a week for every day of yours, whether the page is open or not. Forget her and she dies, and the reef below eats her down to the jaws.
 
-The reef starts out nearly bare. Up to fifty-eight kinds of weed, animals and birds move in, spread, get crowded out and die out, each on its own and place by
+The reef starts out nearly bare. Up to fifty-nine kinds of weed, animals and birds move in, spread, get crowded out and die out, each on its own and place by
 place, and what decides it is where she patrols and what you do. Grown and well kept, she finds a mate and has pups, each with traits from both of its parents. She
 grows old and dies, or goes out to sea when you would rather be with the next one, and her line goes on.
 
@@ -56,6 +56,13 @@ lets them be, by 6 to 14% of their weight. They ate 1.6% of their weight a day; 
 a kilogram of skate, 7.4 in what the aquarium fed, 28 in blubber (Semmens 2013). Young white sharks in the wild eat mostly fish and pick rays off the
 bottom, and the bigger ones eat fatter (Grainger 2020). She was born with likes and dislikes, which you find out by feeding her. The same thing every day
 wears off until she spits it out, and on one food alone she makes up to a quarter less of it. That last part is a guess about white sharks.
+
+**The island's own seals** (`src/colony.js`). Where there is fish and the gate is open, up to four fur seals haul out on the island. The page charts the rock every 12 cm, the
+roughness of the drawn stone included, and looks for places where a body can lie, for low ledges with deep water in front of them, and for a way over the stone from the
+one to the other. A seal climbs down, dives in, crosses the deep, floats about, chases fish along the reef and comes home: low and fast at its ledge, and up in one jump. On
+the rock its back bends with the stone under it and each flipper finds its own height. A shark under 2.6 m gets rings swum round her. From 3 m on, a hungry one goes and waits
+deep below the way they take, and hunts them as she would the seals of the raft. Twelve hungry sharks of 3.4 to 4.8 m had just under twelve minutes each. They struck
+seventeen times, and seven of them caught one. After that the others stay on their rock for a while, and no new ones come for some days. Four of them thin out the small fish by about a fifth.
 
 **Prey too big to swallow** (`src/whale.js`, `src/toys.js`, `src/hunt.js`). From 2.5 m a tuna goes in whole, as much as three helpings, and she bites it
 apart, tail first, while the rest sinks. From 3 m, the length at which white sharks turn to mammals (Tricas & McCosker 1984), there are seals, alive, on a
