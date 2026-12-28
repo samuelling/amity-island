@@ -14,7 +14,7 @@ void main(){ vec2 p=vUV*ND; float e=.12, h=scale(p); vec2 g=vec2(scale(p+vec2(e,
 
 export const SHARK_F = HEAD + WATER + CUT + LIT + `
 in vec3 vN; in vec3 vR; in vec3 vRN; in vec3 vF; in vec3 vUp; in vec4 vA; uniform int uKind; uniform sampler2D tK,tG;
-uniform float uTL,uPeel,uNight,uSpd,uGone,uWear,uEye,uRoll,uGill,uOpen;
+uniform float uTL,uPeel,uNight,uSpd,uGone,uWear,uEye,uRoll,uGill,uOpen,uFilm; uniform vec4 uOwn;      // uOwn: tone, warmth, how low the grey reaches, and which nicks and freckles
 // ---- patterns laid on from the side, from above and from the front, blended by which way the skin faces ----
 vec3 W; float OFF, SUNK=1., SPEC=1.;
 vec4 tri(sampler2D t,vec3 p,float k){ return texture(t,p.xy*k+OFF)*W.z+texture(t,p.xz*k+.31)*W.y+texture(t,p.zy*k+.67)*W.x; }
@@ -65,7 +65,7 @@ void main(){ cut(); float s=.42-vR.x, y=vR.y, az=abs(vR.z), raw=0.;
   if(uGone>0.){ float w=texture(tN,vR.xy*1.9+vR.z*1.3).r*.62+texture(tN,vR.xy*8.+vR.z*5.).g*.38, soft=.17*smoothstep(.0,-.07,y)+.16*exp(-pow((s-.20)/.07,2.))+.12*exp(-pow((s-.06)/.05,2.))-.12*smoothstep(.75,.95,s)-.10*smoothstep(.06,.10,az), k=w-soft+.06-uGone*1.55; if(k<0.||vA.g>.9&&uGone>.06) discard; raw=smoothstep(.075,.0,k); }
   if(uPeel>0.){ float e=s-(s<.56?.85*max(abs(vR.z)-.085,0.):0.)-uPeel*1.08+.04*(texture(tN,vR.xy*3.).r-.5); if(e<0.) discard; if(e<.010) { oC=vec4(vec3(.55,.9,1.)*(uSunE.g*.03+.03)*(1.-e/.010)*3.,1.); oG=vec4(vD-uD0,1,0,0); return; } }
   vec3 n=normalize(vN), V=toEye(); bool cap=vA.g>.9; vec2 ce=(vA.ra*2.-1.)/uEye; if(cap&&length(ce)<1.){ eye(ce,n); return; }
-  vec3 Rn=normalize(vRN); W=pow(abs(Rn),vec3(4.)); W/=W.x+W.y+W.z; OFF=vR.z>0.?0.:.47;
+  vec3 Rn=normalize(vRN); W=pow(abs(Rn),vec3(4.)); W/=W.x+W.y+W.z; OFF=(vR.z>0.?0.:.47)+uOwn.w*3.7;
   vec2 dsx=vec2(-dFdx(vR.x),dFdx(y)), dsy=vec2(-dFdy(vR.x),dFdy(y)); float px=.7*max(length(dsx),length(dsy)), fine=smoothstep(.0030,.0008,px);      // px: body lengths to a pixel
   // ---- the painted map, and the same a texel over for the slope of scars and creases ----
   vec2 mk=vec2(1.,-.5/.328), uv=vec2(s,(.168-y)/.328*.5+(vR.z>0.?0.:.5)); vec4 k=textureGrad(tK,uv,dsx*mk,dsy*mk); float te=.00045, side=smoothstep(.75,.35,abs(Rn.y)); vec2 km=(vec2(textureGrad(tK,uv+vec2(te,0.),dsx*mk,dsy*mk).b,textureGrad(tK,uv+vec2(0.,te*mk.y),dsx*mk,dsy*mk).b)-k.b)/te*side;
@@ -75,18 +75,18 @@ void main(){ cut(); float s=.42-vR.x, y=vR.y, az=abs(vR.z), raw=0.;
   float n1=tri(tN,vR,5.3).r-.5, n2=tri(tN,vR,19.).g-.5, n3=tri(tN,vR,67.).g-.5;
   // the trailing edges of old fins are nicked and frayed: V-shaped nicks, most of them small, a few up to 4 cm deep in a grown one, and a fine fray. How deep the edge is cut depends only
   // on how far out along the fin one is, so that every nick is open to the edge and goes through both sides; the inner margin of the pectoral fin, which runs along the body, is left whole. ed is 1 two hundredths of a body length in from the edge
-  if(tr>.3&&ed<.6){ float t=length(vR.yz)+(y<0.?1.7:0.)+(s>.62?3.1:0.)+(az<.02?0.:vR.z>0.?5.3:7.9), c=max(max(nick(t,.030,.0095),nick(t+.7,.0115,.0038)),.0016*smoothstep(.40,.75,texture(tN,vec2(t*19.,.61)).r)); if(az>.02&&s<.56) c*=smoothstep(.115,.150,az); if(ed*.02<uWear*c) discard; }
+  if(tr>.3&&ed<.6){ float t=length(vR.yz)+(y<0.?1.7:0.)+(s>.62?3.1:0.)+(az<.02?0.:vR.z>0.?5.3:7.9)+uOwn.w*13., c=max(max(nick(t,.030,.0095),nick(t+.7,.0115,.0038)),.0016*smoothstep(.40,.75,texture(tN,vec2(t*19.,.61)).r)); if(az>.02&&s<.56) c*=smoothstep(.115,.150,az); if(ed*.02<uWear*c) discard; }
   // ---- grey above, white below ----
   // the line wanders in long lobes that lie along her, frays here and there, and keeps calm for long stretches between. Whatever depends on the station
   // alone is read from a coarse level of the noise: its fine grain would cut the line into towers
   float d=(k.g-.5)*.05; vec2 q=vec2(s+.35*y,y-.16*s); float rag=mix(.42,1.,smoothstep(.095,.150,s))*mix(.5,1.,smoothstep(.0,.03,s)), f1=texture(tN,q*vec2(9.,23.)+OFF).r-.5, f2=texture(tN,q*vec2(21.,52.)+OFF).g-.5, f3=texture(tN,vec2(s*4.4,y*8.6)+OFF).r-.5, f4=texture(tN,q*vec2(66.,104.)).g-.5;
   float calm=smoothstep(.40,.60,textureLod(tN,vec2(s*1.9+OFF,.37),4.).g*.65+textureLod(tN,vec2(s*4.7+OFF,.71),4.5).r*.35); float mid=smoothstep(0.,.018,az); rag*=mix(.16,1.10,calm)*mid; d+=rag*(.0100*f1+.0052*f2+.0165*f3+.0015*f4)+.018*mid*(textureLod(tN,vec2(s*2.7,.13)+OFF,4.5).r-.5)+.034*exp(-dot(vec2((s-.352)/.015,(y+.046)/.0085),vec2((s-.352)/.015,(y+.046)/.0085)))*step(az,.092)*step(s,.40);      // and the dark blot in the armpit of the fin
-  float soft=mix(.0030,mix(.0032,.0014,calm),smoothstep(.080,.125,s)), wh=smoothstep(soft+px,-soft-px,d);
+  d-=uOwn.z*.0085; float soft=mix(.0030,mix(.0032,.0014,calm),smoothstep(.080,.125,s)), wh=smoothstep(soft+px,-soft-px,d);
   float pec=smoothstep(.0005,.0060,az-.0845+.50*max(-.022-y,0.))*step(.235,s)*step(s,.43)*step(y,-.024);
   if(pec>0.){ float und=smoothstep(.15,-.25,Rn.y+.30*n1), tip=smoothstep(-.0035-px,.0035+px,az-.197+.30*(s-.33)+.030*f1+.016*f2)+smoothstep(.16+.55*f2,.06+.55*f2,ed)*smoothstep(.10,.16,az)*step(.01,tr); wh=mix(wh,und*(1.-min(tip,1.)),pec); }
   float t0=k.r+.10*n1*side+.17*n2+.10*n3*fine; t0=mix(.5+.24*n1+.20*n2+.10*n3*fine,t0,.35+.65*side);
-  vec3 dark=vec3(.074,.077,.075)*(.25+1.50*t0); dark=mix(dark,dark*vec3(1.24,1.06,.80),smoothstep(-.02,.22,n1+.5*n2)*.32); dark*=1.-.22*smoothstep(.010,.075,y)*step(s,.8); vec3 light_=vec3(.66,.655,.62)*(.70+.60*t0); light_=mix(light_,light_*vec3(1.,.90,.84),smoothstep(.10,.28,n1)*.30); light_*=1.-.13*smoothstep(-.10,.25,n1+.5*n2)-.04*smoothstep(.10,.30,n2)*fine;
-  vec3 al=mix(dark,light_,wh); float occ=mix(.30,1.,smoothstep(.08,.9,vA.b)), ro=.52; if(cap) occ=1.;
+  vec3 dark=vec3(.074,.077,.075)*(.25+1.50*t0); dark=mix(dark,dark*vec3(1.24,1.06,.80),smoothstep(-.02,.22,n1+.5*n2)*.32); dark*=1.-.22*smoothstep(.010,.075,y)*step(s,.8); dark*=exp2(-.52*uOwn.x)*mix(vec3(1.),uOwn.y>0.?vec3(1.17,1.02,.78):vec3(.88,.99,1.13),abs(uOwn.y)); vec3 light_=vec3(.66,.655,.62)*(.70+.60*t0); light_=mix(light_,light_*vec3(1.,.90,.84),smoothstep(.10,.28,n1)*.30); light_*=1.-.13*smoothstep(-.10,.25,n1+.5*n2)-.04*smoothstep(.10,.30,n2)*fine;
+  vec3 al=mix(dark,light_,wh); if(uFilm>0.){ float w=texture(tN,vR.xy*vec2(3.1,7.)+OFF).r*.6+texture(tN,vR.xy*vec2(11.,19.)+vR.z*4.).g*.4, k=smoothstep(1.02-.80*uFilm,1.10-.80*uFilm+.16,w+.35); al=mix(al,vec3(.62,.61,.57),.30*uFilm+.62*k*min(1.,uFilm*1.6)); } float occ=mix(.30,1.,smoothstep(.08,.9,vA.b)), ro=.52; if(cap) occ=1.;
   // ---- specks, scars and creases ----
   { vec3 p=vR+vec3(n3,n2,-n3)*.0016; float sp=max(balls(p,.0125,.03,.10,px),.8*balls(mat3(.8,.6,0.,-.6,.8,0.,0.,0.,1.)*p+.21,.0085,.03,.085,px)); al*=1.-.42*sp*smoothstep(-.16,.10,n1+.5*n2)*(1.-.6*wh); }
   al=mix(al,mix(vec3(.34,.33,.31),vec3(.74,.71,.67),wh),min(pale*.85,.80)); al*=1.-.62*min(crease*1.2,1.); vec3 g=vec3(-km.x,km.y,0.)*.00030*mix(.3,1.,uWear);

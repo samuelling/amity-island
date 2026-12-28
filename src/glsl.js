@@ -274,7 +274,7 @@ void cutTop(){ if(uFace!=5) return; { vec3 r=normalize(vP-uCam); if(r.y>-.05) di
 vec3 toEye(){ vec3 Y=vX; if(uCell.x!=0.) Y.x=2.*A*uCell.x-Y.x; if(uCell.y!=0.) Y.z=2.*A*uCell.y-Y.z; Y.y*=uFlip; vec3 e=uFace==0?uCam:vP; vec3 v=normalize(e-Y); if(uCell.x!=0.) v.x=-v.x; if(uCell.y!=0.) v.z=-v.z; v.y*=uFlip; return v; }
 `;
 export const RIG = NS => `
-uniform vec3 uSpP[${NS}], uSpT[${NS}]; uniform vec3 uHd; uniform float uTL, uGirth; uniform vec4 uJL,uJU,uJH,uJY,uJD; uniform vec3 uJA; uniform vec2 uPec, uPecB; uniform vec2 uTailF; uniform float uBreath, uBelly;
+uniform vec3 uSpP[${NS}], uSpT[${NS}]; uniform vec3 uHd; uniform float uTL, uGirth; uniform vec4 uJL,uJU,uJH,uJY,uJD; uniform vec3 uJA; uniform vec2 uPec, uPecB; uniform vec2 uTailF; uniform float uBreath, uBelly, uBear;
 const float X0=.42;
 vec2 aff(vec4 b,vec2 p){ return vec2(b.x*p.x-b.y*p.y+b.z,b.y*p.x+b.x*p.y+b.w); }
 vec2 trn(vec2 v,float a){ float c=cos(a),s=sin(a); return vec2(c*v.x-s*v.y,s*v.x+c*v.y); }
@@ -291,7 +291,7 @@ void finMove(inout vec3 q,inout vec3 n,float s){ float z=abs(q.z), sg=q.z>0.?1.:
 export const SHARK_V = NS => HEAD + `layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aAttr;` + WATER + PLACE + RIG(NS) + `
 uniform int uKind; out vec3 vN; out vec3 vR; out vec3 vRN; out vec3 vF; out vec3 vUp; out vec4 vA; uniform float uShrink;
 void main(){ vec3 q=aPos, n=aNor; float s=X0-aPos.x; vA=aAttr; vR=aPos; vRN=aNor;
-  if(uKind==0){ float hd=step(s,.195)*step(aAttr.g,.9), wH=1.-smoothstep(.125,.21,s), wL=aAttr.r*hd, wU=aAttr.a*hd; vec2 p=q.xy, r=p+wL*(aff(uJL,p)-p)+wU*(aff(uJU,p)-p); vec3 np=nape(r,wH); q.xy=np.xy; n.xy=trn(n.xy,wL*uJA.x+wU*uJA.y+np.z); float g=smoothstep(.185,.215,s)*smoothstep(.30,.27,s)*smoothstep(.060,.030,abs(q.y+.006)); q.z*=1.+uBreath*g*.022; finMove(q,n,s); float bl=uBelly*exp(-pow((s-.425)/.115,2.))*smoothstep(.035,-.055,q.y)*(1.-smoothstep(.060,.090,abs(q.z))); q.y-=bl*.026; q.z*=1.+bl*.13; n.y-=bl*.10*sign(-q.y); q.xy-=n.xy*uShrink; q.z-=n.z*uShrink; }
+  if(uKind==0){ float hd=step(s,.195)*step(aAttr.g,.9), wH=1.-smoothstep(.125,.21,s), wL=aAttr.r*hd, wU=aAttr.a*hd; vec2 p=q.xy, r=p+wL*(aff(uJL,p)-p)+wU*(aff(uJU,p)-p); vec3 np=nape(r,wH); q.xy=np.xy; n.xy=trn(n.xy,wL*uJA.x+wU*uJA.y+np.z); float g=smoothstep(.185,.215,s)*smoothstep(.30,.27,s)*smoothstep(.060,.030,abs(q.y+.006)); q.z*=1.+uBreath*g*.022; finMove(q,n,s); float bl=uBelly*exp(-pow((s-.425)/.115,2.))*smoothstep(.035,-.055,q.y)*(1.-smoothstep(.060,.090,abs(q.z))); q.y-=bl*.026; q.z*=1.+bl*.13; n.y-=bl*.10*sign(-q.y); if(uBear>0.){ float br=uBear*exp(-pow((s-.485)/.135,2.))*smoothstep(.045,-.05,q.y)*(1.-smoothstep(.065,.100,abs(q.z))); q.y-=br*.040; q.z*=1.+br*.30; n.y-=br*.10*sign(-q.y); } q.xy-=n.xy*uShrink; q.z-=n.z*uShrink; }
   else if(uKind==1){ int id=int(aAttr.r*10.+.5); vec2 p=q.xy, r=id==1?aff(uJU,p):id==2?aff(uJL,p):id==3?aff(uJY,p):id==4?aff(uJD,p):p; float a=id==1?uJA.y:id==2?uJA.x:0.; if(id<5){ r=aff(uJH,r); a+=uJA.z; } q.xy=r; n.xy=trn(n.xy,a); if(id>5) finMove(q,n,s); }
   else if(uKind==2||uKind==3){ vec3 np=nape(q.xy,1.-smoothstep(.125,.21,s)); q.xy=np.xy; n.xy=trn(n.xy,np.z); }
   q.yz*=mix(1.,uGirth,smoothstep(.02,.2,s)*smoothstep(.95,.7,s)); vec3 X=along(q,s,n,vN); vF=bF; vUp=bU; gl_Position=thin(within(X),vN,uKind==0?.006:0.); }`;
@@ -416,5 +416,5 @@ export const SCENT_F = HEAD + WATER + CUT + `in vec2 vQ; in vec4 vK; in vec3 vO;
   // the wisps ride with the water that carries each parcel, so neighbours that have come the same way share them
   vec3 w=vX-vO; w+=(nz(w.zx+w.y,.11,.01).rgb-.5)*1.5; float n=nz(w.xz+w.y*vec2(.8,-.5),.16,.01).r*.45+nz(w.xy*1.1+w.z*vec2(.6,.7),.43,.01).r*.35+nz(w.zy*1.2+w.x*vec2(-.5,.4),1.1,.01).g*.20; n=smoothstep(.40,.70,n); n*=mix(1.,smoothstep(.30,.62,nz(w.xy*vec2(1.,.45)+w.z*.7,2.3,.01).g),.55);
   if(uSee>.5){ float e=1.-d, a=e*e*(.82+.16*n)*(.030+.050*min(vK.x,3.)); oC=vec4(0); oG=vec4(0,0,a,0); return; }
-  float ed=exp(-3.645), tau=vK.x*.60*max(exp(-5.6*d)-exp(-5.6),0.)*mix(.05+2.6*n*n,1.,smoothstep(1.6,5.,vK.w))*near, a=(1.-exp(-tau))*.86; if(a<.002) discard; vec3 E=uSunE*fade(max(-vX.y,0.))*.30+skyAt(vX.y)*.85; vec3 k_=vW<1.5?mix(mix(vec3(.17,.034,.024),vec3(.080,.0075,.0065),a),mix(vec3(.25,.180,.095),vec3(.135,.092,.036),a),vW):vW<2.5?vec3(.46,.42,.33):vec3(.020,.016,.022); oC=vec4(E*k_/PI*a,a);      // blood, dung, stirred-up sand, ink
+  float ed=exp(-3.645), tau=vK.x*.60*max(exp(-5.6*d)-exp(-5.6),0.)*mix(.05+2.6*n*n,1.,smoothstep(1.6,5.,vK.w))*near, a=(1.-exp(-tau))*.86; if(a<.002) discard; vec3 E=uSunE*fade(max(-vX.y,0.))*.30+skyAt(vX.y)*.85; vec3 k_=vW<1.5?mix(mix(vec3(.17,.034,.024),vec3(.080,.0075,.0065),a),mix(vec3(.25,.180,.095),vec3(.135,.092,.036),a),vW):vW<2.5?vec3(.46,.42,.33):vW<3.5?vec3(.020,.016,.022):vec3(.40,.39,.355); oC=vec4(E*k_/PI*a,a);      // blood, dung, stirred-up sand, ink, milk
   oG=vec4(vD*a,a,0,0); }`;

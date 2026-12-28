@@ -4,7 +4,7 @@ import Foundation
 /// come for a week, and she can live longer than that without you.
 final class Kept {
     static let shared = Kept()
-    private static let names: Set = ["jawz.pet", "jawz.reef", "jawz.past"]
+    private static let names: Set = ["jawz.pet", "jawz.reef", "jawz.past", "jawz.kin"]
 
     private(set) var all: [String: String] = [:]
     private let line = DispatchQueue(label: "kept", qos: .utility)
