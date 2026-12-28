@@ -126,6 +126,8 @@ drop(14, lambda x, y, z, s: y > -15.5 and s < .7, (.45, 1.2)); drop(8, lambda x,
 
 # ---------------- the rock as a solid, and its skin ----------------
 H = float(os.environ.get('CUBE', 0.40)); LO = np.array([-W - .4, -82.0, -W - .4]); N = np.round(np.array([2 * W + .8, 93.6, 2 * W + .8]) / H).astype(np.int32) + 1; vol = np.empty(N, np.float32); bw = a4(BOWL); L.solid(*map(int, N), a4(LO), H, h, smooth, bare, n, -W, cell, bw, bo, len(bo), vol); log('solid', N)
+# a tunnel for the gate to the sea, bored level into the flank; src/life.js puts a steel pipe in it, src/guests.js (GATE) knows where it is
+GM, GF, GR = np.array([-1.80, -27.2, -22.62]), np.array([.892, 0, .452]), 2.76; g0, g1 = [np.maximum(np.floor((np.minimum(GM, GM - GF * 9) - 4 - LO) / H).astype(int), 0), np.ceil((np.maximum(GM, GM + GF * 2) + 4 - LO) / H).astype(int)]; q = np.stack(np.meshgrid(*[LO[i] + H * np.arange(g0[i], g1[i]) for i in range(3)], indexing='ij'), -1) - GM; t_ = -(q @ GF); hole = np.maximum(np.maximum(np.linalg.norm(q + t_[..., None] * GF, axis=-1) - GR, t_ - 9), -t_ - 3); part = vol[g0[0]:g1[0], g0[1]:g1[1], g0[2]:g1[2]]; np.maximum(part, -hole.astype(np.float32), out=part); del q, t_, hole; log('gate')
 np.save(os.environ['KEEP'], h) if 'KEEP' in os.environ else None; lab, k = ndi.label(vol < 0); keep = np.argmax(np.bincount(lab.ravel())[1:]) + 1; small = (lab > 0) & (lab != keep); vol[small] = np.abs(vol[small]) + 0.1; del lab, small; log('pieces', k)                    # no floating crumbs
 room = float((vol[:, int((-80 - LO[1]) / H):, :] < 0).sum() * H ** 3); log('takes', round(room), 'cubic metres of the tank')
 P, F, _, _ = measure.marching_cubes(vol, 0.0, spacing=(H, H, H)); P = P + LO; log('cubes', len(P), len(F)); F = F[(P[F][:, :, 1] > -80.9).any(1)]
