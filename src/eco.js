@@ -4,13 +4,14 @@
 // a thin reef going; what she drops, leaves and passes, which makes it rich; and, if it comes to that, her body. Animals that find
 // food fill up and breed, those that find none waste away. While the page is open each one is a creature of its own that has to
 // walk or swim to its dinner. While it is closed the same books are kept by numbers alone.
+import { hyp } from './len.js';
 import { DIM } from './dim.js';
 import { BOWL } from './rock.js';
 import { Lives, WHO } from './shoal.js';
 import { Web, URCHINS, MEAT } from './web.js';
 import { FACTS } from './pet.js';
 import { massOf } from './body.js';
-const { A, H } = DIM, DAY = 86400, clamp = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const { A, H } = DIM, DAY = 86400, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const CLOCK = 7;
 // kg: weight of a grown one. need, bite: food it uses, and the most it can eat, in a day of the reef's, as a share of its weight. nat: how many the
 // reef keeps by itself, on sunlight and what drifts in. cap: how many there is room for. v: walking pace, metres a second. Sizes and appetites are rough figures for such animals, not measurements of these

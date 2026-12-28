@@ -1,11 +1,12 @@
 // A second white shark, and a third: company, pups, a daughter who stays. These are steered, not simulated: the one in the middle of it all swims by muscle and
 // water (body.js, nerve.js), the others follow the line their head has drawn, the way a fish in a turn does, with the beat of the tail laid over it.
+import { hyp } from './len.js';
 import { DIM } from './dim.js';
 import { prof } from './body.js';
 import { makeJaws } from './jaws.js';
 import { plain, coat } from './genes.js';
 import META from '../assets/models.js';
-const { A, H } = DIM, N = 49, I0 = 14, DS = 1 / 48, TAU = Math.PI * 2, { sin, cos, abs, min, max, sqrt, atan2, asin } = Math, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => atan2(sin(a), cos(a));
+const { A, H } = DIM, N = 49, I0 = 14, DS = 1 / 48, TAU = Math.PI * 2, { sin, cos, abs, min, max, sqrt, atan2, asin } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => atan2(sin(a), cos(a));
 let SHUT = null;                                           // a mouth at rest, the same for all of them
 const still = P => { if (!SHUT) { const J = makeJaws(META.shark, P); for (let i = 0; i < 24; i++) J.step(0, 0.016, 4); SHUT = { L: [...J.L], U: [...J.U], H: [...J.H], hyo: [...J.hyo], hyd: [...J.hyd], ang: [...J.ang] }; } return SHUT; };
 

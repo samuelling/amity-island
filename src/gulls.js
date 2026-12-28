@@ -3,12 +3,13 @@
 // them, or the sea gets rough, they are gone. Cormorants dive for fish from the surface and then stand on the island with their wings spread to dry; pelicans
 // drop on fish out of the air. What they leave behind on the island feeds the reef below it. The birds themselves are made by tools/gull.py and tools/birds.py,
 // on the same bones; here they get a posture and somewhere to go.
+import { hyp } from './len.js';
 import { HEAD, WATER, PLACE, CUT, LIT, DAY, BALLS } from './glsl.js';
 import { loadMesh } from './mesh.js';
 import { DIM } from './dim.js';
 import { mul, app } from './sealrig.js';
 import { ISLE } from './rock.js';
-const { A, H, RIM, GT, HC, BASE, AP } = DIM, TAU = Math.PI * 2, { sin, cos, abs, min, max, exp, atan2, asin } = Math, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => atan2(sin(a), cos(a));
+const { A, H, RIM, GT, HC, BASE, AP } = DIM, TAU = Math.PI * 2, { sin, cos, abs, min, max, exp, atan2, asin } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => atan2(sin(a), cos(a));
 const nrm = v => { const l = hyp(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const RX = a => { const c = cos(a), s = sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; }, RY = a => { const c = cos(a), s = sin(a); return [c, 0, -s, 0, 1, 0, s, 0, c]; }, RZ = a => { const c = cos(a), s = sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1]; }, frame = (f, u) => { const z = nrm(cross(f, u)), y = cross(z, f); return [f[0], f[1], f[2], y[0], y[1], y[2], z[0], z[1], z[2]]; }, G9 = 9.81;
 const ROOF = HC - BASE - H;                                        // how high the opening is above the water

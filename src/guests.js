@@ -8,11 +8,12 @@
 //   octopus           sits by its den, crawls about after crabs, wears the colour of the ground, and is off in a puff of ink when she is over it
 //   sea nettle        pulses, drifts, and is carried where the water goes
 //   pilot fish        keep station round her, each at a place of its own      remora   rides on her skin, lets go, swims along, takes hold again
+import { hyp } from './len.js';
 import { DIM } from './dim.js';
 import { BOWL } from './rock.js';
 import { prof } from './body.js';
 import { NODES } from './beasts.js';
-const { A, H } = DIM, TAU = Math.PI * 2, { sin, cos, abs, min, max, sqrt, exp, atan2 } = Math, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const { A, H } = DIM, TAU = Math.PI * 2, { sin, cos, abs, min, max, sqrt, exp, atan2 } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const nrm = v => { const l = hyp(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dist = (a, b) => hyp(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 // the gate to the sea: a steel pipe that comes out of the rock. at: the middle of its mouth, f: which way it looks, R: how wide
 export const GATE = { at: [-1.80, -27.2, -22.62], f: [0.892, 0, 0.452], R: 2.6 };

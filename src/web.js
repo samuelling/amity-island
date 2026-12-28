@@ -8,10 +8,11 @@
 //   you     What you feed and what is left lying, the gate to the sea, and what you plant, scrub off or take out.
 // The chain is the one described from False Bay after its white sharks left (Hammerschlag and others 2025) and from the kelp forests of
 // southern California (Eisaguirre and others 2020). The rates are this tank's own: set so that weeks of its time are enough to see it.
+import { hyp } from './len.js';
 import { DIM } from './dim.js';
 import { BOWL, ISLE } from './rock.js';
 import { Garden, IDS } from './garden.js';
-const { A } = DIM, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, hyp = Math.hypot;
+const { A } = DIM, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
 export const G = 48, CELL = 2 * A / G, FIELDS = ['kelp', 'turf', 'coral', 'slime', 'devil', 'urchin', 'fear', 'dung', 'haunt'];
 const TOP = { kelp: 1, turf: 1, coral: 1, slime: 1, devil: 1, urchin: 6, fear: 1, dung: 4, haunt: 2 };                 // the largest value each can take: a patch is stored in one byte
 export const URCHINS = 240, HEAP = 25;                 // what is counted is heaps of them, each of so many

@@ -1,8 +1,9 @@
 // The big school: mackerel that keep company. Each one minds only the few round it, itself, and the shark; the school is what comes of that.
 // Between alarms it travels, circles, or slows down and strings out to strain plankton with open mouths. While she idles along, bold ones come up
 // behind her and scrape themselves on her skin, as pelagic fish do on sharks (Thompson & Meeuwig 2022).
+import { hyp } from './len.js';
 import { DIM } from './dim.js';
-const { A, H } = DIM, TAU = Math.PI * 2, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const { A, H } = DIM, TAU = Math.PI * 2, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 export class School {
   constructor(sim, n, r = Math.random) {
     this.sim = sim; this.n = this.all = n; this.r = r; const f = k => new Float32Array(n * k); this.p = f(4); this.v = f(3); this.d = f(3); this.o = f(4); this.b = f(4); this.goal = [10, -12, 8]; this.t = 0; this.mode = 'go'; this.mt = 14; this.c = [-20, -14, -10]; this.cell = new Map(); this.k = 1; this.rub = []; this.rubT = 5; this.near = null; this.spin = 1; this.fear = 0;

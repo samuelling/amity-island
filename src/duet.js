@@ -1,9 +1,10 @@
 // Two sharks mating. Hardly anybody has seen white sharks do it: what is told is that the pair turned over belly to belly and rolled slowly together, and the
 // females carry bites on their pectoral fins and gills from it. So here: he swims close beside her, takes her fin in his mouth, both turn their bellies to
 // each other, sink together in a slow turn, and part. While it lasts both bodies are led through it; the one that swims by itself is handed back at the end.
+import { hyp } from './len.js';
 import { White } from './white.js';
 import { DIM } from './dim.js';
-const { A, H } = DIM, TAU = Math.PI * 2, { sin, cos, abs, min, max, atan2, sqrt } = Math, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => atan2(sin(a), cos(a));
+const { A, H } = DIM, TAU = Math.PI * 2, { sin, cos, abs, min, max, atan2, sqrt } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => atan2(sin(a), cos(a));
 // keys: [seconds, value], eased from one to the next
 const key = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) return mix(K[i - 1][1], K[i][1], ss(K[i - 1][0], K[i][0], t)); return K.at(-1)[1]; };
 export const LASTS = 58;

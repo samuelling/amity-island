@@ -17,9 +17,10 @@
 //
 // They all fear her, by how fast and how near she comes; the bold ones come out again first. How often and how fast they do things are choices made to
 // look like such fish, not measurements of them.
+import { hyp } from './len.js';
 import { DIM } from './dim.js';
 import { BOWL } from './rock.js';
-const { A, H } = DIM, TAU = Math.PI * 2, clamp = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], nrm = v => { const l = hyp(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, dist = (a, b) => hyp(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const { A, H } = DIM, TAU = Math.PI * 2, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], nrm = v => { const l = hyp(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, dist = (a, b) => hyp(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 // L: length of the smallest and largest grown one. row: gets about by rowing with its side fins, and keeps the tail for a hurry
 export const WHO = {
   smith: { one: 'blacksmith', L: [0.17, 0.25] }, sen: { one: 'señorita', L: [0.17, 0.24], row: true }, gar: { one: 'garibaldi', L: [0.28, 0.35], row: true }, kid: { one: 'young garibaldi', L: [0.19, 0.21], row: true }, opal: { one: 'opaleye', L: [0.30, 0.42] },
@@ -79,9 +80,9 @@ export class Lives {
     const E = this.E, S = E.sim, r = this.r, L = E.swim; dt *= Math.min(2.5, k); this.t += dt; this.cur = S.water(this.c[0] + 2, this.c[1] + 3, this.c[2], this.cu_ ??= [0, 0, 0]).slice(); const m = this.mean ??= [0.05, 0, 0.02]; for (const i of [0, 2]) m[i] += (this.cur[i] - m[i]) * Math.min(1, dt * 0.25); this.cur = [m[0] + 0.02, 0, m[2] + 0.01]; this.night = (E.dark ?? 0) > 0.55; let male = null, big = -1; for (const q of L) { if (q.act === undefined) this.born(q); q.L = this.long(q); if (q.k === 'gar') q.kin = q.size < 0.62 ? 'kid' : 'gar'; if (q.k === 'head' && q.size + q.seed * 0.01 > big) { big = q.size + q.seed * 0.01; male = q; } } for (const q of L) if (q.k === 'head') q.kin = q === male ? 'head' : 'hen'; this.male = male;
     this.drift(dt); if ((this.look = (this.look ?? 0) - dt) < 0) { this.look = 0.2; this.watch(); }
     const she = S.st.p, sv = S.st.v, U = S.st.U, TL = S.P.TL, fear = S.shown !== false && !S.n.dead;
-    // on a phone, those too far from the eye to tell are moved every other frame, by twice as much
+    // those too far from the eye to tell are moved every other frame, by twice as much; on a phone that begins sooner
     const low = ss(0.62, 0.34, E.web.water.air), all = dt, I = this.eye; this.odd = !this.odd; let turn = this.odd; for (const q of L) {
-      if (this.thrift && !(q.dread > 0) && !(I && hyp(q.p[0] - I[0], q.p[1] - I[1], q.p[2] - I[2]) < 9)) { turn = !turn; if (turn) { q.late = (q.late || 0) + all; continue; } } dt = all + (q.late || 0); q.late = 0;
+      if (!(q.dread > 0) && (I ? hyp(q.p[0] - I[0], q.p[1] - I[1], q.p[2] - I[2]) > (this.thrift ? 9 : 26) : this.thrift)) { turn = !turn; if (turn) { q.late = (q.late || 0) + all; continue; } } dt = all + (q.late || 0); q.late = 0;
       q.ph += dt; q.t -= dt; const p = q.p, dx = p[0] - she[0], dy = p[1] - she[1], dz = p[2] - she[2], ds = hyp(dx, dy, dz) - TL * 0.42, toward = -(dx * sv[0] + dy * sv[1] + dz * sv[2]) < 0, reach = (0.9 + 0.95 * U + 0.45 * TL) * (1.25 - 0.5 * q.bold) * (toward ? 1 : 0.6); q.dread = fear ? clamp(1 - ds / reach, 0, 1) : 0;
       if (q.dread > 0 && q.act !== 'hide' && !q.under) { this.set(q, 'hide', 0); q.fl = q.food = null; if (q.k !== 'gar' && q.k !== 'goby') q.den = this.pick(this.dens, p, 3); q.away = nrm([dx, Math.abs(dy) * 0.2, dz]); }
       if (q.k === 'goby') this.goby(q, dt, ds); else if (q.act === 'hide') this.hide(q, dt, ds, reach); else if (q.act === 'flee') { if (q.t < 0) this.set(q, 'idle', 0.3); this.swim(q, q.g, 1.7, dt); } else if (low > 0 && !q.under && q.k !== 'giga' && (q.gasp ??= 0.04 + 0.92 * r()) < low) this.gasps(q, dt); else if (this.night && q.k !== 'bass' && q.k !== 'giga' && q.k !== 'tree') this.bed(q, dt); else if (q.under) this.rise(q, dt); else if (!this.meal(q, dt)) this[q.kin === 'kid' ? 'kid' : q.kin === 'hen' ? 'head' : q.kin](q, dt); this.pose(q, dt);
