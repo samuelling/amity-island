@@ -1,6 +1,6 @@
 """Model and paint the small fish of the tank: python3 tools/fish.py [assets]     (needs numpy, scipy, opencv, pillow)
 
-Fourteen bodies, each built the same way from what sets its kind apart: the outline of back and belly, how thick it is, where eye, mouth, gill cover and
+Eighteen bodies, each built the same way from what sets its kind apart: the outline of back and belly, how thick it is, where eye, mouth, gill cover and
 fins sit, and what it wears. Proportions follow side-on photographs and field guides, in shares of the whole length: nose at x = +0.5, tip of the tail at
 -0.5, y up, z to its right.
 
@@ -85,7 +85,28 @@ K['remo'] = dict(top=[(.5, -.004), (.490, .008), (.462, .018), (.41, .026), (.33
     wid=[(.5, .012), (.490, .026), (.462, .040), (.41, .048), (.33, .048), (.22, .044), (.08, .040), (-.06, .034), (-.18, .025), (-.30, .016), (-.40, .009), (-.432, .005)],
     eye=(.404, .000, .0098), jaw=(.432, -.018, -.006), gill=[(.318, .020), (.292, .010), (.286, -.008), (.300, -.026), (.336, -.040)], dor=(.010, -.415, [.012, .036, .037, .034, .032, .030, .027, .019, .008], .50), ana=(-.005, -.415, [.012, .036, .037, .034, .032, .030, .027, .019, .008], .50),
     tail=[(-.488, .062), (-.496, .044), (-.499, .022), (-.500, 0), (-.499, -.022), (-.496, -.044), (-.488, -.062)], pec=(.268, .004, .088, .028, .70), pel=(.245, .074), scale=160)
-ORDER = ['smith', 'sen', 'gar', 'kid', 'opal', 'head', 'hen', 'bass', 'goby', 'mack', 'salm', 'sabl', 'pilo', 'remo']; COLS = 2
+# four that come to a reef that does well: treefish, blue rockfish, black perch and the giant sea bass
+K['tree'] = dict(top=[(.5, -.030), (.49, -.002), (.465, .034), (.42, .072), (.35, .110), (.25, .146), (.12, .158), (0, .150), (-.11, .122), (-.21, .082), (-.28, .058), (-.33, .050)],
+    bot=[(.5, -.045), (.49, -.064), (.465, -.084), (.42, -.104), (.35, -.126), (.25, -.145), (.12, -.150), (0, -.138), (-.11, -.104), (-.21, -.066), (-.28, -.048), (-.33, -.044)],
+    wid=[(.5, .014), (.49, .034), (.465, .054), (.42, .070), (.35, .084), (.25, .092), (.12, .088), (0, .074), (-.11, .053), (-.21, .032), (-.28, .019), (-.33, .011)],
+    eye=(.392, .042, .0320), jaw=(.400, -.062, -.034), gill=[(.270, .080), (.212, .046), (.190, .002), (.214, -.062), (.290, -.104)], dor=(.215, -.272, [.030, .078, .104, .108, .098, .080, .066, .094, .112, .092, .030], .42), ana=(-.070, -.240, [.036, .082, .104, .096, .074, .024], .45),
+    tail=[(-.470, .104), (-.490, .078), (-.499, .044), (-.500, 0), (-.499, -.044), (-.490, -.078), (-.470, -.104)], pec=(.200, -.052, .175, .070, .05), pel=(.165, .135), scale=44)
+K['blue'] = dict(top=[(.5, -.012), (.49, .010), (.462, .038), (.42, .068), (.35, .102), (.25, .134), (.12, .148), (0, .142), (-.11, .116), (-.21, .078), (-.285, .052), (-.335, .045)],
+    bot=[(.5, -.024), (.49, -.042), (.462, -.062), (.42, -.084), (.35, -.110), (.25, -.132), (.12, -.142), (0, -.132), (-.11, -.104), (-.21, -.068), (-.285, -.046), (-.335, -.041)],
+    wid=[(.5, .008), (.49, .024), (.462, .040), (.42, .054), (.35, .067), (.25, .074), (.12, .074), (0, .064), (-.11, .047), (-.21, .029), (-.285, .017), (-.335, .010)],
+    eye=(.398, .024, .0265), jaw=(.424, -.040, -.018), gill=[(.285, .072), (.232, .040), (.214, .000), (.236, -.054), (.302, -.092)], dor=(.200, -.280, [.028, .064, .080, .082, .076, .066, .060, .084, .094, .078, .026], .45), ana=(-.070, -.255, [.034, .078, .094, .086, .070, .022], .45),
+    tail=[(-.488, .112), (-.497, .086), (-.484, .046), (-.474, .018), (-.471, 0), (-.474, -.018), (-.484, -.046), (-.497, -.086), (-.486, -.110)], pec=(.205, -.036, .150, .050, .10), pel=(.180, .118), scale=56)
+K['perch'] = dict(top=[(.5, -.018), (.49, .008), (.466, .040), (.43, .074), (.37, .114), (.28, .152), (.15, .174), (.02, .168), (-.10, .140), (-.20, .096), (-.27, .060), (-.322, .048)],
+    bot=[(.5, -.030), (.49, -.046), (.466, -.064), (.43, -.086), (.37, -.114), (.28, -.142), (.15, -.162), (.02, -.158), (-.10, -.130), (-.20, -.086), (-.27, -.054), (-.322, -.044)],
+    wid=[(.5, .007), (.49, .020), (.466, .034), (.43, .046), (.37, .056), (.28, .064), (.15, .066), (.02, .060), (-.10, .046), (-.20, .029), (-.27, .017), (-.322, .010)],
+    eye=(.398, .034, .0265), jaw=(.456, -.036, -.024), gill=[(.290, .082), (.240, .044), (.226, -.002), (.248, -.058), (.308, -.096)], dor=(.160, -.285, [.022, .040, .050, .056, .070, .100, .112, .100, .084, .062, .020], .50), ana=(-.040, -.272, [.030, .060, .080, .086, .080, .060, .020], .50),
+    tail=[(-.488, .128), (-.496, .100), (-.476, .056), (-.458, .020), (-.454, 0), (-.458, -.020), (-.476, -.056), (-.496, -.100), (-.486, -.126)], pec=(.216, -.028, .170, .044, .55), pel=(.170, .110), scale=50)
+K['giga'] = dict(top=[(.5, -.030), (.49, -.004), (.462, .030), (.41, .068), (.33, .112), (.23, .148), (.10, .162), (-.04, .148), (-.16, .112), (-.26, .072), (-.335, .054)],
+    bot=[(.5, -.048), (.49, -.068), (.462, -.090), (.41, -.114), (.33, -.138), (.23, -.154), (.10, -.156), (-.04, -.138), (-.16, -.098), (-.26, -.060), (-.335, -.048)],
+    wid=[(.5, .016), (.49, .042), (.462, .066), (.41, .088), (.33, .106), (.23, .116), (.10, .112), (-.04, .092), (-.16, .062), (-.26, .036), (-.335, .018)],
+    eye=(.392, .036, .0125), jaw=(.392, -.072, -.036), gill=[(.272, .088), (.214, .050), (.190, .002), (.216, -.066), (.296, -.116)], dor=(.190, -.266, [.024, .036, .042, .044, .042, .038, .040, .070, .078, .064, .022], .45), ana=(-.110, -.250, [.030, .060, .072, .066, .052, .018], .45),
+    tail=[(-.486, .116), (-.495, .090), (-.490, .050), (-.486, .020), (-.485, 0), (-.486, -.020), (-.490, -.050), (-.495, -.090), (-.484, -.114)], pec=(.190, -.050, .130, .056, .10), pel=(.200, .125), scale=92)
+ORDER = ['smith', 'sen', 'gar', 'kid', 'opal', 'head', 'hen', 'bass', 'goby', 'mack', 'salm', 'sabl', 'pilo', 'remo', 'tree', 'blue', 'perch', 'giga']; COLS = 2
 
 
 class Body:
@@ -178,7 +199,7 @@ def paint(k):
     b, d = Body(k), K[k]; x, y = GX, GY; xc = np.clip(x, b.xr - .02, .4999); top, bot, mid, half = b.top(xc), b.bot(xc), b.mid(xc), b.half(xc); h = (y - mid) / np.maximum(half, 1e-4); inside = (np.abs(h) <= 1.02) & (x > b.xr - .004) & (x < .5); hc = np.clip(h, -1, 1); th = np.arcsin(hc); s = .5 - x; n1, n2, n3 = noise(.10, 11), noise(.030, 21), noise(.007, 31, 3); up = ss(-.75, .75, hc)
     nl = d['scale']; L = .5 - b.xr; A_ = s / L * nl + .25 * n1 * .3; B_ = th * float(np.max(half)) * .92 / (L / nl) * (.35 + .65 * half / np.max(half)) ** .5; da, dd, rid = tiles(A_, B_); xg = b.gill(np.clip(y, *b.gy)); body = ss(.004, -.004, x - xg); face = 1 - body; ex, ey, er = d['eye']; re = np.hypot(x - ex, y - ey) / er
     edge = ss(.80, .97, dd); bloom = 1 - dd; col = np.zeros((Hh, W, 3)); al = np.ones((Hh, W)); hg = np.zeros((Hh, W)); sil = np.zeros((Hh, W)); I = lambda c: np.ones((Hh, W, 1)) * c; m_ = lambda a, c, q: a * (1 - q[..., None]) + c * q[..., None]
-    small = {'pilo': .10, 'remo': .04, 'mack': .10, 'salm': .30, 'sabl': .16, 'bass': .55, 'head': .75, 'hen': .75, 'opal': .8}.get(k, 1.)
+    small = {'pilo': .10, 'remo': .04, 'mack': .10, 'salm': .30, 'sabl': .16, 'bass': .55, 'head': .75, 'hen': .75, 'opal': .8, 'tree': .5, 'blue': .45, 'perch': .9, 'giga': .35}.get(k, 1.)
     if k == 'smith':
         c = m_(I(C(118, 132, 152)), C(54, 65, 88), ss(-.55, .70, hc + .10 * n1)); c = m_(c, C(150, 160, 172), ss(-.45, -.95, hc) * .6); c *= (1 + .13 * bloom * body - .13 * edge * body + .10 * (rid - .5))[..., None]; c = m_(c, C(40, 48, 70), face * ss(-.2, .8, hc) * .45); sp = np.zeros((Hh, W)); r = np.random.default_rng(8)
         for _ in range(150): px, py, q = r.uniform(-.31, .06), r.uniform(-.55, .97), r.uniform(.0030, .0056); py = float(b.mid(px)) + py * float(b.half(px)); sp = np.maximum(sp, ss(q * 1.25, q * .8, np.hypot(x - px, y - py)) * (.35 + .65 * float(ss(.10, -.10, px))))
@@ -224,6 +245,20 @@ def paint(k):
         c = m_(c, C(20, 28, 48), q * (.80 + .16 * ss(-.8, .4, hc))); c *= (1 + .07 * (rid - .5) * body - .07 * edge * body)[..., None]; sil += .55 * ss(.5, -.3, hc) * (1 - .75 * q) + .08; fin = (C(34, 48, 74), C(108, 128, 150), C(20, 26, 42)); iris = 7
     elif k == 'remo':                                                            # slate, with a dark band edged in white from the jaw to the tail; the plates of its sucker lie across the top of its head
         c = m_(I(C(118, 122, 126)), C(70, 74, 80), ss(-.5, .5, hc + .12 * n1)); c = m_(c, C(176, 176, 172), ss(-.55, -.95, hc) * .7); yb = b.mid(xc) + b.half(xc) * .02; d_ = np.abs(y - yb) / np.maximum(half, 1e-3); c = m_(c, C(206, 206, 200), ss(.46, .38, d_) * ss(.46, .40, x) * .75); c = m_(c, C(26, 28, 32), ss(.31, .24, d_)); disc = ss(.60, .74, hc) * ss(.496, .486, x) * ss(.236, .250, x); c = m_(c, C(150, 146, 140), disc); c = m_(c, C(44, 42, 44), disc * ss(.25, .65, np.sin(x * 570))); c *= (1 + .05 * n2)[..., None]; sil += .06; fin = (C(44, 47, 52), C(104, 108, 112), C(206, 206, 200)); iris = 5
+    elif k == 'tree':                                                            # yellow as brass, with black bars that lean forward, two more across the cheek, and rosy lips
+        c = m_(I(C(226, 176, 60)), C(158, 116, 34), ss(-.6, .8, hc + .16 * n1)); c = m_(c, C(238, 206, 120), ss(-.5, -1, hc) * .5); q = np.zeros((Hh, W))
+        for px, w_, l_ in ((.205, .030, .10), (.085, .030, .09), (-.030, .028, .07), (-.135, .024, .05), (-.225, .019, .03), (-.300, .014, .02)): q = np.maximum(q, ss(w_ * 1.12, w_ * .74, np.abs(x - px - l_ * hc * .5 + .006 * n2 + .004 * n1)))
+        for a_, b_ in ((-.62, .10), (-1.15, .13)): dx, dy = x - ex, y - ey; u = dx * np.cos(a_ - 1.2) + dy * np.sin(a_ - 1.2); v = -dx * np.sin(a_ - 1.2) + dy * np.cos(a_ - 1.2); q = np.maximum(q, ss(.0135, .0085, np.abs(v) + .0010 * n2) * ss(.0, .012, u) * ss(b_ + .02, b_, u))
+        c = m_(c, C(22, 17, 15), q * .94); c *= (1 + .12 * bloom * body - .16 * edge * body + .10 * (rid - .5) * body)[..., None]; lp = ss(.020, .010, np.abs(y - b.lip(np.minimum(x, .5)))) * ss(.415, .432, x); c = m_(c, C(226, 104, 84), lp * .85); sil += .10; fin = (C(116, 84, 30), C(196, 152, 58), C(24, 19, 16)); iris = 2
+    elif k == 'blue':                                                            # slate blue, clouded with paler blue, darker bands over the head
+        c = m_(I(C(112, 132, 160)), C(34, 46, 70), ss(-.75, .55, hc + .14 * n1)); c = m_(c, C(150, 164, 184), ss(-.45, -1, hc) * .6); c = m_(c, C(128, 152, 186), ss(.45, 1.35, n2 + .5 * n1) * ss(-.7, .5, hc) * .50); c = m_(c, C(24, 32, 52), ss(.35, .95, np.sin((x - .03 * hc) * 52 + 1.2) * .7 + .25 * n2) * face * ss(-.2, .5, hc) * .55); c *= (1 + .12 * bloom * body - .16 * edge * body + .10 * (rid - .5) * body)[..., None]; sil += .24 * ss(.4, -.6, hc) + .06; fin = (C(28, 36, 56), C(70, 88, 116), C(18, 22, 36)); iris = 0
+    elif k == 'perch':                                                           # bronze, each scale edged in blue, with dim bars; thick orange lips and a dark whisker behind them
+        c = m_(I(C(176, 128, 74)), C(88, 66, 46), ss(-.6, .75, hc + .14 * n1)); c = m_(c, C(202, 144, 70), ss(-.35, -1, hc) * .55); bar = ss(.05, .75, np.sin((x + .012 * hc) * 74 + .5 * n1)) * ss(-.9, .2, hc) * ss(b.xr, b.xr + .08, x) * body; c = m_(c, C(52, 40, 32), bar * .42); c = m_(c, C(84, 128, 196), (1 - ss(.08, .34, np.abs(dd - .52))) * body * ss(.35, -.65, hc) * .62); c *= (1 + .16 * bloom * body - .22 * edge * body + .14 * (rid - .5) * body)[..., None]; lp = ss(.021, .011, np.abs(y - b.lip(np.minimum(x, .5)))) * ss(.440, .455, x); c = m_(c, C(228, 128, 46), lp * .92); c = m_(c, C(34, 26, 24), ss(.010, .005, np.abs(y + .028 - .55 * (x - .455))) * ss(.392, .404, x) * ss(.462, .452, x) * .8); sil += .20 * ss(.4, -.5, hc); fin = (C(96, 66, 44), C(166, 112, 66), C(58, 72, 112)); iris = 5
+    elif k == 'giga':                                                            # as long as a man: grey-brown leather, with rows of black spots as big as a fist
+        c = m_(I(C(148, 140, 128)), C(58, 53, 50), ss(-.7, .55, hc + .16 * n1)); c = m_(c, C(182, 176, 164), ss(-.5, -1, hc) * .7); c = m_(c, C(38, 34, 34), ss(.45, 1, hc) * .55); r = np.random.default_rng(14); q = np.zeros((Hh, W))
+        for hy in (.52, .16, -.20, -.52):
+            for i in range(11): px = .30 - i * .058 + r.uniform(-.012, .012) + .028 * (hy < .2); py = float(b.mid(np.clip(px, b.xr, .5))) + (hy + r.uniform(-.06, .06)) * float(b.half(np.clip(px, b.xr, .5))); u = r.uniform(.0105, .0175); q = np.maximum(q, ss(1.18, .74, np.hypot(x - px, (y - py) * 1.05) / u + .10 * n2) * (.9 if px < .24 else .55))
+        c = m_(c, C(20, 18, 19), q * .90); c *= (1 + .05 * (rid - .5) * body - .07 * edge * body + .05 * n2)[..., None]; sil += .10 * ss(.2, -.6, hc); fin = (C(46, 42, 42), C(98, 92, 86), C(28, 26, 27)); iris = 5
     else:
         ln = -.02 + .10 * n1 * .25; back = ss(ln - .16, ln + .14, hc); c = m_(I(C(214, 222, 226)), C(22, 82, 92), back); c = m_(c, C(14, 46, 66), ss(.45, 1, hc) * .7); q = s * 31 + .34 * np.sin(th * 7.5 + s * 23) + .16 * n1 + .10 * n2; bar = ss(-.05, .40, np.sin(q * 6.2832) + .18 * n2) * ss(-.12, .10, hc) * ss(.385, .33, x) * ss(b.xr, b.xr + .06, x); c = m_(c, C(6, 18, 30), bar * .92); c = m_(c, C(96, 108, 116), ss(1.15, 1.9, n2 + .2) * ss(.0, -.2, hc) * ss(-.9, -.5, hc) * .55); c = m_(c, C(232, 214, 150), ss(.13, .02, np.abs(hc + .06)) * .22); c = m_(c, C(196, 206, 212), face * ss(.10, -.10, hc) * .6); c *= (1 + .03 * (rid - .5) * 2)[..., None]; sil += ss(.12, -.12, hc - ln) * .95 + .10; fin = (C(52, 70, 78), C(120, 134, 138), C(30, 40, 46)); iris = 7
     c *= (1 + .028 * n3)[..., None]
@@ -244,7 +279,7 @@ def paint(k):
             return np.clip(cc, 0, 1), np.where(on, np.maximum(clear + (thick - clear) * np.clip(r + ss(.22, 0, t), 0, 1), ss(.22, .06, t)), 0.), .42 + .26 * r
         return f
     def salmon(u, t, cc): r = np.random.default_rng(21); q = np.zeros_like(u); [q.__setitem__(slice(None), np.maximum(q, ss(.045, .024, np.hypot((u - a) * 1.5, (t - b_) * .55)))) for a, b_ in zip(r.uniform(.02, .98, 46), r.uniform(.05, .92, 46))]; return mix(cc, C(18, 22, 28), (q * .85)[..., None])
-    layers = [(b.strip(d['dor'], 1), skin({'mack': 11, 'goby': 24, 'sen': 22, 'salm': 13, 'sabl': 19}.get(k, 26), .30 if k != 'salm' else 0, salmon if k == 'salm' else None), 2600, 420), (b.strip(d['ana'], -1), skin({'mack': 12, 'goby': 13, 'salm': 16, 'sabl': 18}.get(k, 15)), 1700, 420), (b.fan(), skin(18 if k != 'mack' else 24, clear=.40), 1700, 900)]
+    layers = [(b.strip(d['dor'], 1), skin({'mack': 11, 'goby': 24, 'sen': 22, 'salm': 13, 'sabl': 19}.get(k, 26), .30 if k != 'salm' else 0, salmon if k == 'salm' else None), 2600, 420), (b.strip(d['ana'], -1), skin({'mack': 12, 'goby': 13, 'salm': 16, 'sabl': 18, 'giga': 11, 'tree': 10, 'blue': 12}.get(k, 15)), 1700, 420), (b.fan(), skin(18 if k != 'mack' else 24, clear=.40), 1700, 900)]
     fan_, tint = layers[2][1], cv2.GaussianBlur(col[:, int((XM - (b.xr + .022)) * PX)].astype(np.float32), (1, 31), 0).reshape(Hh, 3)
     def rooted(f):
         def g(u, t): cc, a_, h_ = f(u, t); y_ = b.fan()(u, t)[..., 1] * ss(.6, 0, t) + (1 - ss(.6, 0, t)) * mix(float(b.top(b.xr)), float(b.bot(b.xr)), u) * .9; iy = np.clip((YM - np.clip(y_, float(b.bot(b.xr)) * .9, float(b.top(b.xr)) * .9)) * PX, 0, Hh - 1).astype(int); return mix(tint[iy] * .92, cc, ss(.02, .42, t)[..., None]), a_, h_

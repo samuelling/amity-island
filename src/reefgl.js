@@ -104,7 +104,8 @@ void main(){ cut(); cutTop(); int m=int(vA.r*16.); vec3 n=normalize(vN), V=toEye
   else if(m==3){ float p=smoothstep(.52,.68,nz(uv,16.,px).g*exp(-px*9.)+.28*(1.-exp(-px*9.))); al=mix(t*(.6+.6*n1),mix(t*1.5,vec3(.93,.84,.60),.55),p*.75); gl=t*.12*p; ro=.8; }
   else if(m==4){ al=mix(t*.72,min(t*1.15,vec3(.95)),smoothstep(.0,.9,a))*(.8+.3*n1); thru=.35; ro=.4; }
   else if(m==5){ float p=nz(uv,5.,px).g; al=t*(.45+.95*p*n1+.25*o)*mix(.35,1.,o); ro=.85; gl=t*.05; }
-  else if(m==6){ leaf=true; float own=fract(vA.r*15.9375), e=abs(a*2.-1.), rib=nz(vec2(a*1.6+own*7.,vA.g*.22+seed),1.,px*2.).g; al=t*(.42+.42*n1+.34*rib)*(.68+.62*fract(seed*7.+own*5.))*mix(.45,1.25,vA.g)*mix(.86,1.16,smoothstep(.15,.95,e)); }
+  else if(m==6){ leaf=true; float own=fract(vA.r*15.9375), e=abs(a*2.-1.), rib=nz(vec2(a*1.6+own*7.,vA.g*.22+seed),1.,px*2.).g; al=t*(.42+.42*n1+.34*rib)*(.68+.62*fract(seed*7.+own*5.))*mix(.45,1.25,vA.g)*mix(.86,1.16,smoothstep(.15,.95,e)); if(t.b>1.15*max(t.r,t.g)){ // iridescent weed: dark red-brown, until the light glances off it
+    float gz=1.-abs(dot(n,V)), hue=gz*1.35+.35*n1+.25*fract(seed*5.+own); al=mix(vec3(.050,.016,.016)*(.6+.8*n1),mix(vec3(.020,.095,.115),mix(vec3(.030,.055,.260),vec3(.150,.030,.200),smoothstep(.75,1.25,hue)),smoothstep(.30,.75,hue)),smoothstep(.22,.85,gz+.35*(n1-.4))); } }
   else if(m==7){ al=t*.35*(.6+.8*n2); }
   else if(m==8){ al=mix(t*.55,t*1.25+.03,smoothstep(.1,1.,vA.g)); ro=.35; }
   else if(m==9){ // the skin of a sea star: small raised plates, blotched, or in some a net of pale beads

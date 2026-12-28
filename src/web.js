@@ -10,7 +10,7 @@
 // southern California (Eisaguirre and others 2020). The rates are this tank's own: set so that weeks of its time are enough to see it.
 import { DIM } from './dim.js';
 import { BOWL, ISLE } from './rock.js';
-import { Garden } from './garden.js';
+import { Garden, IDS } from './garden.js';
 const { A } = DIM, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, hyp = Math.hypot;
 export const G = 48, CELL = 2 * A / G, FIELDS = ['kelp', 'turf', 'coral', 'slime', 'devil', 'urchin', 'fear', 'dung', 'haunt'];
 const TOP = { kelp: 1, turf: 1, coral: 1, slime: 1, devil: 1, urchin: 6, fear: 1, dung: 4, haunt: 2 };                 // the largest value each can take: a patch is stored in one byte
@@ -139,8 +139,8 @@ export class Web {
   // weed, animals, slime, devil weed; kelp, ground eaten bare, her rounds, manure. Says whether anything has changed that has to be sent to the graphics card
   ease(dt) {
     const N = G * G, S = this.eye ??= new Float32Array(N * 8), T = this.aim ??= new Float32Array(N * 8), B = this.pics ??= [new Uint8Array(N * 4), new Uint8Array(N * 4)], first = this.eased === undefined;
-    if (this.eased !== this.turn) { const { f, kin, per } = this; for (let c = 0; c < N; c++) { const j = c * 8, K = kin[c], q = K > 0.08 ? clamp(f.kelp[c] / Math.max(0.12, K), 0, 1) : 0, bare = ss(0.24, 0.72, f.urchin[c] * per) * (K > 0.08 ? ss(0.38, 0.10, q) : 1); T[j] = clamp(f.turf[c] / 0.40, 0, 1) * (1 - 0.92 * bare) * (1 - 0.6 * f.slime[c]); T[j + 1] = clamp(f.coral[c] / 0.62, 0, 1) * (1 - 0.7 * f.slime[c]) * (1 - 0.6 * bare); T[j + 2] = f.slime[c]; T[j + 3] = f.devil[c]; T[j + 4] = q; T[j + 5] = bare; T[j + 6] = f.fear[c]; T[j + 7] = clamp(f.dung[c] / 1.5, 0, 1); } this.eased = this.turn; this.going = 5; }
-    if (!(this.going > 0)) return false; const g = first ? 1 : 1 - Math.exp(-dt / 0.8); this.going -= first ? 5 : dt; for (let i = 0; i < N * 8; i++) S[i] += (T[i] - S[i]) * g; for (let c = 0; c < N; c++) for (let m = 0; m < 4; m++) { B[0][c * 4 + m] = S[c * 8 + m] * 255 + 0.5; B[1][c * 4 + m] = S[c * 8 + 4 + m] * 255 + 0.5; } return true;
+    if (this.eased !== this.turn) { const { f, kin, per } = this; for (let c = 0; c < N; c++) { const j = c * 8, K = kin[c], q = K > 0.08 ? clamp(f.kelp[c] / Math.max(0.12, K), 0, 1) : 0, bare = ss(0.24, 0.72, f.urchin[c] * per) * (K > 0.08 ? ss(0.38, 0.10, q) : 1); T[j] = clamp(f.turf[c] / 0.40, 0, 1) * (1 - 0.92 * bare) * (1 - 0.6 * f.slime[c]); T[j + 1] = clamp(f.coral[c] / 0.62, 0, 1) * (1 - 0.7 * f.slime[c]) * (1 - 0.6 * bare); T[j + 2] = f.slime[c]; T[j + 3] = f.devil[c]; T[j + 4] = q; T[j + 5] = bare; T[j + 6] = f.fear[c]; T[j + 7] = clamp(f.dung[c] / 1.5, 0, 1); } this.garden.look(this.aimK ??= new Float32Array(N * IDS.length)); this.eased = this.turn; this.going = 5; }
+    if (!(this.going > 0)) return false; const g = first ? 1 : 1 - Math.exp(-dt / 0.8); this.going -= first ? 5 : dt; { const E = this.kinds_ ??= new Float32Array(N * IDS.length), A = this.aimK; for (let i = 0; i < E.length; i++) E[i] += (A[i] - E[i]) * g; } for (let i = 0; i < N * 8; i++) S[i] += (T[i] - S[i]) * g; for (let c = 0; c < N; c++) for (let m = 0; m < 4; m++) { B[0][c * 4 + m] = S[c * 8 + m] * 255 + 0.5; B[1][c * 4 + m] = S[c * 8 + 4 + m] * 255 + 0.5; } return true;
   }
   // ---------------- what there is to tell ----------------
   // k: what happened; a, b: where, or to whom
