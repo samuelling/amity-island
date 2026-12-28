@@ -111,6 +111,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;background:var(--coat
 #log h4{margin:15px 0 0;font-size:13.5px;font-weight:650}#log p.fine{font-size:13px;color:#46545a;margin-top:10px}#log ul{list-style:none;margin:0;padding:0}
 .wt{display:grid;grid-template-columns:1fr auto;gap:1px 12px;padding:8px 0 7px;border-bottom:1px solid #dbe1e0;font-size:14px;line-height:1.35}.wt b{font-weight:600}.wt span{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}.wt strong{font-size:17px;font-weight:700}.wt i{grid-column:2;grid-row:2;width:118px;height:30px}.wt svg{display:block;width:118px;height:30px;overflow:visible}.wt small{font-size:13px;color:#46545a;align-self:end}
 .wt path{fill:none;stroke-linejoin:round}.wt .l{stroke:var(--deep);stroke-width:1.6}.wt .g{stroke:#a9b4b6;stroke-width:1;stroke-dasharray:3 3}.wt circle{fill:var(--deep)}.wt.bad strong{box-shadow:0 3px 0 var(--coat)}.wt.bad small{color:var(--ink);font-weight:600}
+#log .tree li{grid-template-columns:112px 1fr}#log .tree li>svg{width:auto;height:44px;justify-self:end}#log .tree li.now path{fill:var(--deep)}
 #log li{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #dbe1e0}#log li>svg{width:58px;height:38px}#log li path{fill:var(--ink)}#log li .un path{fill:none;stroke:#7d8b8f;stroke-width:2;stroke-dasharray:5 4}
 #log li div{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px;line-height:1.36}#log li b{font-weight:650}#log li span{font-variant-numeric:tabular-nums}#log li small{grid-column:1/-1;font-size:13px;color:#46545a}#log li.go{cursor:pointer}#log li.go:hover b{text-decoration:underline;text-underline-offset:3px}
 #log .diary li{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:baseline;font-size:14px;line-height:1.38;padding:6px 0}#log .diary span{color:#46545a;font-size:13px}
@@ -238,6 +239,8 @@ body.hand.rest::before,body.hand.rest::after,body.hand.rest .ui:not(#note):not(#
 .hand #shop,.hand #log{width:min(420px,100vw);padding:calc(var(--t) + 12px) calc(var(--r) + 4px) calc(var(--b) + 40px) 20px}.hand #shop .x,.hand #log .x{top:calc(var(--t) + 6px);right:var(--r);padding:8px 0 8px 14px}
 .hand #about{place-items:end center}.hand #about>div{width:min(640px,100vw);max-height:calc(100dvh - var(--t) - 28px);padding:24px max(22px,var(--r)) calc(var(--b) + 26px) max(22px,var(--e))}
 body.hand #mega{right:var(--r);bottom:calc(var(--b) + 12px)}body.hand.on:not([data-sec=adopt]) #mega{display:none}
+/* naming a pup: the panel goes to the top, clear of the keyboard */
+.hand.typing #panel{bottom:auto;top:0;padding-top:calc(var(--t) + 2px);padding-bottom:4px;background:rgba(8,27,41,.94)}.hand.typing .head{display:none}.hand.typing #label,.hand.typing #eye{visibility:hidden}
 /* naming her: one card at the top, clear of the keyboard, and the pup below it */
 .hand[data-sec=adopt] #mode{left:var(--e);top:calc(var(--t) - 9px)}.hand[data-sec=adopt] #mode button{font-size:min(19px,5.3vw);padding:12px 0 9px}
 .hand[data-sec=adopt] #dock{display:block;left:var(--e);right:var(--r);top:calc(var(--t) + 44px);width:auto;max-width:440px;max-height:none;background:var(--paper);color:var(--ink);padding:15px 16px 16px}
