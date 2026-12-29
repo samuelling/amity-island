@@ -1,6 +1,6 @@
 # App Store listing, version 1.1
 
-Not sent to Apple yet. Version 1.0 went on December 25, 2026, with build 2612260002; its text is in the history of this file.
+Sent to Apple on December 29, 2026, with build 2612291246 (commit 2725abd). Version 1.0 went on December 25, 2026, with build 2612260002; its text is in the history of this file.
 
 Pictures are in `iphone` (1320 × 2868, the 6.9-inch slot), `iphone-6.3` (1206 × 2622, the one App Store Connect opens with) and `ipad` (2752 × 2064), numbered in the order they appear. They are the app's own page at those sizes: `python3 store/shots.py iphone`, the same for `ipad`, then `python3 store/frame.py`. The scenes and the words over them are in `scenes.json`.
 
