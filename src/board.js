@@ -47,6 +47,8 @@ export class Board {
       default: { const o = this.q?.took ? 1 : -1, l = hyp(f[0], f[2]) || 1, h = Math.atan2(-n[2] * 0.75 + R[2] * o * 0.95, -n[0] * 0.75 + R[0] * o * 0.95); void l; out.to = [p[0] + Math.cos(h) * 9, p[1] + clamp((this.y - p[1]) / TL, -0.6, 0.6) * 6, p[2] + Math.sin(h) * 9]; out.e = 0.24; out.tight = 1; if (this.g > 1.1 + 0.9 * TL / Math.max(st.U, 0.6)) { this.dim(); if (this.over) { this.over = null; this.rest = 9; } this.go('back'); } } }
     return out;
   }
+  // the panel she has picked, by what is on it
+  get name() { const q = this.q, ok = q.took === q.side; return q.les === 'more' ? `one with ${ok ? 'more' : 'fewer'} dots` : q.les === 'faint' ? ok ? 'bars' : 'gray one' : ok ? q.good : q.bad; }
   deal() { this.q = this.L.deal(this.les); this.show = this.pictures(this.q); this.dark = -1; this.lightOn = true; this.sim.events.push({ k: 'lit', p: [...this.at] }); }
   dim() { this.lightOn = false; }
   // she is there. The right one gives up its fish and stays lit; the wrong one goes dark, and so does the other

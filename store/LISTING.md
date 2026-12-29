@@ -120,3 +120,7 @@ What the app does with the device: it keeps the shark in a file of its own, knoc
 It draws a whole sea, so it asks something of the device. It settles on its own finer or coarser picture within a few seconds. Sound follows the silent switch.
 
 There is blood in the water when the shark hunts, and the pet can die if nobody feeds it for one to three weeks.
+
+## For the next version (1.2)
+
+The notes for review above fit 1.1. From 1.2 on, "Lower the panels" in "Learn" is called "Start the lesson". What's new: Learn shows how its game goes, marks the panel with the fish while she chooses, and says in words what each graph means.

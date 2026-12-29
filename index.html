@@ -95,9 +95,15 @@ body.shut #body{display:none}
 .strip{flex:1 0 100%!important;display:flex;flex-wrap:wrap;gap:6px 5px;min-width:0}.strip .b{flex:none;padding:8px 10px 9px;font-size:14px}.strip.five .b{flex:1 0 auto;padding-left:6px;padding-right:6px}
 .pair{flex:1 0 100%!important;display:flex;gap:6px}.pair .b{flex:1 1 auto;padding-left:6px;padding-right:6px;font-size:14px;white-space:nowrap}
 /* her results, chalked up */
-.slate{flex:1 0 100%!important;margin:3px 0 1px}.slate svg{display:block;width:100%;height:auto;max-width:340px;overflow:visible}
-.slate path{fill:none;stroke:currentColor}.slate .g{opacity:.28;stroke-width:1}.slate .law{opacity:.75;stroke-dasharray:3 3}.slate .l{stroke:var(--coat);stroke-width:1.8;stroke-linejoin:round}.slate .e{opacity:.55}
-.slate circle{fill:#16384f;stroke:currentColor;stroke-width:1.3}.slate circle.on{fill:var(--coat);stroke:none}.slate text{fill:currentColor;font-size:9.5px;opacity:.85;font-variant-numeric:tabular-nums}
+.slate svg{display:block;width:100%;height:auto;overflow:visible}
+.read{flex:1 0 100%!important;display:flex;flex-wrap:wrap;gap:3px 14px;margin:6px 0 2px;font-size:14px;line-height:1.34}.read strong{flex:1 0 100%;font-weight:650}.read .slate{flex:1 1 190px;max-width:300px}.read>p,.read>ol{flex:1 1 128px;margin:0;padding:0}.read ol{list-style:none;counter-reset:n}.read li{counter-increment:n;position:relative;padding-left:17px;margin-bottom:2px}.read li::before{content:counter(n);position:absolute;left:0;font-weight:700;color:var(--coat)}
+.pair .seg{flex:1 1 56%!important}.pair .seg+.b{flex:1 1 30%}
+/* next to the column: the drawing on a card of its own */
+#study{position:absolute;left:calc(100% + 12px);width:304px;padding:12px 16px 14px;background:rgba(8,27,41,.82);pointer-events:none}body:not([data-sec=learn]) #study,body.shut #study{display:none}#study .read{margin:0;font-size:14.5px;line-height:1.38;gap:6px}#study .read>*{flex:1 0 100%;max-width:none}.pad .read{font-size:16.5px}#study.ui{position:fixed;left:calc(var(--gap) + var(--col) + 12px);bottom:calc(var(--b) + 66px);width:min(560px,calc(100vw - var(--gap)*2 - var(--col) - 12px))}#study.ui .read>*{flex:1 1 200px}#study.ui .read strong{flex:1 0 100%}#study.ui .slate{flex:0 0 250px}
+.pad:not(.hand) .strip.five .b{padding-left:7px;padding-right:7px}
+.slate .her{fill:var(--paper);stroke:none}.slate .way{stroke:var(--coat);stroke-width:1.8;stroke-dasharray:4 3}.slate .way.no{stroke:currentColor;opacity:.6}.slate .pan{fill:#cfe6ec}.slate .pan.gray{fill:#a9babe}.slate .fig *{fill:var(--ink);stroke:none}.slate .fig circle{fill:var(--ink)}.slate .fig path[stroke-width]{fill:none;stroke:var(--ink)}.slate .cod{fill:var(--coat);stroke:none}
+.slate path{fill:none;stroke:currentColor}.slate .g{opacity:.28;stroke-width:1}.slate .law{opacity:.75;stroke-dasharray:3 3}.slate .l{stroke:var(--coat);stroke-width:1.8;stroke-linejoin:round}.slate .e{opacity:.55}.slate .law{stroke:var(--coat)}
+.slate circle{fill:#16384f;stroke:currentColor;stroke-width:1.3}.slate circle.on{fill:var(--coat);stroke:none}.slate text{fill:currentColor;font-size:11.5px;font-variant-numeric:tabular-nums}.slate text.coat{fill:var(--coat);font-weight:600}
 .dial{flex:1 0 100%!important;margin-top:6px}
 .dial div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.3}.dial b{font-weight:600}.dial output{font-variant-numeric:tabular-nums;opacity:.9}
 input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:28px;margin:0;background:none;cursor:pointer}
@@ -193,6 +199,10 @@ body:not(.on) #mega,body[data-sec=adopt] #mega,body[data-sec=feed] #mega,body[da
 @media (max-height:790px) and (min-width:761px){#label{padding:13px 18px 12px}#label h1{--h:26px;margin-bottom:5px}#label p.id br{display:none}#who::after{content:", "}#label .live{margin-top:4px}#gauges{gap:2px;margin-top:6px}.head{padding-top:9px;padding-bottom:9px}#say{margin-bottom:11px}#body{padding-bottom:15px}#label #ask{font-size:16px;margin-bottom:9px}}
 @media (max-height:660px) and (min-width:761px){#mode{top:calc(var(--gap) - 14px)}#dock{top:calc(var(--gap) + 31px);max-height:calc(100dvh - var(--gap) - 41px)}#label .live{min-height:0}.head{padding-top:7px;padding-bottom:7px}.head b{font-size:15px}}
 
+/* a round at the panels: which one has the fish, whether she got it, and how it stands */
+#quiz{left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .4s}body.on #quiz.show{opacity:1}#quiz>*{position:absolute;left:0;top:0;margin:0;white-space:nowrap;will-change:transform}
+#quiz b{font-size:14px;line-height:20px;font-weight:650;padding:0 7px;background:var(--glass);opacity:0;transition:opacity .2s}#quiz b.on{opacity:1}#quiz b.fish{background:var(--coat);color:var(--ink)}#quiz b.bad{background:var(--paper);color:var(--ink)}
+#quiz p{display:grid;justify-items:center;gap:5px;font-size:14.5px;line-height:1.2;font-weight:600;text-shadow:0 1px 8px rgba(5,14,20,.9)}#quiz u{display:flex;gap:5px;text-decoration:none}#quiz i{position:relative;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(243,245,244,.75);background:rgba(8,27,41,.35)}#quiz i.yes{background:var(--coat);box-shadow:0 0 0 1.5px var(--coat)}#quiz i.no::after{content:"";position:absolute;left:-1px;right:-1px;top:3.75px;height:1.5px;background:var(--paper);transform:rotate(-45deg)}
 /* a small tag that names whatever was clicked, and swims along with it */
 #tag{left:0;top:0;max-width:230px;padding:7px 11px 7px;background:var(--glass);font-size:13.5px;line-height:1.3;opacity:0;pointer-events:none;box-shadow:inset 3px 0 0 var(--coat);transition:opacity .25s;will-change:transform}
 #tag b{display:block;font-size:14.5px;font-weight:700}
@@ -202,7 +212,7 @@ body.on #tag.show{opacity:1;pointer-events:auto;cursor:pointer}body.on #tag:not(
 #plate b{display:block;font-size:34px;line-height:1.04;letter-spacing:.004em;text-wrap:balance}#plate span{display:block;font-size:17px;line-height:1.36;margin-top:6px;text-wrap:balance}
 #plate button{margin:2px -10px 0 0;min-height:44px;padding:0 10px;font-size:16px;font-weight:600;color:var(--coat);text-shadow:inherit}#plate button:hover{color:#ffd57a}
 body.touring #plate.show{opacity:1}body.touring #plate.show button{pointer-events:auto}body.bare #plate,body:has(#about.open) #plate,body:has(#log.open) #plate,body:has(#shop.open) #plate{opacity:0!important;visibility:hidden}
-body.touring.rest .ui:not(#note):not(#mark):not(#tag),body.touring.rest #label,body.touring.rest #panel{opacity:0;pointer-events:none;transition:opacity .45s}body.touring.rest{cursor:none}
+body.touring.rest .ui:not(#note):not(#mark):not(#tag):not(#quiz),body.touring.rest #label,body.touring.rest #panel{opacity:0;pointer-events:none;transition:opacity .45s}body.touring.rest{cursor:none}
 /* what all this is */
 #about{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(4,14,22,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 #about.open{opacity:1;visibility:visible}
@@ -223,7 +233,7 @@ body.hand::before{top:0;height:calc(var(--t) + 128px);background:linear-gradient
 body.hand::after{bottom:0;height:calc(var(--b) + 104px);background:linear-gradient(transparent,rgba(5,16,24,.34) 45%,rgba(5,16,24,.66))}
 body.hand:not(.on)::before,body.hand:not(.on)::after,body.hand[data-sec=adopt]::after{opacity:0}
 .hand .ui,.hand #label,.hand #panel{transition:opacity .45s}
-body.hand.rest::before,body.hand.rest::after,body.hand.rest .ui:not(#note):not(#mark):not(#tag),body.hand.rest #label,body.hand.rest #panel{opacity:0;pointer-events:none}
+body.hand.rest::before,body.hand.rest::after,body.hand.rest .ui:not(#note):not(#mark):not(#tag):not(#quiz),body.hand.rest #label,body.hand.rest #panel{opacity:0;pointer-events:none}
 .hand:not([data-sec=adopt]) #mode,.hand #hint,.hand #hide{display:none}
 /* who she is, straight on the water. Touch it for the rest */
 .hand #dock{display:contents}
@@ -255,7 +265,7 @@ body.hand.rest::before,body.hand.rest::after,body.hand.rest .ui:not(#note):not(#
 .hand .b{min-height:44px;padding:0 15px;font-size:15.5px;display:inline-flex;align-items:center;justify-content:center}.hand .b[hidden]{display:none}.hand .seg .b{padding:0 4px;line-height:1.15}
 .hand .strip{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;flex:1 0 calc(100% + 32px)!important}.hand .strip::-webkit-scrollbar{display:none}.hand .strip .b{padding:0 13px;font-size:15px}.hand .pair .b{font-size:15.5px}.hand .four .b{font-size:15px;padding-left:4px;padding-right:4px}
 .hand .lab{font-size:14px;margin-top:4px}.hand .ticks{height:26px;font-size:13.5px}.hand .ticks button{padding:2px 4px 8px}.hand input[type=range]{height:34px}.hand input[type=range]::-webkit-slider-thumb{width:16px;height:28px;margin-top:-12.5px}
-.hand .tools{grid-template-columns:1fr 1fr;gap:6px}.hand .tools .b{min-height:0;font-size:15px;padding:0 4px}.hand[data-sec=reef] #body{padding-bottom:9px}.hand[data-sec=reef] #say{font-size:14.5px;line-height:1.32;margin-bottom:9px}
+.hand .tools{grid-template-columns:1fr 1fr;gap:6px}.hand .tools .b{min-height:0;font-size:15px;padding:0 4px}.hand[data-sec=learn] #body{max-height:min(max(35dvh,280px),304px)}.hand[data-sec=reef] #body{padding-bottom:9px}.hand[data-sec=reef] #say{font-size:14.5px;line-height:1.32;margin-bottom:9px}
 /* where from: the place it is now, and the others when that is touched */
 .hand #views{max-width:none;overflow:visible;left:auto;right:var(--r);bottom:calc(var(--ph,52px) + 10px);transform:none;flex-direction:column;align-items:stretch;padding:0;background:rgba(8,27,41,.66);-webkit-backdrop-filter:none;backdrop-filter:none}
 .hand #views span,.hand #views:not(.up) button:not(.now){display:none}.hand #views button{height:44px;padding:0 16px;font-size:15px;font-weight:600;text-align:left;box-shadow:none}.hand #views.up button[aria-pressed=true]{box-shadow:inset 3px 0 0 var(--coat)}
@@ -305,7 +315,7 @@ body:has(.film .rep) #note,body:has(.film .rep) #label,body:has(.film .rep) #eye
 body.pad{--t:max(20px,env(safe-area-inset-top));--b:max(16px,env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pad button{touch-action:manipulation}.pad input,.pad #about,.pad #shop,.pad #log{-webkit-user-select:text;user-select:text}
 .pad .ui,.pad #label,.pad #panel{transition:opacity .45s}
-body.pad.rest .ui:not(#note):not(#mark):not(#tag),body.pad.rest #label,body.pad.rest #panel{opacity:0;pointer-events:none}
+body.pad.rest .ui:not(#note):not(#mark):not(#tag):not(#quiz),body.pad.rest #label,body.pad.rest #panel{opacity:0;pointer-events:none}
 .pad #plate{max-width:520px}.pad #plate b{font-size:42px}.pad #plate span{font-size:20px}.pad #plate button{font-size:19px;min-height:50px}.pad:not(.hand) #plate{bottom:calc(var(--gap) + 86px)}.pad.hand #plate{right:calc(var(--r) + 170px);bottom:calc(var(--b) + 78px)}
 .pad #hint{display:none}.pad #tag{font-size:16px;max-width:290px;padding:10px 15px}.pad #tag b{font-size:17px}
 .pad #log,.pad #shop{zoom:1.15;width:390px;padding:calc(var(--t) + 6px) 22px calc(var(--b) + 30px)}.pad #log .x,.pad #shop .x{top:calc(var(--t) + 2px);right:22px;padding:8px 0 8px 14px}

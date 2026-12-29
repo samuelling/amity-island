@@ -136,7 +136,9 @@ Port Jackson sharks took (Guttridge & Brown 2013), for the sake of your patience
 ring it herself, as lemon sharks did for Eugenie Clark in 1959.
 
 **Lessons** (`src/lessons.js`, `src/board.js`). Two lit panels hang in the water, there is fish behind one of them, and she has to work out which, ten
-times to a session. She has learned it when seven of ten are right three sessions running, the rule used with small sharks. *Shapes*: a square against a
+times to a round. She has learned it when seven of ten are right three rounds running, the rule used with small sharks. While she works, the page marks the
+panel that has the fish and keeps the score of the round (`src/quiz.js`); before the first round a drawing shows how the game goes, and after it the graph of
+her rounds stands there, with a sentence that says what it shows (`reads()` in `src/lessons.js`). *Shapes*: a square against a
 triangle (after Fuss, Bleckmann & Schluessel 2014). *Dots*: more against fewer, with the sizes mixed up so that only the number helps; bamboo sharks told
 five from three and not five from four (Kreuter 2021). *Bars*: a grating that gets fainter once she knows the job, so that her results draw the curve
 that says how little contrast she can see. *Switch*: the rule turns round, again and again (Daniel 2020). Each choice is a draw between what her eyes make
