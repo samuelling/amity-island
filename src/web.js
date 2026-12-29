@@ -48,7 +48,7 @@ const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 512) s += Stri
 // the same throw for the same day, however that day is reached: in one go or in small steps
 const dice = (seed, day, salt) => { let h = (seed ^ Math.imul(day | 0, 374761393) ^ Math.imul(salt | 0, 668265263)) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 16, 2246822519); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
 
-const WATER = { nut: 0.25, bloom: 0.12, air: 0.97 };
+export const WATER = { nut: 0.25, bloom: 0.12, air: 0.97 };
 export class Web {
   // s: the reef's own books, in which this keeps its page, s.web
   constructor(rock, s) {
@@ -73,10 +73,17 @@ export class Web {
     const old = w?.v === 1 ? w : null, seed = old?.seed ?? (Math.random() * 1e9 | 0), n0 = { seven: 0.3, ray: 2.4, lobster: 7, sun: 1, octo: 0, turtle: 0, mola: 0, jelly: 3, pilot: 0, remora: 0, leop: 0, horn: 0, seal: 0 }, q = s.web = { v: 1, seed, day: Math.floor(s.t / 86400), acc: 0, gate: true, w: { ...WATER }, stay: {}, school: 0.8, log: [], seen: {}, hist: '', ...old, n: { ...n0, ...old?.n }, f: {} }; this.hist = Array.from(raw(q.hist)); this.past = Array.from(raw(q.past ?? ''));
     for (const c of this.on) { const [x, z] = this.mid(c), u = 0.5 + 0.28 * Math.sin(x * 0.21 + z * 0.13 + seed) + 0.28 * Math.sin(z * 0.27 - x * 0.09 + seed * 0.7), m = v => clamp(v * (0.45 + 1.1 * u), 0.02, 1); f.kelp[c] = m(s.kelp) * this.kin[c]; f.turf[c] = m(s.turf); f.coral[c] = m(s.coral); f.slime[c] = 0.02; } let S = 0; for (const c of this.on) S += this.a[c] = this.kin[c] * (0.2 + f.kelp[c]); for (const c of this.on) f.urchin[c] = s.n.urchin * this.a[c] / S; this.sum(); void q;
   }
-  // The last day on which there was anything, as the history has it. And what is lost of this page of the books, put back from there and from the garden's counts (last): see Eco.heal
-  static lastDay(w) { try { const h = raw(w.hist); for (let i = h.length - 5; i >= 0; i -= 5) if (h[i] || h[i + 2] || h[i + 4]) return { i, kelp: h[i] / 255, urchin: h[i + 1] / 255 * URCHINS, coral: h[i + 2] / 255 }; } catch { /* no history */ } return null; }
-  static heal(w, last) {
-    const d = Web.lastDay(w); w.hist = d ? b64(raw(w.hist).slice(0, d.i + 5)) : ''; try { w.past = d ? b64(raw(w.past).slice(0, (d.i / 5 + 1) * 4)) : ''; } catch { w.past = ''; } w.w = { ...WATER, ...Object.fromEntries(Object.entries(w.w ?? {}).filter(([, v]) => Number.isFinite(v))) }; w.n ??= {}; for (const k of KEYS) if (!Number.isFinite(w.n[k])) { const v = last(k); if (v === undefined) delete w.n[k]; else w.n[k] = v; } if (!Number.isFinite(w.school)) w.school = 0.8; if (!Number.isFinite(w.acc)) w.acc = 0; w.log ??= []; w.seen ??= {}; w.f = null; if (w.garden?.f) w.garden.f = {};
+  // Where the books broke, if they did. No reef is without kelp and garden altogether (see sum), and no garden falls to nothing from one day to the next: a day like that was written with numbers that were lost.
+  // kelp, coral: how much of both there is at this moment. Hands back the history (h, N days), the last sound day before the first that is not (g; -1: none), and whether there is one that is not (bad)
+  static torn(w, kelp, coral) {
+    let h; try { h = raw(w.hist ?? ''); } catch { h = new Uint8Array(0); } const N = h.length / 5 | 0; let g = -1, bad = false;
+    for (let i = 0; i <= N && !bad; i++) { const k = i < N ? h[i * 5] : kelp * 255, c = i < N ? h[i * 5 + 2] : coral * 255; if (!(k > 0 && c > 0) || g >= 0 && h[g * 5 + 2] > 17 && c < 14) bad = true; else if (i < N) g = i; } return { h, N, g, bad };
+  }
+  // Every day since the last sound one is written as that one was, in the history and in the garden's weekly counts; what came, went and was told of in the meantime is struck out; and all that grows is laid out again from there (open_, Garden.open)
+  static mend(w, { h, N, g }) {
+    const D = g < 0 ? -1 : w.day - (N - 1 - g), weeks = Math.floor(w.day / 7) - Math.floor(D / 7), P = w.garden, on = a => { const n = a.length, v = a[n - weeks - 1]; if (v === undefined) a.length = 0; else a.fill(v, n - weeks); }; let q; try { q = raw(w.past ?? ''); } catch { q = new Uint8Array(0); }
+    const o = q.length / 4 - N; if (g < 0) w.hist = w.past = ''; else { for (let i = g + 1; i < N; i++) { h.copyWithin(i * 5, g * 5, g * 5 + 5); if (g + o >= 0) q.copyWithin((i + o) * 4, (g + o) * 4, (g + o) * 4 + 4); } w.hist = b64(h); w.past = g + o >= 0 ? b64(q) : ''; }
+    if (P) { P.f = {}; for (const k in P.t) on(P.t[k]); if (P.n) on(P.n); for (const m of ['first', 'gone', 'back']) for (const k in P[m]) if (P[m][k] > D) delete P[m][k]; } w.f = null; w.log = (w.log ?? []).filter(e => !(e.t >= (D + 1) * 86400 && ['new', 'again', 'lost', 'bare', 'back', 'garden', 'forest', 'slime', 'seven-'].includes(e.k)));
   }
   pack() { const w = this.s.web; for (const k of FIELDS) { const u = new Uint8Array(G * G); for (let c = 0; c < G * G; c++) u[c] = Math.round(clamp(this.f[k][c] / TOP[k], 0, 1) * 255); w.f[k] = b64(u); } w.hist = b64(Uint8Array.from(this.hist)); w.past = b64(Uint8Array.from(this.past)); this.garden.pack(); return w; }
   get n() { return this.s.web.n; } get water() { return this.s.web.w; } get gate() { return this.s.web.gate; } set gate(v) { this.s.web.gate = !!v; this.say(v ? 'open' : 'shut'); }

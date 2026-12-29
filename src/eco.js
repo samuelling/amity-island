@@ -9,7 +9,7 @@ import { hyp } from './len.js';
 import { DIM } from './dim.js';
 import { BOWL } from './rock.js';
 import { Lives, WHO } from './shoal.js';
-import { Web, URCHINS, MEAT } from './web.js';
+import { Web, URCHINS, MEAT, WATER, GUESTS } from './web.js';
 import { FACTS } from './pet.js';
 import { massOf } from './body.js';
 const { A, H } = DIM, DAY = 86400, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -31,10 +31,12 @@ export class Eco {
   constructor(sim, rock, r = Math.random, s = null) {
     this.sim = sim; this.rock = rock.net(); this.r = r; this.s = s ?? FRESH(); this.settle(); this.web = new Web(this.rock, this.s); this.door = null; this.items = []; this.walk = []; this.swim = []; this.fl = []; this.mk = []; this.time = 0; this.ban = 0; this.dark = 0; this.plan(); this.lives = new Lives(this); this.lives.K_ = KINDS; this.lives.rate = RATE; this.crowd(true); if (this.s.body) this.lay(this.s.body);
   }
-  // For a day, in the test versions of December 28, 2026, a number that had run away could empty the whole reef. What it was like before is still in its history, and it is put back from there
+  // For a day, in the test versions of December 28, 2026, a number that had run away could empty the whole reef. What it was like before is still in its history and in the garden's weekly counts, and it is put back from there, also if it has been bare for some days since
   static heal(s) {
-    const num = v => typeof v === 'number' && Number.isFinite(v), w = s.web?.v === 1 ? s.web : null; if (num(s.kelp) && num(s.turf) && num(s.coral) && ALL.every(k => num(s.n[k])) && (!w || num(w.w?.nut) && num(w.w.bloom) && num(w.w.air))) return;
-    const f = FRESH(), was = w?.garden?.t ?? {}, last = k => { const v = (was[k] ?? []).filter(num).at(-1); return v === undefined ? v : v / 10; }, d = w && Web.lastDay(w); if (!num(s.kelp)) s.kelp = d?.kelp ?? f.kelp; if (!num(s.turf)) s.turf = f.turf; if (!num(s.coral)) s.coral = d?.coral ?? f.coral; s.e ??= {}; for (const k of ALL) { if (!num(s.n[k])) s.n[k] = last(k) ?? (k === 'urchin' && d ? d.urchin : f.n[k]); if (!num(s.e[k])) s.e[k] = 0.6; } for (const k of ['fert', 'rot', 't']) if (!num(s[k])) s[k] = f[k]; if (w) Web.heal(w, last);
+    const num = v => typeof v === 'number' && Number.isFinite(v), w = s.web?.v === 1 ? s.web : null, q = w && Web.torn(w, s.kelp, s.coral), all = q ? q.bad : !(num(s.kelp) && num(s.coral)); if (!all && num(s.turf) && ALL.every(k => num(s.n[k])) && (!w || num(w.w?.nut) && num(w.w.bloom) && num(w.w.air))) return;
+    const f = FRESH(); if (q?.bad) Web.mend(w, q); const was = w?.garden?.t ?? {}, last = k => { const v = (was[k] ?? []).filter(num).at(-1); return v === undefined ? v : v / 10; }, d = q && q.g >= 0 ? [0, 1, 2].map(i => q.h[q.g * 5 + i] / 255) : null; if (all) { s.kelp = d?.[0] ?? f.kelp; s.coral = d?.[2] ?? f.coral; } if (all || !num(s.turf)) s.turf = 0.4;
+    s.e ??= {}; for (const k of ALL) { const v = k === 'urchin' && d ? d[1] * URCHINS : last(k) ?? f.n[k]; if (!num(s.n[k])) s.n[k] = v; else if (all) s.n[k] = Math.max(s.n[k], v); if (!num(s.e[k])) s.e[k] = 0.6; } for (const k of ['fert', 'rot', 't']) if (!num(s[k])) s[k] = f[k];
+    if (w) { w.w ??= {}; for (const k in WATER) if (!num(w.w[k])) w.w[k] = WATER[k]; w.n ??= {}; for (const k in GUESTS) { const v = last(k); if (!num(w.n[k])) { if (v === undefined) delete w.n[k]; else w.n[k] = v; } else if (all && (k === 'ray' || k === 'lobster' || k === 'sun')) w.n[k] = Math.max(w.n[k], v ?? 0); } if (!num(w.school)) w.school = 0.8; if (!num(w.acc)) w.acc = 0; w.log ??= []; w.seen ??= {}; }
   }
   static load(t) { try { const s = JSON.parse(t), f = FRESH(); if (!s || s.v !== 1 || !s.n || typeof s.n !== 'object' || s.n.crab === undefined || s.kelp === undefined) return null; Eco.heal(s); if (!(s.n.crab >= 0) || !(s.kelp >= 0)) return null; s.at ??= [3, 28]; for (const k in f) s[k] ??= f[k]; for (const k of ALL) { if (!(s.n[k] >= 0)) s.n[k] = f.n[k]; if (!(s.e[k] >= 0)) s.e[k] = 0.6; } return s; } catch { return null; } }
   save(now = Date.now()) { const s = this.s; s.last = now; for (const k of ALL) { const g = (SWIM.includes(k) ? this.swim : this.walk).filter(q => q.k === k); if (g.length) s.e[k] = g.reduce((a, q) => a + q.e, 0) / g.length; } this.web.pack(); return JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(5) : v); }
