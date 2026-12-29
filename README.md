@@ -67,7 +67,8 @@ softer. After that it is up to you, and she wants two days off before she does i
 owner's own iCloud, in the key-value store that every app may have there (`ios/Jawz/Cloud.swift`; one megabyte, of which she takes a few percent). No clock decides who is right: every tank keeps count
 of the seconds somebody has spent with it, and the books with more of them hold. So a device that only shows her never overwrites what you did on another, and of two that were used apart from
 each other the one with more of your company counts. A device goes over to newer books when it is opened, touched, or once the other one has been put down, by starting the page again. Two different
-tanks are a question for you: one is kept, and the sharks of the other go out to sea in its family book. `test/far.mjs` tries the rules with three devices and an iCloud that is late.
+tanks are a question for you: one is kept, and the sharks of the other go out to sea in its family book. Whenever books give way that hold something the others do not know of, a copy stays for two weeks, and one
+can go back to it. `test/far.mjs` tries the rules with three devices and an iCloud that is late.
 
 **Strength and skill** (`src/pet.js`). Whatever makes her go flat out builds muscle: seven minutes of it put on two thirds of what she can still gain, and two of your weeks of lying about cost
 her more than half. At full strength her muscle pulls 30% harder, she beats 4% faster and sweeps wider, and that is all that is set. What comes out of the simulation is a

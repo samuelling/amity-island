@@ -5,7 +5,7 @@ const tell = m => { window.webkit?.messageHandlers?.jawz?.postMessage(m); };
 // Her books, the reef's, and the sharks before her. In a browser they are in its storage, on this device. The app keeps them in a file,
 // because the storage behind a web page may be cleared after a week without a visit, and she can live longer than that without you
 export const get = k => { if (app) return app.kept?.[k] ?? null; try { return localStorage.getItem(k); } catch { return null; } };
-let sealed = false; export const seal = () => { sealed = true; };          // sealed: these books have been handed over, and this page writes nothing more into them
+let sealed = false; export const seal = (on = true) => { sealed = on; };          // sealed: these books have been handed over, and this page writes nothing more into them
 export const keep = (k, v) => { if (sealed) return; if (app) { (app.kept ??= {})[k] = v; tell({ t: 'keep', k, v }); return; } try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private window: she lives as long as the page does */ } };
 export const feel = k => { if (app && k) tell({ t: 'feel', k }); };
 export const awake = on => tell({ t: 'awake', on });
