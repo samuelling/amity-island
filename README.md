@@ -63,6 +63,12 @@ a distance, and once a day she goes round the tank: brushes slime and devil weed
 air runs low. What she did is in the tank log under her name, and at the end there is a report. She does not play and gives no lessons, so your shark comes back a little
 softer. After that it is up to you, and she wants two days off before she does it again.
 
+**One tank on several devices** (`src/far.js`, in the app only). Switched on under *My devices*, an iPhone, an iPad and a Mac show the same tank. Her books travel as one letter through the
+owner's own iCloud, in the key-value store that every app may have there (`ios/Jawz/Cloud.swift`; one megabyte, of which she takes a few percent). No clock decides who is right: every tank keeps count
+of the seconds somebody has spent with it, and the books with more of them hold. So a device that only shows her never overwrites what you did on another, and of two that were used apart from
+each other the one with more of your company counts. A device goes over to newer books when it is opened, touched, or once the other one has been put down, by starting the page again. Two different
+tanks are a question for you: one is kept, and the sharks of the other go out to sea in its family book. `test/far.mjs` tries the rules with three devices and an iCloud that is late.
+
 **Strength and skill** (`src/pet.js`). Whatever makes her go flat out builds muscle: seven minutes of it put on two thirds of what she can still gain, and two of your weeks of lying about cost
 her more than half. At full strength her muscle pulls 30% harder, she beats 4% faster and sweeps wider, and that is all that is set. What comes out of the simulation is a
 sprint 8 to 25% faster, depending on her size, and with that a longer lap record and a higher leap. Lessons, the bell and catches train her for the hunt: she keeps her eyes on a
@@ -362,10 +368,10 @@ that keeps them busy for five seconds. Whatever is made only once has to be made
 her in it, and with the lightest settings when it happens again within five minutes.
 
 **The app** is in `ios/` (`Jawz` in its files, *Amity Island* on the phone): this page, packed whole into an app for iPhone and iPad, so it needs no connection at all. `src/host.js` is
-the page's side of it. It does seven things a page in Safari cannot. It keeps her books in a file of its own, since what a browser stores for a page may be
+the page's side of it. It does eight things a page in Safari cannot. It keeps her books in a file of its own, since what a browser stores for a page may be
 cleared after a week without a visit. It knocks in the hand when she meets the glass, bites or comes down on the water. It hands pictures to the share
 sheet, and keeps the screen lit while you watch. If you ask for them, it books notifications when you put her down. It finds a friend's iPhone beside yours and lets the sharks
-meet, and it opens links with a shark in them.
+meet, and it opens links with a shark in them. And it can share one tank with your other devices.
 
 One page fits three kinds of screen. With a mouse there is a column at the left whose sections open one at a time. On a phone the tank has the screen to itself: her
 name, a row of words, and what a word opens lies over it. An iPad on its side has the column, made for fingers: six words that stay where they are, with how each stands

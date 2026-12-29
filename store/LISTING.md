@@ -43,6 +43,8 @@ Exercise makes your shark stronger, and lessons make it a better hunter, as far 
 
 Going away for a few days? Miss Herring looks after your shark, and hands you a report.
 
+One tank on all your devices: switch it on under My devices, and it is the same shark on your iPhone, your iPad and your Mac, through your own iCloud.
+
 The big leap: pull a board cut like a seal over the deep water, let go, and see how high she comes.
 
 Fur seals haul out on the island. They tease a pup, and a hungry shark of three meters or more hunts them by herself.
@@ -92,7 +94,7 @@ The other half. A grown shark hunts seals that slip off a raft, and leaps out of
 HOW MUCH OF IT IS TRUE
 The numbers come from published measurements of white sharks, or of their relatives where nobody has measured one. What is a guess says so, number by number, and the papers are listed in the app.
 
-It works offline. No account, no ads, no purchases, and it collects nothing. There is blood in the water when she hunts.
+It works offline. No account, no ads, no purchases, and it collects nothing. If you like, your iPhone, iPad and Mac share one tank through your own iCloud. There is blood in the water when she hunts.
 
 ## Keywords
 
@@ -102,7 +104,7 @@ great,virtual pet,aquarium,ocean,reef,seal,sea,fish tank,marine biology,whale,si
 
 A screen recording from an iPhone is attached. It starts on the home screen, opens the app, and goes through feeding, play, a lesson, time passing and the views.
 
-No sign-in, no purchases, and nothing goes to or comes from the internet. The whole app is on the device and works in airplane mode.
+No sign-in, no purchases, and no server of ours. The whole app is on the device and works in airplane mode. The one thing that travels, and only if it is switched on under "My devices" in the three dots, is the state of the tank, through the owner's own iCloud key-value store, so that an iPhone, an iPad and a Mac show the same shark.
 
 What it is for: a virtual pet and a physics simulation of a white shark, for anyone from about 13 who likes animals, the sea or science. It is the same everywhere: no regional differences, no regulated field, and no material that belongs to somebody else. The animals, the reef, the sounds and the texts were made for this app; the typefaces are under the SIL Open Font License.
 
@@ -110,7 +112,7 @@ To see it quickly:
 1. Open the app, give the shark a name, pick girl or boy and a size, and press the button. "Newborn" is the pet at its smallest; "Grown" can take big prey.
 2. Tap the water: a mackerel goes in, and she comes for it. "Feed" has the rest of the menu.
 3. "Play", "Learn", "Tank", "Family" and "Growth" are along the bottom. "Play" has "Race" (a thumb steers, Sprint speeds up) and "Big leap" (hold the board, then let go). In "Learn", press "Ring the bell", or pick "Shapes" and "Lower the panels". In "Growth", "Skip a year" shows how time passes, and "I'll be away" hires a cartoon herring who looks after the shark for some days.
-4. The three dots at the top right: notifications, sound, "Lights out", "Postcard", and "Open the simulator", which is the other half of the app. There, "Behavior" has the hunt and the leap, "Tank" the waves, gravity and night, and "Body" takes the skin off.
+4. The three dots at the top right: notifications, "My devices", sound, "Lights out", "Postcard", and "Open the simulator", which is the other half of the app. There, "Behavior" has the hunt and the leap, "Tank" the waves, gravity and night, and "Body" takes the skin off.
 5. "What?" at the top explains all of it, with the sources.
 
 What the app does with the device: it keeps the shark in a file of its own, knocks in the hand when she bites (haptics), keeps the screen lit while she is being watched, shares a picture or a table when you ask for it, and, only if you switch it on, sends local notifications about the topics you pick, at most two a day. Under "Family", "A friend's shark" finds a second iPhone that is held beside this one, over Bluetooth, the local network and Nearby Interaction, and only while that page is open; what goes across is the shark's name, size and traits. The drawing is done with WebGL in a web view from files inside the app; nothing is loaded from the internet, and links open in Safari.

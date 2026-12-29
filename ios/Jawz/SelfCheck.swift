@@ -19,6 +19,8 @@ enum SelfCheck {
     private static var begun = false, errand = UserDefaults.standard.string(forKey: "Do")
     /// How often a page was opened: once, unless its graphics or its process were taken away.
     static var opened = 0
+    /// And how often that was meant to be: with the books of another device (Tank.anew).
+    static var meant = 0
     private static let ready = "{const t=performance.now();while(!(window.ready===true||window.fail)){if(performance.now()-t>150000)throw new Error('the page never got ready');await new Promise(r=>setTimeout(r,100))}}"
 
     /// Called when the page has loaded.
@@ -30,7 +32,7 @@ enum SelfCheck {
         let steps = (try? JSONSerialization.jsonObject(with: Data(contentsOf: docs.appendingPathComponent("tour.json")))) as? [[String: Any]] ?? []
         Task { @MainActor in
             for (n, s) in steps.enumerated() {
-                let pages = opened
+                let pages = opened - meant
                 if let o = s["turn"] as? String { turn(o); try? await Task.sleep(nanoseconds: 1_800_000_000) }
                 var came = "", tries = 0
                 let t = Date()
@@ -44,7 +46,7 @@ enum SelfCheck {
                 let took = -t.timeIntervalSinceNow
                 try? await Task.sleep(nanoseconds: UInt64((s["wait"] as? Double ?? 0.4) * 1e9))
                 var log = (try? await run("const l = window.__log; window.__log = []; return l")) as? [String] ?? []
-                if opened != pages { log.insert("STARTED OVER: the graphics or the page were taken away (\(opened - pages))", at: 0) }
+                if opened - meant != pages { log.insert("STARTED OVER: the graphics or the page were taken away (\(opened - meant - pages))", at: 0) }
                 write(docs, ["n": n, "name": s["name"] ?? "", "came": came, "secs": took, "log": log])
                 let go = docs.appendingPathComponent("go-\(n)").path
                 for _ in 0 ..< 3000 where !FileManager.default.fileExists(atPath: go) { try? await Task.sleep(nanoseconds: 50_000_000) }

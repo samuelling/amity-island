@@ -5,7 +5,8 @@ const tell = m => { window.webkit?.messageHandlers?.jawz?.postMessage(m); };
 // Her books, the reef's, and the sharks before her. In a browser they are in its storage, on this device. The app keeps them in a file,
 // because the storage behind a web page may be cleared after a week without a visit, and she can live longer than that without you
 export const get = k => { if (app) return app.kept?.[k] ?? null; try { return localStorage.getItem(k); } catch { return null; } };
-export const keep = (k, v) => { if (app) { (app.kept ??= {})[k] = v; tell({ t: 'keep', k, v }); return; } try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private window: she lives as long as the page does */ } };
+let sealed = false; export const seal = () => { sealed = true; };          // sealed: these books have been handed over, and this page writes nothing more into them
+export const keep = (k, v) => { if (sealed) return; if (app) { (app.kept ??= {})[k] = v; tell({ t: 'keep', k, v }); return; } try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private window: she lives as long as the page does */ } };
 export const feel = k => { if (app && k) tell({ t: 'feel', k }); };
 export const awake = on => tell({ t: 'awake', on });
 // something to take away, a picture or a table: the app's share sheet, a phone's own, or a download
@@ -18,6 +19,8 @@ export const give = async (b, name) => {
 export const link = async (url, text) => { if (app) { tell({ t: 'link', url, text }); return 'shared'; } if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { await navigator.share({ url, text }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return ''; } } try { await navigator.clipboard.writeText(`${text} ${url}`); return 'copied'; } catch { prompt('Copy this link', url); return 'shown'; } };
 // start over, once the graphics have been taken away: the app opens a new page, with her books as they are now, and a browser loads this one again. plain: with less in the water
 export const again = plain => { if (app) { tell({ t: 'again' }); return; } const u = new URL(location.href); if (plain) { u.searchParams.set('low', ''); u.searchParams.set('plain', ''); } history.replaceState(null, '', u); location.reload(); };
+// one tank on all your devices (src/far.js): the app carries the letters to your iCloud and back, and opens a new page once other books are to hold
+export const post = app?.far ? { on: !!app.far.on, letter: app.far.letter ?? '', id: app.far.id || 'here', device: app.far.device || 'iPhone', set: on => tell({ t: 'far', on }), put: text => { if (!sealed) tell({ t: 'letter', text }); }, anew: () => tell({ t: 'anew' }) } : null;
 // notifications: off until you ask for them, and iOS or the browser asks you too. The page says what and when. The app books them with the phone; a browser can
 // only show them itself, for as long as the page stays open somewhere behind the others
 const web = !app && typeof Notification !== 'undefined' && !/iP(hone|ad)/.test(navigator.userAgent); let due = [], clock = 0;

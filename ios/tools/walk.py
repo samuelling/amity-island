@@ -20,7 +20,7 @@ docs = pathlib.Path(sim('get_app_container', U, ID, 'data').stdout.strip()) / 'D
 for f in docs.iterdir(): f.is_file() and f.unlink()                    # nothing left over from the last walk
 steps = json.load(open(tour)); shutil.copy(tour, docs / 'tour.json')
 def shot(name): r = sim('io', U, 'screenshot', '--type=png', str(out / f'{name}.png')); print('no picture:', r.stderr[:200]) if r.returncode else None
-r = sim('launch', U, ID, '-Tour', 'YES'); print('launch', r.stdout.strip(), r.stderr[:300], flush=True)
+r = sim('launch', U, ID, '-Tour', 'YES', '-Far', '/tmp/far.z'); print('launch', r.stdout.strip(), r.stderr[:300], flush=True)
 done, bad, last, t0, again = [], 0, None, time.time(), False
 while True:
     try: at = json.loads((docs / 'at.json').read_text())

@@ -73,7 +73,7 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     private func greeting() -> String {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))"
-        var hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count]
+        var hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count, "far": Cloud.shared.hello()]
         if let guest, stops.isEmpty { hello["first"] = guest }
         guard let data = try? JSONSerialization.data(withJSONObject: hello) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
@@ -111,6 +111,11 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
 
     func say(_ script: String) { web?.evaluateJavaScript(script, completionHandler: nil) }
 
+    /// A letter from another device of yours. The page may still be on its way: then it finds it where it looks for the first one.
+    func bring(_ letter: String) {
+        web?.callAsyncJavaScript("if (window.JAWZ) { if (JAWZ.came) JAWZ.came(text); else JAWZ.far.letter = text }", arguments: ["text": letter], in: nil, in: .page)
+    }
+
     // MARK: what the page asks
 
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -128,6 +133,9 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
         case "meet-on": if let c = m["code"] as? String { Meet.shared.on(code: c, name: m["name"] as? String ?? "") }
         case "meet-off": Meet.shared.off()
         case "meet-took": Meet.shared.took()
+        case "far": Cloud.shared.turn(m["on"] as? Bool ?? false)
+        case "letter": Cloud.shared.put(m["text"] as? String)
+        case "anew": anew()
         case "again": again()
         default: break
         }
@@ -171,6 +179,14 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     /// iOS stops the page when it runs out of memory, and now and then takes only its graphics away (the page then asks for this itself). It starts
     /// again in a new view, with her as she was last kept, and after a second time in five minutes with less in the water.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { again() }
+
+    /// Other books are to hold from now on (src/far.js), and the page has put them in place: a new page opens with them.
+    private func anew() {
+        #if DEBUG
+        SelfCheck.meant += 1
+        #endif
+        open()
+    }
 
     private func again() {
         UIApplication.shared.isIdleTimerDisabled = false
