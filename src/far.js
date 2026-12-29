@@ -52,7 +52,7 @@ export class Far {
   // a letter has come
   came(text) {
     const l = open(text); if (!l) return; if (l.later) { this.later = true; this.redraw(); return; } if (l.off) { this.letter = this.wait = null; if (this.on) { post.on = false; post.set(false); } this.redraw(); return; } if (l.by === post.id && l.id === this.me.id && l.use <= this.me.use) return; this.letter = l; this.me.who = both(this.me.who, l.who); if (!this.on) { this.redraw(); return; }
-    const w = weigh(this.me, l, bare()); if (w === 'take') { this.wait = l; this.look(); } else if (w === 'send') { if (this.me.use > l.use + 5 && performance.now() - (this.told ?? -1e9) > 2e4) { this.told = performance.now(); this.c?.save(); this.send(document.hidden); } } else if (w === 'ask' && !this.asked) { this.asked = true; this.c?.note?.(`There is another tank on your ${this.device(l)}. See My devices, under the three dots.`, 7); } this.redraw();
+    const w = weigh(this.me, l, bare()); if (w === 'take') { this.wait = l; this.look(); } else if (w === 'send') { if (this.me.use > l.use + 5 && performance.now() - (this.told ?? -1e9) > 2e4) { this.told = performance.now(); this.c?.save(); this.send(document.hidden); } } else if (w === 'ask' && !this.asked) { this.asked = true; this.c?.note?.(`There is another tank on your ${this.device(l)}. See My devices, at the top right.`, 7); } this.redraw();
   }
   device(l) { return l.who[l.by]?.[0] ?? 'other device'; }
   // is this a good moment to go over to the other books? Not in the middle of something, and not for every spoonful while she is only being looked at here
@@ -78,7 +78,7 @@ export class Far {
     if (theirs) { this.lay(); Object.assign(me, { out: me.use, has: {} }); this.write(l, { ...kept, ...l.kept, [PET]: l.kept[PET], [KIN]: sea(l.kept[KIN], living(kept)), [PAST]: past(l.kept[PAST], kept[PAST]) }, use); } else { if (l.pet) keep(WAS, JSON.stringify({ at: Date.now(), id: l.id, kept: l.kept })); keep(KIN, sea(kept[KIN], living(l.kept))); keep(PAST, past(kept[PAST], l.kept[PAST])); Object.assign(me, { use, has: { ...l.has }, was: names([...new Set([...me.was, ...l.was, l.id])]), who: both(me.who, l.who) }); keep(KEY, JSON.stringify(me)); } this.anew('');
   }
   // on the page where a pup gets its name: the one you have already
-  offer(press) { const l = this.letter; return post && !this.on && l?.pet && !l.pet.s.dead && bare() ? [press(`Bring ${l.pet.s.name} over from your ${this.device(l)}`, () => { post.on = true; post.set(true); this.take(l); }, { quiet: true })] : []; }
+  get offered() { const l = this.letter; return post && !this.on && l?.pet && !l.pet.s.dead && bare() ? { name: l.pet.s.name, sex: l.pet.s.sex, on: this.device(l), take: () => { post.on = true; post.set(true); this.take(l); } } : null; }
   // out of iCloud again, and off on the others as well, or they would put it back
   forget() { post.put(JSON.stringify({ v: 1, off: true })); this.letter = this.wait = null; this.set(false); }
   redraw() { const c = this.c; if (!c) return; if (c.keeper.page === 'far') c.keeper.fill(); else if (!c.pet && c.on) c.redo?.(); }
