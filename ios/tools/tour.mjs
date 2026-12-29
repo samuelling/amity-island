@@ -80,7 +80,7 @@ const long = [
   { name: 'dive', js: `const C=app.sim.hunt.wild,s=C.mine[0];C.calm=()=>true;s.next=0.1;` + skip(`app.sim.hunt.wild.mine[0].st==='swim'`, 30) + `delete C.calm;` + rest(2.5) + pace + tell },
   { name: 'friend', js: name('Ida', 4.7) + rest(3) + `JAWZ.visit('${friend}');` + till(`document.querySelector('#log.open')`, 8) + rest(1.2) + `return document.getElementById('log').innerText.slice(0,200)` },
   { name: 'visitor', js: push('/^Let/') + rest(9) + pace + tell },
-  { name: 'pups', js: `const F=app.care.family;F.s.mate.met=1;` + skip('F.scene', 200) + skip('!F.scene', 160) + `app.care.wait();` + skip('!app.care.lapse', 40) + skip('F.scene', 90) + skip('!F.scene', 300) + `app.care.go('kin');` + rest(5) + pace + tell },
+  { name: 'pups', js: `const F=app.care.family,W=app.care.eco.web;F.s.mate.met=1;W.n.seal=0;app.sim.hunt.wild.beat=0;` + skip('F.scene', 600) + skip('!F.scene', 160) + `app.care.wait();` + skip('!app.care.lapse', 40) + skip('F.scene', 90) + skip('!F.scene', 300) + `app.care.go('kin');` + rest(5) + pace + tell },
   { name: 'pup', js: `app.care.keeper.log(true,'shark:'+app.care.family.sel);` + rest(0.8) + `return document.getElementById('log').innerText.slice(0,300)` },
   { name: 'tree', js: `app.care.keeper.log(true,'tree');` + rest(0.8) + `return document.getElementById('log').innerText.slice(0,300)` },
   { name: 'whale', js: `app.care.keeper.log(false);` + name('Ida', 4) + rest(3) + `const q=app.care.ahead(3);app.care.letIn(q);` + till('app.sim.whale&&app.sim.whale.st==="float"', 40) + rest(6) + pace + tell },
