@@ -17,7 +17,7 @@ Pictures are in `iphone` (1320 Ã— 2868, the 6.9-inch slot), `iphone-6.3` (1206 Ã
 | Support URL | https://linglab.org/amity-island/support.html |
 | Marketing URL | https://linglab.org/amity-island/ |
 | Privacy policy URL | https://linglab.org/amity-island/privacy.html |
-| App privacy | Data Not Collected |
+| App privacy | Data Not Collected (what "My devices" keeps in the owner's own iCloud cannot be read by us, and Apple counts as collected only what the maker can get at) |
 | Encryption | None of its own (set in the app: ITSAppUsesNonExemptEncryption = NO) |
 | Content rights | The sharks, animals, reef, tank and sounds were all made for this app. The voices, the music and four sounds of the welcome film were generated with ElevenLabs on a paid plan. The app includes five typefaces that allow this: Ranchers, Jost, Oleo Script, Bowlby One SC and Spline Sans (SIL Open Font License) |
 | Sign-in needed | No |
@@ -59,7 +59,7 @@ Postcards, a book of records, and you pick what the app tells you about, and whe
 
 ## Promotional text
 
-A white shark in a glass tank of sea water, 160 meters wide. Name her, feed her, race her round the island. Nobody animated her: she swims by physics, and she does get hungry.
+A white shark in a glass tank of sea, 160 meters wide. Name her, feed her, race her round the island. Nobody animated her: she swims by physics, and she gets hungry.
 
 ## Description
 
