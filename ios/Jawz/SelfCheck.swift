@@ -40,7 +40,8 @@ enum SelfCheck {
                     let page = opened
                     do { came = String(describing: try await run(ready + ((s["js"] as? String) ?? "")) ?? "") } catch { came = "FAILED \(error)" }
                     if came.hasPrefix("FAILED") { for _ in 0 ..< 50 where page == opened { try? await Task.sleep(nanoseconds: 200_000_000) } }   // when the graphics were taken away, the new page takes a moment to come
-                    if page == opened || tries == 2 { break }                  // a new page came in the middle of it: once more, from the start
+                    // a new page came in the middle of it, or had only just been asked for, and the empty one that stands there until then was asked instead: once more, from the start
+                    if page == opened && !came.contains("no longer reachable") || tries == 3 { break }
                     tries += 1; try? await Task.sleep(nanoseconds: 2_000_000_000)
                 }
                 let took = -t.timeIntervalSinceNow
