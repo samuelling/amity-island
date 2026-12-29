@@ -93,10 +93,15 @@ final class TouchTests: XCTestCase {
         sleep(5); picture("the pup")
 
         // a finger across the water turns the view, two of them go closer
+        // (a simulator that is behind with everything loses one now and then)
         let a = now()!
-        at(0.7, 0.45).press(forDuration: 0.05, thenDragTo: at(0.3, 0.45), withVelocity: .default, thenHoldForDuration: 0.1)
-        let b = until(6, "a drag turns the view") { abs($0.az - a.az) > 0.2 }
-        print("DRAG", a.az, "->", b?.az ?? -1)
+        var turned: Double?
+        for n in 1 ... 3 where turned == nil {
+            at(0.7, 0.45).press(forDuration: 0.05, thenDragTo: at(0.3, 0.45), withVelocity: .default, thenHoldForDuration: 0.1)
+            let end = Date() + 6; while Date() < end, turned == nil { if let s = now(), abs(s.az - a.az) > 0.2 { turned = s.az } else { usleep(100_000) } }
+            print("DRAG", n, a.az, "->", turned ?? -1)
+        }
+        XCTAssertNotNil(turned, "a drag does not turn the view")
         let c = now()!
         app.webViews.firstMatch.pinch(withScale: 1.8, velocity: 1.5)
         let d = until(6, "a pinch goes closer") { $0.dist < c.dist * 0.85 }

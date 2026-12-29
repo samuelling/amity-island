@@ -16,7 +16,7 @@ const own = () => { const s = parse(get(KEY)); return s?.v === 1 && typeof s.id 
 export const bare = (g = get) => !g(PET) && !g(PAST) && !(parse(g(KIN))?.line?.length > 0);
 // a letter is opened with care: it may be damaged, or from a later version than this one
 export function open(text) {
-  const l = parse(text); if (!l || typeof l !== 'object') return null; if (l.v !== 1) return l.v > 1 ? { later: true } : null; if (typeof l.id !== 'string' || !(l.use >= 0) || !l.kept || typeof l.kept !== 'object') return null;
+  const l = parse(text); if (!l || typeof l !== 'object') return null; if (l.v !== 1) return l.v > 1 ? { later: true } : null; if (l.off) return { off: true }; if (typeof l.id !== 'string' || !(l.use >= 0) || !l.kept || typeof l.kept !== 'object') return null;
   const kept = {}; for (const k of BOOKS) if (typeof l.kept[k] === 'string') kept[k] = l.kept[k]; const pet = kept[PET] ? Pet.load(kept[PET]) : null; if (kept[PET] && !pet) return null;
   return { id: l.id, use: l.use, was: names(l.was), who: people(l.who), has: times(l.has), by: String(l.by ?? ''), done: !!l.done, at: +l.at || 0, kept, pet };
 }
@@ -35,7 +35,7 @@ const ago = t => { const m = (Date.now() - t) / 6e4, d = new Date(t), h = d.toLo
 
 export class Far {
   constructor() { this.me = own(); this.c = null; this.seen = -1e9; this.last = 0; this.wait = null; this.letter = null; this.later = this.big = false; this.hush = 0; if (!post) return; app.came = t => this.came(t); app.big = () => { this.big = true; this.redraw(); };
-    const l = open(post.letter); if (l?.later) this.later = true; else if (l) { this.letter = l; if (post.on && weigh(this.me, l, bare()) === 'take') this.write(l); } this.mark = this.sent = this.me.use; this.done = true; }
+    const l = open(post.letter); if (l?.later) this.later = true; else if (l?.off) { if (post.on) { post.on = false; post.set(false); } } else if (l) { this.letter = l; if (post.on && weigh(this.me, l, bare()) === 'take') this.write(l); } this.mark = this.sent = this.me.use; this.done = true; }
   get on() { return !!post?.on; } get asks() { const l = this.letter; return this.on && l && weigh(this.me, l, bare()) === 'ask' ? l : null; }
   // the tank is running
   begin(care) {
@@ -51,7 +51,7 @@ export class Far {
   }
   // a letter has come
   came(text) {
-    const l = open(text); if (!l) return; if (l.later) { this.later = true; this.redraw(); return; } if (l.by === post.id && l.id === this.me.id && l.use <= this.me.use) return; this.letter = l; this.me.who = both(this.me.who, l.who); if (!this.on) { this.redraw(); return; }
+    const l = open(text); if (!l) return; if (l.later) { this.later = true; this.redraw(); return; } if (l.off) { this.letter = this.wait = null; if (this.on) { post.on = false; post.set(false); } this.redraw(); return; } if (l.by === post.id && l.id === this.me.id && l.use <= this.me.use) return; this.letter = l; this.me.who = both(this.me.who, l.who); if (!this.on) { this.redraw(); return; }
     const w = weigh(this.me, l, bare()); if (w === 'take') { this.wait = l; this.look(); } else if (w === 'send') { if (this.me.use > l.use + 5 && performance.now() - (this.told ?? -1e9) > 2e4) { this.told = performance.now(); this.c?.save(); this.send(document.hidden); } } else if (w === 'ask' && !this.asked) { this.asked = true; this.c?.note?.(`There is another tank on your ${this.device(l)}. See My devices, under the three dots.`, 7); } this.redraw();
   }
   device(l) { return l.who[l.by]?.[0] ?? 'other device'; }
@@ -79,7 +79,8 @@ export class Far {
   }
   // on the page where a pup gets its name: the one you have already
   offer(press) { const l = this.letter; return post && !this.on && l?.pet && !l.pet.s.dead && bare() ? [press(`Bring ${l.pet.s.name} over from your ${this.device(l)}`, () => { post.on = true; post.set(true); this.take(l); }, { quiet: true })] : []; }
-  forget() { this.set(false); post.put(null); this.letter = null; this.redraw(); }
+  // out of iCloud again, and off on the others as well, or they would put it back
+  forget() { post.put(JSON.stringify({ v: 1, off: true })); this.letter = this.wait = null; this.set(false); }
   redraw() { const c = this.c; if (!c) return; if (c.keeper.page === 'far') c.keeper.fill(); else if (!c.pet && c.on) c.redo?.(); }
   // ---------------- on the page ----------------
   page(B, P, H2) {
@@ -88,6 +89,6 @@ export class Far {
     if (this.later) B.append(P('Another device of yours has a later version of Amity Island. Update it here, and they can talk to each other.')); if (this.big) B.append(P('The tank did not fit into your iCloud.'));
     if (l) { const o = this.device(l), q = l.pet && !l.pet.s.dead ? l.pet.s : null; B.append(el('h3', { textContent: 'Two tanks' }), P(`${q ? `${q.name}, ${q.L.toFixed(1)} m, lives on your ${o}.` : `There is a tank on your ${o}, too.`} ${alive ? `${c.name}, ${c.pet.s.L.toFixed(1)} m, lives here.` : ''} Which tank do you want to have on both? The reef of the other one is gone then. Its sharks go out to sea, and you can call them back in. For two weeks you can also change your mind, here.`), el('div', { className: 'row' }, press(q ? `${q.name}’s tank` : `The one on the ${o}`, () => this.settle(true)), press(alive ? `${c.name}’s tank` : 'The one here', () => this.settle(false)))); return; }
     if (on) { const L = Object.entries(both(me.who, { [post.id]: [post.device, Date.now()] })), u = el('ul', { className: 'diary' }); for (const [id, [n, t]] of L) u.append(el('li', {}, el('span', { textContent: id === post.id ? `This ${n}` : `Your ${n}` }), id === post.id ? `has ${w.o} now.` : `last used ${ago(t)}.`)); if (L.length > 1) B.append(el('h3', { textContent: 'Who has the tank' }), u); else B.append(P('Nothing has come from another device yet. Open Amity Island there, and switch it on in the same place.')); }
-    B.append(P('It goes through your own iCloud. Nobody else can read it there, and that includes us. On a Mac with an Apple chip, Amity Island is in the App Store as well. In full screen, with the tour running, it makes a good screen saver.', 'fine')); const b = this.before; if (b) { const q = parse(b.kept[PET]); B.append(P(`A copy of the tank that gave way is still here: ${q.name}, ${q.L.toFixed(1)} m, as it was ${ago(b.at)}.`, 'fine'), press('Go back to it', () => this.undo(), { quiet: true })); } if (on) B.append(press('Take it out of iCloud', () => this.forget(), { quiet: true }));
+    B.append(P('It goes through your own iCloud. Nobody else can read it there, and that includes us. On a Mac with an Apple chip, Amity Island is in the App Store as well. In full screen, with the tour running, it makes a good screen saver.', 'fine')); const row = (...k) => el('div', { className: 'row' }, ...k); if (on) B.append(row(press('Take it out of iCloud', () => this.forget(), { quiet: true }))); const b = this.before; if (b) { const q = parse(b.kept[PET]); B.append(P(`A copy of the tank that gave way is still here: ${q.name}, ${q.L.toFixed(1)} m, as it was ${ago(b.at)}.`, 'fine'), row(press('Go back to that one', () => this.undo(), { quiet: true }))); }
   }
 }
