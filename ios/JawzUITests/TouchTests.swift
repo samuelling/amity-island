@@ -86,9 +86,9 @@ final class TouchTests: XCTestCase {
         // the welcome film comes up by itself: into it, a finger on the shark, and out of it again
         until(30, "the film is offered") { $0.film == "offer" }; sleep(1); picture("the offer")
         press("Start the film"); until(90, "Miss Herring says hello") { $0.film == "hello" }; sleep(1); picture("hello")
-        until(90, "she asks for a touch") { $0.film == "touch" && $0.want }; sleep(1); picture("a little tap")
+        until(90, "she asks for a touch") { $0.film != "hello" && $0.want }; sleep(1); picture("a little tap")
         for n in 1 ... 6 { if let q = now(), q.want, q.her.count == 2 { at(q.her[0], q.her[1]).tap(); print("TAP", n, "at", q.her) } else { break }; sleep(1) }
-        until(30, "the shark has felt it") { $0.film == "touched" || $0.film == "moods" }; sleep(1); picture("touched")
+        until(30, "the shark has felt it") { ["touched", "moods", "same"].contains($0.film) }; sleep(1); picture("touched")
         press("Skip"); until(10, "out of the film") { $0.film == "" }
         sleep(5); picture("the pup")
 

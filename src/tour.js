@@ -85,7 +85,7 @@ export class Tour {
   step(dt) {
     if (this.soon > 0 && (this.soon -= dt) <= 0) { if (this.not() || document.body.classList.contains('posting') || document.querySelector('#about.open,#log.open,#shop.open')) this.soon = 2; else this.invite(); }
     if (!this.root) return; const w = performance.now(), d = this.sham ? dt : clamp((w - (this.w ?? w)) / 1000, 0, 0.5); this.w = w; this.t += d; this.seat(); this.eyes(); this.herring.step(d); if (!this.on) return;
-    const c = this.c, h = this.q.say.offsetHeight / innerHeight; c.cam.off = c.games.on ? [0, 0] : this.up ? [0, clamp(h * 0.92, 0, 0.40)] : [0, 0]; if (this.reel.C && this.reel.C !== c.snd.cx) { this.reel.wire(); if (this.bedOn) { this.bedOn = false; this.bed(); } }
+    const c = this.c, h = this.q.say.offsetHeight / innerHeight; c.cam.off = c.games.on ? [0, 0] : this.up ? [0, clamp(h * 0.92, 0, 0.40)] : [0, 0]; if (this.reel.C && c.snd.cx && this.reel.C !== c.snd.cx) { const L = this.line; if (L?.s) { L.s = null; L.t0 = this.t - max(0, L.last); } this.reel.wire(); if (this.bedOn) { this.bedOn = false; this.bed(); } }
     if (this.yawn > 0) { this.yawn -= d; this.S.prop = 30; this.S.snout = 1; } if (this.snap > 0 && (this.snap -= d) <= 0) this.snap = -1; this.talk_(d); this.hole(d); this.point(); this.bubble(); c.drift.still = 0;
     for (let n = 0; this.run && n < 24; n++) { if (this.until && !this.until(n ? 0 : d)) break; const r = this.run.next(); this.until = r.value; if (r.done) { this.run = null; break; } }
   }
