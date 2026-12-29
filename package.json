@@ -3,6 +3,6 @@
  "private": true,
  "type": "module",
  "scripts": {
-  "test": "node test/run.mjs && node test/games.mjs && node test/flotsam.mjs && node test/colony.mjs"
+  "test": "node test/run.mjs && node test/games.mjs && node test/flotsam.mjs && node test/colony.mjs && node test/film.mjs"
  }
 }

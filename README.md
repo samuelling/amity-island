@@ -45,6 +45,19 @@ and *Add to Home Screen* gives it the full screen and an icon, and after that it
 
 ## A shark of your own
 
+**The welcome film** (`src/tour.js`). Whoever names a first shark, or has one from before there was a film, is offered *So You've Got a Shark!* once: it is the Amity Island Shark Bureau's film for new keepers, a little over
+three minutes long, with Miss Herring, who is one. It looks like a classroom film of the fifties and happens in your own tank, with your own shark: tap her, learn to read
+her moods (there is a chart; it is the same face four times), feed her, let her chase a light, swim as her through three hoops, open the gate to the sea and see the first
+two fur seals come in, and answer one question, which is how long one may forget her. Each stop is something you do, and earns a stamp. At the end you sign a keeper's
+license, and she bites off the corner, with Miss Herring. The license can be saved or sent, is kept with her books, and is under *Welcome film* in the menu, as is the film. It works with a
+shark of any size, in any tank: one that has eaten takes one fish more, one too weak to race is spared the hoops, and where seals live already, they are shown. During the film she
+minds one thing at a time (`only` in `src/pet.js`); otherwise nothing in it is staged, so she may take a while.
+The film is a generator: each `yield` is what it waits for, and `step()` goes on with it when that is so. Whoever does nothing gets a word of encouragement after nine seconds,
+an offer to be shown after nineteen, and is shown after 45. Everything that is said can be read, and with the sound off the lines take as long as they would to hear.
+She is drawn in `src/herring.js`, with a dozen pictures a second, as was usual; the license and the shark that bites it are in `src/license.js`. The words, when each comes, and how
+loud she is at every moment, which moves her mouth, are in `src/lines.js`. That file and the sound (`assets/tour.mp3`, `assets/tour-music.mp3`) are written by `tools/tour.py`, out of
+takes made with ElevenLabs: two voices of its library (*Celeste - Vintage Hollywood Accent* and *Andrew - Fifties Announcer*), two pieces of music and four sounds.
+
 **Food and growth** (`src/pet.js`). Her books are kept in kilograms and megajoules. How big a liver is and what it holds come from wild white sharks
 (Pethybridge 2014); what she burns, and the 27% of her food that is lost, from the young ones kept at the Monterey Bay Aquarium (Ezcurra 2012); how
 much a stomach takes, from makos. Flesh is added no faster than she can lengthen, fat is what is left over, and between meals she grows on the fat.
@@ -317,6 +330,7 @@ The 48 papers it leans on most are listed on the page itself, under *What?*, eac
     npm test                        # water against theory; swimming, hunting, smell, growth and hunger against field and lab numbers; lessons, toys and foods; whale and tuna; the reef's books; the gulls; the games; what washes in. About half an hour
     node test/measure.mjs           # every number quoted above
     python3 tools/sculpt.py /tmp/out 0.0010 shark ; python3 tools/skin.py assets ; python3 tools/reef.py assets ; python3 tools/seal.py assets ; python3 tools/fish.py assets ; python3 tools/ground.py assets ; python3 tools/people.py assets ; python3 tools/people.py assets crowd ; python3 tools/gull.py assets ; python3 tools/whale.py assets ; python3 tools/sounds.py assets
+    python3 tools/tour.py TAKES assets src       # the voices and the music of the welcome film, from the takes
     python3 tools/shots.py out.jpg '[{"step":3}]' 1280 760       # headless stills; add --pet, --phone (393 852) or --webkit (Safari's engine)
 
 Your shark, the reef and the sharks before her are kept in the browser's own storage on this device (`jawz.pet`, `jawz.reef`, `jawz.kin` and a few more: the old name, so that nobody lost a shark over the new one) and sent nowhere.
@@ -340,4 +354,4 @@ The size of everything is set in `src/dim.js`. The first, open-sea version is in
 
 A [MEGAzine](https://megazine.org/) production.
 
-Typefaces, all under the SIL Open Font License: Archivo by Omnibus-Type (`assets/archivo-LICENSE.txt`), and for the MEGAzine mark a few letters each of Bowlby One SC by Vernon Adams (`assets/bowlby-one-sc-LICENSE.txt`) and Spline Sans by the Spline Sans Project Authors (`assets/spline-sans-LICENSE.txt`).
+Typefaces, all under the SIL Open Font License: Ranchers by Pablo Impallari and Brenda Gallo for names and titles (`assets/ranchers-LICENSE.txt`), Jost by indestructible type* for everything else (`assets/jost-LICENSE.txt`), Oleo Script by Soytutype in the film and on the postcard (`assets/oleo-script-LICENSE.txt`), and for the MEGAzine mark a few letters each of Bowlby One SC by Vernon Adams (`assets/bowlby-one-sc-LICENSE.txt`) and Spline Sans by the Spline Sans Project Authors (`assets/spline-sans-LICENSE.txt`).

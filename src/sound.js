@@ -26,6 +26,8 @@ export class Sound {
   }
   set(on) { this.on = on; if (on) this.start(); this.level(); }
   level() { if (this.cx) this.out.gain.setTargetAtTime(this.on ? 0.85 : 0, this.cx.currentTime, 0.15); }
+  // the tank holds its breath a little while somebody speaks. k: how loud it stays
+  duck(k) { if (this.bus) for (const n of ['air', 'sea']) this.bus[n].in.gain.setTargetAtTime((n === 'sea' && this.thrift ? 1.5 : 1) * k, this.cx.currentTime, 0.25); }
   // ---------------- keeping it going ----------------
   // An iPhone takes the sound away for a call, another app, the control center or a pair of earphones, and does not always give it back: the context may say that
   // it is running while its clock stands still. So the clock is watched. When it stands, the context is woken, then stopped and started, and if that is no use

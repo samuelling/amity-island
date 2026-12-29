@@ -3,7 +3,7 @@ import XCTest
 /// Real fingers on a simulated iPhone. The page was written with emulated touches; this asks whether UIKit, the keyboard, the web view and
 /// the edges of the screen let the same strokes through, and whether she is still there after the app was closed.
 final class TouchTests: XCTestCase {
-    private struct State: Decodable { var sec: String; var shut: Bool; var pet: String; var fed: Int; var az, dist, t: Double; var sound: String; var clock: Double; var nudge: Bool; var w, h, y: Double; var log: Int; var game: String; var leg: Int; var push: Bool }
+    private struct State: Decodable { var sec: String; var shut: Bool; var pet: String; var fed: Int; var az, dist, t: Double; var sound: String; var clock: Double; var nudge: Bool; var w, h, y: Double; var log: Int; var game: String; var leg: Int; var push: Bool; var film: String; var want, sign: Bool; var her: [Double] }
     private let app = XCUIApplication()
     private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
 
@@ -55,7 +55,9 @@ final class TouchTests: XCTestCase {
         until(15, "it lies on its side") { $0.w > $0.h }; sleep(4); picture("first page, on its side")
         let field = app.webViews.textFields.firstMatch; if field.waitForExistence(timeout: 5), keyboard(field) { app.typeText("Ida"); sleep(1); picture("keyboard, on its side") }
         meet()
-        until(12, "she has a name") { $0.pet == "Ida" }; sleep(7); picture("the pup, on its side")
+        until(12, "she has a name") { $0.pet == "Ida" }
+        until(30, "the film is offered") { $0.film == "offer" }; sleep(2); picture("the offer, on its side")
+        press("Not now"); until(6, "not now") { $0.film == "" }; sleep(4); picture("the pup, on its side")
         if now()?.shut == true { press("Feed") }
         until(5, "Feed opens") { !$0.shut }; sleep(1); picture("feed, on its side")
         XCUIDevice.shared.orientation = .portrait
@@ -80,7 +82,15 @@ final class TouchTests: XCTestCase {
         meet()
         until(12, "she has a name") { $0.pet == "Ida" }
         until(12, "sound comes on by itself") { $0.sound == "running" }
-        sleep(6); picture("the pup")
+
+        // the welcome film comes up by itself: into it, a finger on the shark, and out of it again
+        until(30, "the film is offered") { $0.film == "offer" }; sleep(1); picture("the offer")
+        press("Start the film"); until(90, "Miss Herring says hello") { $0.film == "hello" }; sleep(1); picture("hello")
+        until(90, "she asks for a touch") { $0.film == "touch" && $0.want }; sleep(1); picture("a little tap")
+        for n in 1 ... 6 { if let q = now(), q.want, q.her.count == 2 { at(q.her[0], q.her[1]).tap(); print("TAP", n, "at", q.her) } else { break }; sleep(1) }
+        until(30, "the shark has felt it") { $0.film == "touched" || $0.film == "moods" }; sleep(1); picture("touched")
+        press("Skip"); until(10, "out of the film") { $0.film == "" }
+        sleep(5); picture("the pup")
 
         // a finger across the water turns the view, two of them go closer
         let a = now()!
@@ -142,11 +152,19 @@ final class TouchTests: XCTestCase {
         }
         XCTAssertEqual(now()?.log, 0, "the page logged errors")
         XCUIDevice.shared.press(.home); sleep(2); app.terminate()
-        app.launchArguments = ["-Trace", "YES"]
+        app.launchArguments = ["-Trace", "YES", "-Do", "const o = app.care.tour; await new Promise(r => setTimeout(r, 9000)); o.film = function* () { this.stamps = 5; yield* this.finale(); }; o.start()"]
         app.launch()
         let f = until(180, "she is there again") { $0.pet == "Ida" && $0.sec != "adopt" }
         XCTAssertTrue(f?.nudge == true, "it forgot that notifications are on")
-        sleep(5); picture("back again")
+        sleep(4); picture("back again")
+
+        // the last part of the film, with a finger for a pen
+        until(90, "the license lies there to be signed") { $0.sign }; sleep(2); picture("sign here")
+        for n in 1 ... 4 { if now()?.sign == true { at(0.18, 0.37).press(forDuration: 0.05, thenDragTo: at(0.80, 0.35), withVelocity: .slow, thenHoldForDuration: 0.1); print("SIGNED", n) } else { break }; sleep(3) }
+        until(30, "it is signed") { $0.film == "safe" }; sleep(1); picture("signed")
+        until(120, "the end") { $0.film == "the end" }; sleep(2); picture("the end")
+        press("On to Ida"); until(15, "back to her") { $0.film == "" }; sleep(2); picture("after the film")
+        XCTAssertEqual(now()?.log, 0, "the film logged errors")
         print("END", app.staticTexts["state"].firstMatch.label)
     }
 }

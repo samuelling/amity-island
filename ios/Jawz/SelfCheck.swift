@@ -8,6 +8,7 @@ import WebKit
 /// `-Trace YES`: keeps the state of the page in a label that the touch tests can read, and the buttons in view: a slow simulator takes longer to
 /// find one than they stay when nobody touches the screen.
 /// `-Fresh YES`: starts without a shark.
+/// `-Do "<script>"`: a bit of script that the page runs once, as soon as it is ready.
 enum SelfCheck {
     static let wanted = UserDefaults.standard.bool(forKey: "Tour"), traced = UserDefaults.standard.bool(forKey: "Trace")
     static let listen = """
@@ -15,13 +16,14 @@ enum SelfCheck {
     addEventListener('error', e => window.__log.push('uncaught: ' + (e.message || (e.target && (e.target.src || e.target.href)) || e.type) + ' ' + (e.filename || '') + ':' + (e.lineno || '')), true);
     addEventListener('unhandledrejection', e => window.__log.push('promise: ' + String((e.reason && e.reason.stack) || e.reason).slice(0, 600)));
     """
-    private static var begun = false
+    private static var begun = false, errand = UserDefaults.standard.string(forKey: "Do")
     /// How often a page was opened: once, unless its graphics or its process were taken away.
     static var opened = 0
     private static let ready = "{const t=performance.now();while(!(window.ready===true||window.fail)){if(performance.now()-t>150000)throw new Error('the page never got ready');await new Promise(r=>setTimeout(r,100))}}"
 
     /// Called when the page has loaded.
     static func begin() {
+        if let s = errand { errand = nil; Task { @MainActor in _ = try? await run(ready + s) } }
         guard wanted, !begun else { return }
         begun = true
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -69,7 +71,7 @@ struct StateLabel: View {
     @State private var text = "{}"
     private let beat = Timer.publish(every: 0.15, on: .main, in: .common).autoconnect()
     private let ask = """
-    window.ready && window.app && app.care ? (app.awake = true, JSON.stringify({ sec: document.body.dataset.sec || '', shut: document.body.classList.contains('shut'), pet: app.care.pet ? app.care.pet.s.name : '', fed: app.care.pet ? app.care.pet.s.fed : 0, az: app.cam.want.az, dist: app.cam.want.dist, t: app.sim.time, sound: app.snd.cx ? app.snd.cx.state : '', clock: app.snd.cx ? app.snd.cx.currentTime : 0, nudge: !!JAWZ.nudge, w: innerWidth, h: innerHeight, y: scrollY + (window.visualViewport ? visualViewport.offsetTop : 0), log: window.__log.length, game: app.care.games.kind + (app.care.games.end ? ' over' : ''), leg: app.care.games.g ? (app.care.games.g.next || 0) : 0, push: !!app.care.games.push })) : '{}'
+    window.ready && window.app && app.care ? (app.awake = true, JSON.stringify({ sec: document.body.dataset.sec || '', shut: document.body.classList.contains('shut'), pet: app.care.pet ? app.care.pet.s.name : '', fed: app.care.pet ? app.care.pet.s.fed : 0, az: app.cam.want.az, dist: app.cam.want.dist, t: app.sim.time, sound: app.snd.cx ? app.snd.cx.state : '', clock: app.snd.cx ? app.snd.cx.currentTime : 0, nudge: !!JAWZ.nudge, w: innerWidth, h: innerHeight, y: scrollY + (window.visualViewport ? visualViewport.offsetTop : 0), log: window.__log.length, game: app.care.games.kind + (app.care.games.end ? ' over' : ''), leg: app.care.games.g ? (app.care.games.g.next || 0) : 0, push: !!app.care.games.push, film: (o => o.on ? o.q.end && o.q.end.isConnected ? 'the end' : o.line ? o.line.k : 'on' : o.root ? 'offer' : '')(app.care.tour), want: !!(app.care.tour.want_ && !app.care.tour.iris), sign: !!(app.care.tour.on && app.care.tour.q.pad.classList.contains('on')), her: (app.cam.where(app.sim.st.p, app.sim) || [0.5, 0.4]).slice(0, 2).map(v => +v.toFixed(3)) })) : '{}'
     """
     var body: some View {
         Text(text).font(.system(size: 3)).foregroundStyle(.gray.opacity(0.02)).lineLimit(1)

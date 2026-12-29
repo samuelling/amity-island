@@ -17,16 +17,16 @@ def tones(f):      # the colour of the picture above its middle, as a dark groun
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); font = b64(os.path.join(root, 'assets', 'archivo.woff2'))
+        b = await p.chromium.launch(); head, text = (b64(os.path.join(root, 'assets', f + '.woff2')) for f in ('ranchers', 'jost'))
         for dev in devs:
             W, H, k, top, cap, sub, rad = SIZE[dev]; g = await (await b.new_context(viewport=dict(width=W, height=H))).new_page(); os.makedirs(os.path.join(here, dev), exist_ok=True)
             for i, s in enumerate(SHOTS):
                 f = os.path.join(here, 'raw', f'{dev}-{i}.png')
                 if pick and i not in pick or not os.path.exists(f): continue
-                a, z = tones(f); await g.set_content(f'''<!doctype html><style>@font-face{{font-family:A;src:url(data:font/woff2;base64,{font}) format("woff2");font-weight:100 900;font-stretch:62% 125%}}
+                a, z = tones(f); await g.set_content(f'''<!doctype html><style>@font-face{{font-family:H;src:url(data:font/woff2;base64,{head}) format("woff2");size-adjust:122%}}@font-face{{font-family:A;src:url(data:font/woff2;base64,{text}) format("woff2");font-weight:100 900;size-adjust:104%}}
 *{{box-sizing:border-box;margin:0}}body{{width:{W}px;height:{H}px;overflow:hidden;background:linear-gradient({a},{z});font-family:A;color:#fff;position:relative}}
 header{{position:absolute;left:0;right:0;top:{round(top * .08)}px;height:{round(top * .90)}px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:{round(sub * .55)}px}}
-h1{{font-size:{cap}px;line-height:1.03;font-stretch:125%;font-weight:800;letter-spacing:-.015em;max-width:{round(W * .92)}px;text-wrap:balance}}p{{font-size:{sub}px;line-height:1.3;font-weight:500;color:rgba(255,255,255,.80);max-width:{round(W * .80)}px;text-wrap:balance}}
+h1{{font-size:{cap}px;line-height:1.06;font-family:H;font-weight:400;letter-spacing:.012em;word-spacing:.12em;max-width:{round(W * .92)}px;text-wrap:balance}}p{{font-size:{sub}px;line-height:1.3;font-weight:500;color:rgba(255,255,255,.80);max-width:{round(W * .80)}px;text-wrap:balance}}
 img{{position:absolute;left:{round(W * (1 - k) / 2)}px;top:{top}px;width:{round(W * k)}px;height:{round(H * k)}px;border-radius:{rad}px;box-shadow:0 0 0 3px rgba(255,255,255,.14),0 40px 110px rgba(0,0,0,.45)}}</style>
 <header><h1>{s["cap"]}</h1><p>{s["sub"]}</p></header><img src="data:image/png;base64,{b64(f)}">'''); await g.evaluate('document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode())))')
                 out = os.path.join(here, dev, f'{i + 1}-{s["name"]}.jpg'); await g.screenshot(path=out, type='jpeg', quality=91)

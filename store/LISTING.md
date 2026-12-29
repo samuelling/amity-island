@@ -19,7 +19,7 @@ Pictures are in `iphone` (1320 Ã— 2868, the 6.9-inch slot), `iphone-6.3` (1206 Ã
 | Privacy policy URL | https://linglab.org/amity-island/privacy.html |
 | App privacy | Data Not Collected |
 | Encryption | None of its own (set in the app: ITSAppUsesNonExemptEncryption = NO) |
-| Content rights | The sharks, animals, reef, tank and sounds were all made for this app. It includes three typefaces that allow this: Archivo, Bowlby One SC and Spline Sans (SIL Open Font License) |
+| Content rights | The sharks, animals, reef, tank and sounds were all made for this app. The voices, the music and four sounds of the welcome film were generated with ElevenLabs on a paid plan. The app includes five typefaces that allow this: Ranchers, Jost, Oleo Script, Bowlby One SC and Spline Sans (SIL Open Font License) |
 | Sign-in needed | No |
 | Release | By itself, once Apple has approved it |
 
@@ -30,6 +30,8 @@ A shark hunts seals and bites, and there is blood in the water, which is most of
 ## What's new
 
 The tank has grown, and it is alive.
+
+A welcome film for new keepers: So You've Got a Shark!, with Miss Herring of the Amity Island Shark Bureau. Six stops, a license at the end, and she gets a little more nervous at each. It is in the menu if you already have a shark.
 
 An island, a tank 160 meters wide, and a reef that gains and loses kinds, depending on how you look after it. There are 59.
 
