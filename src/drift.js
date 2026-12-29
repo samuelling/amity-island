@@ -77,7 +77,7 @@ export class Drift {
   // up out of the pipe, where the tide has pushed it in
   come(k = this.what()) {
     const c = this.c, D = this.D, s = this.s, p = GATE.at.map((v, i) => v + GATE.f[i] * 3.2 + (i === 1 ? 0.8 : 0)); if (k === 'barrel') D.roll(p); else if (k === 'crate') D.pack(p); else D.cork(p); const b = D[k]; b.v = [GATE.f[0] * 1.6, 0.3, GATE.f[2] * 1.6]; if (b.rope) { D.coil(b); } s.n++; s.here = k; s.next = Date.now() + GAP(s.n) * 1000; this.quiet = 14; this.save();
-    c.sim.events.push({ k: 'bonk', v: 1.4, p: [...GATE.at] }); c.note('Something is coming up out of the gate.', 4.5); this.film = { b, k, t: 0, up: 0, eye: this.still > 7 && !c.lit && !c.mind.toys.line }; if (this.film.eye) c.shadowOf(b); c.redo();
+    c.sim.events.push({ k: 'bonk', v: 1.4, p: [...GATE.at] }); c.note('Something is coming up out of the gate.', 4.5); this.film = { b, k, t: 0, up: 0, eye: this.still > 7 && !c.lit && !c.mind.toys.line && !c.sights?.on }; if (this.film.eye) c.shadowOf(b); c.sights?.visit(b); c.redo();
   }
   // the camera goes up with it, if you were only looking on, and back to her once it lies on the water
   show(dt) {

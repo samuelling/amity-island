@@ -4,7 +4,8 @@ import Foundation
 /// come for a week, and she can live longer than that without you.
 final class Kept {
     static let shared = Kept()
-    private static let names: Set = ["jawz.pet", "jawz.reef", "jawz.past", "jawz.kin", "jawz.tell", "jawz.me", "jawz.best"]
+    /// Whatever the page calls jawz.something. There was a list of names here once, and when the page began to keep a license, nobody told the list.
+    private static func ours(_ name: String) -> Bool { name.hasPrefix("jawz.") && name.count < 24 }
 
     private(set) var all: [String: String] = [:]
     private let line = DispatchQueue(label: "kept", qos: .utility)
@@ -21,7 +22,7 @@ final class Kept {
     }
 
     func put(_ name: String, _ text: String?) {
-        guard Self.names.contains(name), all[name] != text, (text?.utf8.count ?? 0) < 2_000_000 else { return }
+        guard Self.ours(name), all[name] != text, (text?.utf8.count ?? 0) < 2_000_000 else { return }
         all[name] = text
         let now = all, file = file
         line.async { if let d = try? JSONSerialization.data(withJSONObject: now) { try? d.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]) } }

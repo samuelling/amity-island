@@ -2,22 +2,22 @@
 // one of two ways: straight across, between two iPhones that lie side by side with this page open (ios/Jawz/Meet.swift), or as a link, which anybody can open on
 // the website or in the app. The visitor swims in through the sea gate. Both sharks stay where they live, and each of the two tanks gets a litter of its own.
 // A pup can be handed over in the same way, and then it does move.
-import { SPAN, IS, KEYS, whole, traits } from './genes.js';
+import { SPAN, LATER, IS, KEYS, whole, traits } from './genes.js';
 import { FOODS } from './food.js';
 import { page as sheet } from './traits.js';
 import { FIT } from './family.js';
 import { app, get, keep, link } from './host.js';
-const HOME = 'https://linglab.org/amity-island/', GENES = [...Object.keys(SPAN), 'mark'], MIND = [...Object.keys(IS), 'side'], TASTE = [...KEYS].sort(), clamp = (x, a, b) => x < a ? a : x > b ? b : x, byte = (v, lo, hi) => clamp(Math.round((v - lo) / (hi - lo) * 255), 0, 255), back = (b, lo, hi) => lo + b / 255 * (hi - lo), range = k => k === 'mark' ? [0, 1] : k === 'side' ? [-1.8, 1.8] : SPAN[k] ?? IS[k];
+const HOME = 'https://linglab.org/amity-island/', GENES = [...Object.keys(SPAN).filter(k => !LATER.includes(k)), 'mark'], MIND = [...Object.keys(IS), 'side'], TASTE = [...KEYS].sort(), clamp = (x, a, b) => x < a ? a : x > b ? b : x, byte = (v, lo, hi) => clamp(Math.round((v - lo) / (hi - lo) * 255), 0, 255), back = (b, lo, hi) => lo + b / 255 * (hi - lo), range = k => k === 'mark' ? [0, 1] : k === 'side' ? [-1.8, 1.8] : SPAN[k] ?? IS[k];
 // ---------------- a shark as a line of letters ----------------
 export function pack(o) {
   const g = whole(o.g), is = o.is ?? {}, B = [1, (o.kind === 'pup' ? 1 : 0) | (o.sex === 'm' ? 2 : 0), Math.round(o.L * 100) >> 8, Math.round(o.L * 100) & 255]; for (const k of GENES) B.push(byte(g[k], ...range(k))); for (const k of MIND) { const [a, b] = range(k); B.push(byte(is[k] ?? (a + b) / 2, a, b)); } for (const k of TASTE) B.push(byte((o.taste?.[k] ?? FOODS[k].like) - FOODS[k].like, -0.5, 0.5));
-  for (const t of [o.name, o.from, o.mum, o.dad]) { const u = new TextEncoder().encode((t ?? '').slice(0, 24)); B.push(u.length, ...u); } B.push(B.reduce((a, b) => (a * 31 + b) % 251, 7)); return btoa(String.fromCharCode(...B)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  for (const t of [o.name, o.from, o.mum, o.dad]) { const u = new TextEncoder().encode((t ?? '').slice(0, 24)); B.push(u.length, ...u); } for (const k of LATER) B.push(byte(g[k], ...range(k))); B.push(B.reduce((a, b) => (a * 31 + b) % 251, 7)); return btoa(String.fromCharCode(...B)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 export function open(code) {
   try {
     const B = Uint8Array.from(atob(String(code).trim().replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); if (B[0] !== 1 || B.length > 220 || [...B.slice(0, -1)].reduce((a, b) => (a * 31 + b) % 251, 7) !== B.at(-1)) return null; let i = 4; const L = (B[2] * 256 + B[3]) / 100; if (!(L > 1 && L < 6.6)) return null;
     const o = { kind: B[1] & 1 ? 'pup' : 'shark', sex: B[1] & 2 ? 'm' : 'f', L, g: {}, is: {}, taste: {} }; for (const k of GENES) o.g[k] = +back(B[i++], ...range(k)).toFixed(3); for (const k of MIND) o.is[k] = +back(B[i++], ...range(k)).toFixed(4); for (const k of TASTE) o.taste[k] = +(FOODS[k].like + back(B[i++], -0.5, 0.5)).toFixed(2);
-    for (const k of ['name', 'from', 'mum', 'dad']) { const n = B[i++]; if (!(i + n < B.length)) return null; o[k] = new TextDecoder().decode(B.slice(i, i += n)).replace(/[^\p{L}\p{N} .'’\-]/gu, '').trim().slice(0, 18); } return o;
+    for (const k of ['name', 'from', 'mum', 'dad']) { const n = B[i++]; if (!(i + n < B.length)) return null; o[k] = new TextDecoder().decode(B.slice(i, i += n)).replace(/[^\p{L}\p{N} .'’\-]/gu, '').trim().slice(0, 18); } if (i + LATER.length < B.length) for (const k of LATER) o.g[k] = +back(B[i++], ...range(k)).toFixed(3); o.g = whole(o.g); return o;
   } catch { return null; }
 }
 

@@ -6,7 +6,8 @@
 TAKES holds what came from ElevenLabs (flow "Amity Island welcome tour", 28 December 2026): two takes each of four texts, spoken by the library voices
 "Celeste - Vintage Hollywood Accent" (Miss Herring) and "Andrew - Fifties Announcer", with the time of every word beside them; four sound effects; two pieces of music.
 This cuts the takes into lines, gives them the sound of a classroom projector, lays them end to end in one file, and writes down for the page where each line is, what it
-says and when, and how loud it is at every moment, so that her mouth can move with it (src/lines.js)."""
+says and when, and how loud it is at every moment, so that her mouth can move with it (src/lines.js). APART is what Miss Herring says outside the film: before and after she has
+minded a shark, and when one has got strong or sharp. It lies behind everything else, so that nothing in the film moves when a line is added."""
 import json, subprocess, sys, os
 import numpy as np
 from scipy import signal
@@ -40,6 +41,18 @@ LINES = {
  'end':    ('v3a', 1, 'Don’t worry, folks. | There are plenty more fish in the sea!'),
  'wait':   ('v2a', 8, 'Take your time, dear. | I’m in no hurry.'),
  'shy':    ('v2b', 9, 'Go on, don’t be shy!'),
+}
+# what she says apart from the film (December 28, later that day): when she looks after the shark for some days, and when training shows. They stand behind everything else in the
+# file, so that a page which still has the old file on hand finds all of the film where it was
+APART = {
+ 'away':   ('v9b', 0, 'Going away, dear? Don’t you worry about a thing! | I’ll look after your shark. | From over here. | How many days will you be gone?'),
+ 'deal':   ('v9a', 1, 'Splendid! Three meals a day, | and not one of them me. | Have a lovely trip!'),
+ 'minds':  ('v9b', 2, 'Back already? | Your shark is fed, and the tank is tidy. | You weren’t missed, dear. | It’s a shark.'),
+ 'report': ('v9b', 3, 'Welcome home, keeper! | Everyone’s alive! | I counted twice. | Here’s my report.'),
+ 'chat':   ('v9b', 4, 'I told your shark my whole life story. | Nothing. Not a blink. | Marvelous listener, though!'),
+ 'bye':    ('v9a', 5, 'Then I’ll be off! | Quickly. | Before dinner.'),
+ 'fit':    ('v9b', 6, 'My, my! Look at those muscles! | Oh, dear. | What have we done?'),
+ 'sharp':  ('v9a', 7, 'Straight to the fish, every time! | I do wish you hadn’t taught it that.'),
 }
 SOUND = {'chomp': ('x_chomp2', 0.0, 1.95, -9), 'stamp': ('x_stamp1', 0.53, 1.5, -11), 'pop': ('x_pop1', 0.0, 0.72, -13), 'reel': ('x_proj2', 0.03, 9.2, -30)}
 
@@ -75,8 +88,8 @@ track = [np.zeros(int(0.1 * SR))]; at = 0.1; cue = {}
 def put(x):
     global at
     a = at; track.append(x); track.append(np.zeros(int(0.22 * SR))); at += len(x) / SR + int(0.22 * SR) / SR; return round(a, 3)
-A = {n: load(n) for n in {v[0] for v in LINES.values()}}; T = {n: take(n) for n in A}
-for key, (n, i, text) in LINES.items():
+A = {n: load(n) for n in {v[0] for v in [*LINES.values(), *APART.values()]}}; T = {n: take(n) for n in A}
+def line(key, n, i, text):
     L = T[n][i]; words = [w for w in L if not w[3]]; a = words[0][1] - 0.05; b = words[-1][2] + 0.28
     if L[0][3] and any(k in L[0][0] for k in ('gasps', 'laughs')): a = L[0][1] - 0.02
     if i + 1 < len(T[n]): b = min(b, T[n][i + 1][0][1] - 0.02)
@@ -88,8 +101,10 @@ for key, (n, i, text) in LINES.items():
     assert k == len(words), (key, k, [w[0] for w in words])
     h = SR // 24; e = np.array([np.sqrt((x[j:j + h] ** 2).mean()) for j in range(0, len(x), h)]); e = np.clip((e / np.percentile(e, 93)) ** 0.8 * 9 - 0.9, 0, 9).round().astype(int)
     cue[key] = dict(a=put(x), d=round(len(x) / SR, 2), c=C, e=''.join(map(str, e)))
+for key, v in LINES.items(): line(key, *v)
 for key, (n, a, d, db) in SOUND.items():
     x = load(n)[int(a * SR):int((a + d) * SR)]; x = fade(x, b=0.08); x *= 10 ** (db / 20) / np.sqrt(np.sort(x ** 2)[-len(x) // 5:].mean()); x = np.tanh(x); cue[key] = dict(a=put(x), d=round(len(x) / SR, 2))
+for key, v in APART.items(): line(key, *v)
 def mp3(x, path, sr, rate): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', rate, path], input=x.astype(np.float32).tobytes(), check=True)
 X = np.concatenate(track); mp3(X, f'{out}/tour.mp3', SR, '56k')
 

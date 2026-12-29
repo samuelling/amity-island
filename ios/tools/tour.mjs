@@ -38,7 +38,7 @@ const long = [
   { name: 'film-jaws', js: on + `{const e=document.querySelector('.film .pad'),r=e.getBoundingClientRect(),P=(t,k)=>e.dispatchEvent(new PointerEvent(t,{pointerId:1,pointerType:'touch',isPrimary:true,bubbles:true,clientX:r.x+r.width*(0.1+0.8*k),clientY:r.y+r.height*(0.55+0.25*Math.sin(k*20))}));e.setPointerCapture=()=>{};P('pointerdown',0);for(let k=0.02;k<=1;k+=0.02)P('pointermove',k);P('pointerup',1)}` + till(`document.querySelector('.film .jaws.near')`, 40) + rest(0.7) + voice },
   { name: 'film-inside', js: on + till(says('inside', 2), 40) + rest(1) + voice },
   { name: 'film-end', js: on + till(`document.querySelector('.film .end_')`, 60) + rest(1) + pace + tell },
-  { name: 'film-over', js: press('On to Ida') + till('!app.care.tour.on', 20) + rest(3) + `const L=JSON.parse(JAWZ.kept['jawz.card']);if(!L.pic||!L.sign.length)throw new Error('no license');return [L.name,L.no,L.date,L.pic&&L.pic.length,document.getElementById('note').textContent]` },
+  { name: 'film-over', js: press('On to Ida') + till('!app.care.tour.on', 20) + rest(3) + `const L=JSON.parse(JAWZ.kept['jawz.card']);if(!L.pic||!L.sign.length||!JAWZ.kept['jawz.film'])throw new Error('no license');return [L.name,L.no,L.date,L.pic&&L.pic.length,document.getElementById('note').textContent]` },
   { name: 'feed', js: open('Feed') + rest(1.2) + `return document.getElementById('body').getBoundingClientRect().height/innerHeight` },
   { name: 'fed', js: `app.care.feed();` + till(`app.care.pet.s.fed>0`, 90) + rest(0.4) + pace + tell },
   ...['Play', 'Learn', 'Tank', 'Family', 'Growth'].map(s => ({ name: s.toLowerCase(), js: open(s) + rest(2) + `return +(document.getElementById('body').getBoundingClientRect().height/innerHeight).toFixed(2)` })),
@@ -50,6 +50,16 @@ const long = [
   { name: 'what', js: `app.care.keeper.log(false);document.getElementById('what').click();` + rest(0.8) + `return 1` },
   { name: 'sound', js: `document.querySelector('#about .x').click();` + heard },
   { name: 'saved', js: `app.down();` + rest(0.5) + `return JSON.stringify([Object.entries(JAWZ.kept).map(([k,v])=>[k,v&&v.length]),app.care.pet.ahead()])` },
+  // the tour: the eye goes from one thing to the next, and says what each is
+  { name: 'sights', js: awake + shut + `app.mine();app.from('tour');` + till(`document.querySelector('#plate.show')`, 90) + rest(3) + pace + `if(!app.sights.on)throw new Error('no tour');return JSON.stringify([fps,app.sights.shot.id,document.querySelector('#plate').innerText.replace(/\\s+/g,' '),document.body.className])` },
+  { name: 'sights-next', js: press('Next') + rest(1) + till(`document.querySelector('#plate.show')`, 90) + rest(3) + pace + `return JSON.stringify([fps,app.sights.shot.id,document.querySelector('#plate').innerText.replace(/\\s+/g,' ')])` },
+  { name: 'sights-her', js: `app.sights.go(app.sights.her());` + rest(1) + till(`document.querySelector('#plate.show')`, 90) + rest(4) + pace + tell },
+  { name: 'sights-over', js: open('Feed') + rest(1.5) + `if(app.sights.on||document.body.classList.contains('touring'))throw new Error('the tour goes on');return document.body.className` },
+  // some days with Miss Herring: asked for, hired, and what she has to tell
+  { name: 'away', js: open('Growth') + rest(0.6) + press('I’ll be away') + till(`document.querySelectorAll('.film.chat .opt button').length===4`, 20) + rest(5) + `return document.querySelector('.film').innerText.replace(/\\s+/g,' ')` },
+  { name: 'hired', js: press('4 days') + till(`!document.querySelector('.film.chat')`, 40) + rest(1) + pace + tell },
+  { name: 'report', js: `{const c=app.care;c.eco.side(c.pet,3.2*86400)}` + open('Growth') + rest(0.6) + press('I’m back') + till(`document.querySelector('.film .rep')`, 10) + rest(5) + `return document.querySelector('.film').innerText.replace(/\\s+/g,' ')` },
+  { name: 'thanks', js: press('Thank you!') + till(`!document.querySelector('.film.chat')`, 40) + rest(1) + `const p=app.care.pet;if(p.s.sit||!p.s.sat)throw new Error('she is still there');return JSON.stringify([+p.s.L.toFixed(3),+p.fat.toFixed(3),document.getElementById('note').textContent])` },
   { name: 'grown', js: name('Ida', 4) + rest(8) + pace + tell },
   { name: 'race', js: `app.care.games.start('race');` + rest(1.5) + `app.care.games.hold=true;` + rest(3) + pace + tell },
   { name: 'race-night', js: `app.care.dim(true);` + rest(4) + pace + tell },
@@ -74,7 +84,7 @@ const long = [
   { name: 'pup', js: `app.care.keeper.log(true,'shark:'+app.care.family.sel);` + rest(0.8) + `return document.getElementById('log').innerText.slice(0,300)` },
   { name: 'tree', js: `app.care.keeper.log(true,'tree');` + rest(0.8) + `return document.getElementById('log').innerText.slice(0,300)` },
   { name: 'whale', js: `app.care.keeper.log(false);` + name('Ida', 4) + rest(3) + `const q=app.care.ahead(3);app.care.letIn(q);` + till('app.sim.whale&&app.sim.whale.st==="float"', 40) + rest(6) + pace + tell },
-  { name: 'biting', js: till('app.sim.whale.ph==="hold"&&app.sim.whale.g>4&&!(app.sim.whale.taste>0)', 140) + pace + tell },
+  { name: 'biting', js: till('app.sim.whale.ph==="hold"&&app.sim.whale.g>4&&!(app.sim.whale.taste>0)', 220) + pace + tell },
   { name: 'simulator', js: `document.getElementById('m-sim').click();` + rest(6) + shut + pace + tell },
   { name: 'seals', js: from('seals') },
   { name: 'side-simulator', turn: 'side', js: till('innerWidth>innerHeight', 20) + rest(2) + awake + rest(1) + pace + tell },
@@ -83,5 +93,5 @@ const long = [
   { name: 'back-up', turn: 'up', js: till('innerWidth<innerHeight', 20) + rest(2) + `return JSON.stringify([innerWidth,innerHeight,document.getElementById('c').width])` },
 ];
 // on an iPad: of the film only the beginning and the end (so there is no picture of her on the license), and no turning, because the windows of iPadOS 26 take no orders about it (TouchTests turns the device itself instead)
-const pick = ['start', 'named', 'offer', 'film', 'film-hello', 'film-license', 'film-jaws', 'film-end', 'film-over', 'feed', 'from-close', 'from-hall', 'log', 'what', 'grown', 'friend', 'visitor', 'whale', 'simulator', 'seals'], ipad = { 'film-over': s => s.replace('!L.pic||', ''), 'film-license': () => on + `{const o=app.care.tour;o.skip();await new Promise(r=>setTimeout(r,2500));o.film=function*(){this.stamps=5;yield* this.finale()};o.start()}` + sign + words, log: s => s.replace("document.getElementById('more').click();", ''), grown: s => `document.querySelector('#about .x').click();` + s };
+const pick = ['start', 'named', 'offer', 'film', 'film-hello', 'film-license', 'film-jaws', 'film-end', 'film-over', 'feed', 'from-close', 'from-hall', 'log', 'what', 'sights', 'sights-next', 'sights-her', 'sights-over', 'away', 'hired', 'report', 'thanks', 'grown', 'friend', 'visitor', 'whale', 'simulator', 'seals'], ipad = { 'film-over': s => s.replace('!L.pic||', ''), 'film-license': () => on + `{const o=app.care.tour;o.skip();await new Promise(r=>setTimeout(r,2500));o.film=function*(){this.stamps=5;yield* this.finale()};o.start()}` + sign + words, log: s => s.replace("document.getElementById('more').click();", ''), sights: s => `document.querySelector('#about .x').click();` + s };
 console.log(JSON.stringify(process.argv[2] === 'short' ? long.filter(s => pick.includes(s.name)).map(s => ({ ...s, js: (ipad[s.name] ?? (x => x))(s.js) })) : long));

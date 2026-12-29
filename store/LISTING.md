@@ -39,6 +39,10 @@ A gate to the sea. Mates come in through it, and a grown shark can have pups. On
 
 Be the shark: a race round the island, through eleven hoops, against the ghost of the best run.
 
+Exercise makes your shark stronger, and lessons make it a better hunter, as far as its genes allow.
+
+Going away for a few days? Miss Herring looks after your shark, and hands you a report.
+
 The big leap: pull a board cut like a seal over the deep water, let go, and see how high she comes.
 
 Fur seals haul out on the island. They tease a pup, and a hungry shark of three meters or more hunts them by herself.
@@ -46,6 +50,8 @@ Fur seals haul out on the island. They tease a pup, and a hungry shark of three 
 Things wash in: a barrel on a rope, a crate of bath ducks, letters in bottles.
 
 Lights out: everything that moves in the water glows.
+
+Tour: the camera swims round the tank by itself, from a sea slug to the island, and says what is what.
 
 Postcards, a book of records, and you pick what the app tells you about, and when.
 
@@ -60,19 +66,19 @@ A white shark in a glass tank of sea water, 160 meters wide, with a reef and an 
 Nobody animated her. Muscles pull on a jointed body, the water pushes back, and the way she swims is what comes of it. What she sees, smells and hears is worked out from what has been measured in sharks, and she decides from there.
 
 YOUR SHARK
-Take in a newborn, 1.4 meters long, or one that is half grown or grown. A day for you is a week for her, and it goes on while you are away. She has her favorites, tires of the same thing every day, and does best on a mix. Well fed, she grows to more than four meters. From three on she can take big prey: seals, which she has to catch, and a dead whale that lasts her for days.
+Take in a newborn, 1.4 meters long, or one that is half grown or grown. A day for you is a week for her, and it goes on while you are away. She has her favorites, tires of the same thing every day, and does best on a mix. Well fed, she grows to more than four meters. From three on she can take big prey: seals, which she has to catch, and a dead whale that lasts her for days. When you go away for a few days, Miss Herring of the Shark Bureau minds her, and writes you a report.
 
 PLAY
-Give her a ball, a hoop to swim through, a light to chase, a fish in a block of ice, or one hidden in the reef for her nose to find. With nothing to do for days, she goes off her food. Or be the shark yourself, in a race round the island. Or pull a board over the deep water, let go, and see how high she leaps.
+Give her a ball, a hoop to swim through, a light to chase, a fish in a block of ice, or one hidden in the reef for her nose to find. With nothing to do for days, she goes off her food. The more you exercise her, the stronger she gets. Be the shark yourself, in a race round the island. Or pull a board over the deep water, let go, and see how high she leaps.
 
 LESSONS
-Ring the bell and feed her, and after a while she comes when it rings. Then lower two lit panels with a fish behind one of them: shapes, bigger numbers, and bars so faint that you find out how well she sees. She learns from what she gets right and wrong, at her own pace, and her results are drawn as you go.
+Ring the bell and feed her, and after a while she comes when it rings. Then lower two lit panels with a fish behind one of them: shapes, bigger numbers, and bars so faint that you find out how well she sees. She learns from what she gets right and wrong, at her own pace, and her results are drawn as you go. Lessons also sharpen her for the hunt.
 
 FAMILY
 No two are alike: how bold, how playful, how fast they learn, how long they get. A grown shark that does well gets a visitor from the sea sooner or later, and a year of hers later there are pups. One can stay. Send the mother out to sea and call her back in when you like. Hold two iPhones together, and your shark meets a friend's.
 
 THE REEF
-It starts out nearly bare. Fifty-nine kinds of weed, animals and birds can live here, and each settles, spreads, gets crowded out or dies out on its own, depending on her and on you. Every fish, crab and starfish down there has its own errands. Tap one to see who it is and what it is doing.
+It starts out nearly bare. Fifty-nine kinds of weed, animals and birds can live here, and each settles, spreads, gets crowded out or dies out on its own, depending on her and on you. Every fish, crab and starfish down there has its own errands. Tap one to see who it is and what it is doing, or take the tour.
 
 THE GATE
 It lets new kinds in from the sea, and now and then something washes up through it: a barrel on a rope, a crate, a letter in a bottle. Fur seals come too, and haul out on the island. They tease a pup. A grown shark who is hungry hunts them.
@@ -103,7 +109,7 @@ What it is for: a virtual pet and a physics simulation of a white shark, for any
 To see it quickly:
 1. Open the app, give the shark a name, pick girl or boy and a size, and press the button. "Newborn" is the pet at its smallest; "Grown" can take big prey.
 2. Tap the water: a mackerel goes in, and she comes for it. "Feed" has the rest of the menu.
-3. "Play", "Learn", "Tank", "Family" and "Growth" are along the bottom. "Play" has "Race" (a thumb steers, Sprint speeds up) and "Big leap" (hold the board, then let go). In "Learn", press "Ring the bell", or pick "Shapes" and "Lower the panels". In "Growth", a year with the keepers shows how time passes.
+3. "Play", "Learn", "Tank", "Family" and "Growth" are along the bottom. "Play" has "Race" (a thumb steers, Sprint speeds up) and "Big leap" (hold the board, then let go). In "Learn", press "Ring the bell", or pick "Shapes" and "Lower the panels". In "Growth", "Skip a year" shows how time passes, and "I'll be away" hires a cartoon herring who looks after the shark for some days.
 4. The three dots at the top right: notifications, sound, "Lights out", "Postcard", and "Open the simulator", which is the other half of the app. There, "Behavior" has the hunt and the leap, "Tank" the waves, gravity and night, and "Body" takes the skin off.
 5. "What?" at the top explains all of it, with the sources.
 

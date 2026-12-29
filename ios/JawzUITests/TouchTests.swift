@@ -173,6 +173,10 @@ final class TouchTests: XCTestCase {
         until(30, "it is signed") { $0.film == "safe" }; sleep(1); picture("signed")
         until(120, "the end") { $0.film == "the end" }; sleep(2); picture("the end")
         press("On to Ida"); until(15, "back to her") { $0.film == "" }; sleep(2); picture("after the film")
+
+        // closed and opened once more: the license is still there, so nobody offers the film again
+        XCUIDevice.shared.press(.home); sleep(2); app.terminate(); app.launchArguments = ["-Trace", "YES"]; app.launch()
+        until(180, "she is there once more") { $0.pet == "Ida" && $0.sec != "adopt" }; sleep(14); XCTAssertEqual(now()?.film, "", "the film is offered to somebody who has a license"); picture("once more")
         XCTAssertEqual(now()?.log, 0, "the film logged errors: \(now()?.last ?? "")")
         print("END", app.staticTexts["state"].firstMatch.label)
     }

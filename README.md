@@ -8,7 +8,7 @@ It was called JAWZ until December 25, 2026. That name was taken in the App Store
 
 ![The tank with the reef standing in it, her head close up, a pup taking a mackerel, the crest of the reef under its kelp, a breach with a seal in her jaws, and her glowing wake at night](preview.jpg)
 
-You name a newborn and look after her: find out what she likes to eat, give her something to do, teach her shapes and numbers and find out how well
+You name a newborn and look after her: find out what she likes to eat, race her until she is strong, teach her shapes and numbers and find out how well
 she sees. She lives a week for every day of yours, whether the page is open or not. Forget her and she dies, and the reef below eats her down to the jaws.
 
 The reef starts out nearly bare. Up to fifty-nine kinds of weed, animals and birds move in, spread, get crowded out and die out, each on its own and place by
@@ -28,14 +28,14 @@ closed section says how things stand in it.
 | Pet shark | | Simulator | |
 | --- | --- | --- | --- |
 | Feed | choose what she eats, and throw it to her; from 3 m, seals to catch and a dead whale | Behavior | hunt, smell or steer; a whole tuna or a dead whale for her; make her leap; skip the waiting |
-| Play | ball, hoops, kelp, a light, a fish in ice, on a string or hidden in the reef, and waves | Tank | shove, grab, shake, gravity, light |
-| Learn | the bell, and four lessons with two lit panels | Body | take the skin off |
+| Play | a race and a big leap, which make her stronger; ball, hoops, kelp, a light, a fish in ice, on a string or hidden in the reef, and waves | Tank | shove, grab, shake, gravity, light |
+| Learn | the bell, and four lessons with two lit panels, which make her a better hunter | Body | take the skin off |
 | Tank | a chart of the reef; the gate to the sea; plant, scrub, or take something out; the tank log | Workshop | what if she were different, and every number |
 | Family | mate, pups, who stays, who is out at sea, the family tree; a friend's shark | | |
-| Growth | how long she is; a year with the keepers; send her out to sea | | |
+| Growth | how long she is; have Miss Herring mind her for some days, or skip a year; send her out to sea | | |
 
 *What?* at the top explains the whole thing. Click any fish, crab or seal and a tag says who it is and what it is up to; click the tag to go along with
-it. Where you look from has its own row at the bottom and never changes anything else. What you set in the simulator stays set from section to section,
+it. Where you look from has its own row at the bottom and never changes anything else; the first in it, *Tour*, takes you round the tank (https://linglab.org/amity-island/#tour starts with it). What you set in the simulator stays set from section to section,
 so she can be steered at dusk under the Moon's gravity with her skin off. Going back to your own shark puts it all back.
 
 **On a phone or a tablet** the tank has the whole screen. Her name sits at the top and one row of words at the bottom, and after a few quiet seconds both
@@ -57,6 +57,19 @@ an offer to be shown after nineteen, and is shown after 45. Everything that is s
 She is drawn in `src/herring.js`, with a dozen pictures a second, as was usual; the license and the shark that bites it are in `src/license.js`. The words, when each comes, and how
 loud she is at every moment, which moves her mouth, are in `src/lines.js`. That file and the sound (`assets/tour.mp3`, `assets/tour-music.mp3`) are written by `tools/tour.py`, out of
 takes made with ElevenLabs: two voices of its library (*Celeste - Vintage Hollywood Accent* and *Andrew - Fifties Announcer*), two pieces of music and four sounds.
+
+**Miss Herring minds her** (`src/sitter.js`). *I'll be away*, under Growth, leaves her with Miss Herring for two, four or seven of your days. She throws her about three meals a day, from
+a distance, and once a day she goes round the tank: brushes slime and devil weed off the rock, thins out urchins and jellyfish, plants kelp where it is thin, and opens the gate if the
+air runs low. What she did is in the tank log under her name, and at the end there is a report. She does not play and gives no lessons, so your shark comes back a little
+softer. After that it is up to you, and she wants two days off before she does it again.
+
+**Strength and skill** (`src/pet.js`). Whatever makes her go flat out builds muscle: seven minutes of it put on two thirds of what she can still gain, and two of your weeks of lying about cost
+her more than half. At full strength her muscle pulls 30% harder, she beats 4% faster and sweeps wider, and that is all that is set. What comes out of the simulation is a
+sprint 8 to 25% faster, depending on her size, and with that a longer lap record and a higher leap. Lessons, the bell and catches train her for the hunt: she keeps her eyes on a
+dodging seal in the last few meters, settles later on where to snap, turns more tightly, and snaps a little wider. At 4 m, an untrained shark gets its seal on 24% of its runs, and one that has had all
+the training on about 45% (`hunts` in `test/lib.mjs`, 84 minutes each).
+How far either can go is in her genes (*Muscle* and *Hunting* under Traits): the strongest line gains twice what the slightest does, and pups land between their parents. That training
+does this to a white shark is a guess.
 
 **Food and growth** (`src/pet.js`). Her books are kept in kilograms and megajoules. How big a liver is and what it holds come from wild white sharks
 (Pethybridge 2014); what she burns, and the 27% of her food that is lost, from the young ones kept at the Monterey Bay Aquarium (Ezcurra 2012); how
@@ -171,7 +184,7 @@ nettles, and pilot fish and remoras that keep her company when she does well. Ea
 
 **Family** (`src/family.js`, `src/white.js`, `src/duet.js`). A grown shark, 4.5 m for a female and 3.5 m for a male, that is well fed, in a tank with its gate open,
 gets a visitor from the sea sooner or later. Left in peace the two swim closer and closer, and mate, he with her fin in his mouth, which is how grown females get their scars (Ritter & Amin 2018). She
-carries for a year, which is 52 of your days, or one year with the keepers. How long a white shark carries nobody knows, and a year is the usual guess. Then there are 2 to 10
+carries for a year, which is 52 of your days, or *Skip a year* under Growth. How long a white shark carries nobody knows, and a year is the usual guess. Then there are 2 to 10
 pups, about 1.2 to 1.5 m long, that look after themselves from the first minute. They stay for a few days, and one of them may stay for good. There is room for three grown ones.
 
 **Traits** (`src/genes.js`, `src/traits.js`). Nerve, play, leaps, depth, learning, numbers, eyesight, growth, length, length of life, shade and tint, and favorite foods. A
@@ -289,6 +302,12 @@ moving surface and gathered into the bright net on the sand; the same map lights
 **Her jaws** (`src/jaws.js`). A linkage of braincase, upper and lower jaw, timed from film (Tricas & McCosker 1984). When she closes on nothing the snout comes down sooner than it does over prey, which is a guess. While she holds something, they shut only as far as it lets them: teeth in, gums bare, snout up.
 
 **The camera** (`src/director.js`). Under her while she stalks, at the surface for the strike, below again for what follows. Drag the picture, or pick another view, and it lets go. `src/follow.js` is the one that keeps her company.
+
+**The tour** (`src/sights.js`). *Tour*, among the views, swims you round the tank: along the reef at arm's length, up to a sponge, alongside her, over the island, up through the kelp, out into the hall.
+What comes next goes by turns, so that near follows far, she is never long out of sight, and what you have not seen yet comes first; everything it can stop at is what lives in the tank just then. A plate
+says what it is, and of an animal also what it is doing. The eye has weight: it gathers way and loses it again, slower the nearer the rock, looks for a way round the island and over
+the rest, and keeps its distance by the same map of the rock that keeps her off it. If she goes for a seal meanwhile, the hunt gets the picture. Take hold of it and it waits; *Next* goes on. On a computer the words fade until the mouse moves, and a phone or a tablet stays lit for an hour.
+`test/sights.mjs` lets it run for 50 minutes and checks that it never goes into the rock, jolts, or gets stuck.
 
 ## Where the numbers come from
 

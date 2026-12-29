@@ -26,7 +26,7 @@ while True:
     try: at = json.loads((docs / 'at.json').read_text())
     except Exception: at = None
     if at is None or at.get('n') == last:
-        if time.time() - t0 > (300 if last is None else 150): print('::error::nothing more after', last); bad += 1; shot('stuck'); break
+        if time.time() - t0 > (300 if last is None else 260): print('::error::nothing more after', last); bad += 1; shot('stuck'); break
         time.sleep(0.1); continue
     if at['n'] == -1: break
     last = at['n']; name = f"{last:02d}-{at['name']}"; shot(name); (docs / f'go-{last}').write_text('')

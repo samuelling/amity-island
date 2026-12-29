@@ -26,7 +26,7 @@
 html,body{margin:0;height:100%;background:#0b1114;color:var(--paper);font:400 15px/1.45 Text,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;opacity:0;transition:opacity 1.4s}
 body.on #c{opacity:1}
-#mode button,#label h1,#name,.head b,#log h2,#shop h2,#about h2,#log h3,#shop h3,#about h3,#wait b,#note,#log .kinds strong,#game .end>b,#log .letter .from{font-family:Head,Impact,system-ui,sans-serif;letter-spacing:.012em!important;word-spacing:.14em}
+#plate b,#mode button,#label h1,#name,.head b,#log h2,#shop h2,#about h2,#log h3,#shop h3,#about h3,#wait b,#note,#log .kinds strong,#game .end>b,#log .letter .from{font-family:Head,Impact,system-ui,sans-serif;letter-spacing:.012em!important;word-spacing:.14em}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--coat);outline-offset:3px}
@@ -109,7 +109,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;background:var(--coat
 /* the tank from above, and what you can do in it */
 .desk{flex:1 0 100%!important;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
 .chart{position:static;opacity:1!important;display:block;cursor:crosshair;touch-action:manipulation;background:var(--paper)}.chart:focus-visible{outline:2px solid var(--coat);outline-offset:2px}
-.tools{display:grid;gap:5px;align-content:stretch}.tools .b{padding:0 4px;font-size:13.5px;text-align:center;min-height:0}
+/* how far along she is with something: a line with its name and a word for it */
+.meter{display:flex;align-items:center;gap:11px;flex:1 0 100%!important;width:100%;min-height:20px;font-size:13.5px;line-height:1.2}.meter b{font-weight:650;min-width:62px}.meter i{flex:1;height:5px;background:rgba(243,245,244,.22);position:relative}.meter i::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v,0)*100%);background:var(--coat)}.meter span{min-width:78px;text-align:right;opacity:.85}
+.hand .meter{font-size:14.5px}.tools{display:grid;gap:5px;align-content:stretch}.tools .b{padding:0 4px;font-size:13.5px;text-align:center;min-height:0}
 .tools .gate[aria-pressed=true]{background:rgba(243,245,244,.15);color:var(--paper);box-shadow:inset 0 -3px 0 var(--coat)}.tools .gate{box-shadow:inset 0 -3px 0 rgba(243,245,244,.35)}
 /* the tank log: the water in figures, who lives here, and what has happened */
 #log h4{margin:15px 0 0;font-size:13.5px;font-weight:650}#log p.fine{font-size:13px;color:#46545a;margin-top:10px}#log ul{list-style:none;margin:0;padding:0}
@@ -186,7 +188,7 @@ body:not(.on) #mega,body[data-sec=adopt] #mega,body[data-sec=feed] #mega,body[da
 
 /* narrower windows: the camera's row moves over, then the mark goes above it */
 @media (max-width:1330px){#views,#hint{left:calc(var(--gap)*2 + var(--col));transform:none}}
-@media (max-width:1100px){#mega{bottom:calc(var(--gap) + 44px)}#hint{display:none}}
+@media (max-width:1100px){#mega{bottom:calc(var(--gap) + 44px)}#plate{bottom:calc(var(--gap) + 86px)}#hint{display:none}}
 /* lower windows: a tighter card, so that the controls still fit */
 @media (max-height:790px) and (min-width:761px){#label{padding:13px 18px 12px}#label h1{--h:26px;margin-bottom:5px}#label p.id br{display:none}#who::after{content:", "}#label .live{margin-top:4px}#gauges{gap:2px;margin-top:6px}.head{padding-top:9px;padding-bottom:9px}#say{margin-bottom:11px}#body{padding-bottom:15px}#label #ask{font-size:16px;margin-bottom:9px}}
 @media (max-height:660px) and (min-width:761px){#mode{top:calc(var(--gap) - 14px)}#dock{top:calc(var(--gap) + 31px);max-height:calc(100dvh - var(--gap) - 41px)}#label .live{min-height:0}.head{padding-top:7px;padding-bottom:7px}.head b{font-size:15px}}
@@ -195,6 +197,12 @@ body:not(.on) #mega,body[data-sec=adopt] #mega,body[data-sec=feed] #mega,body[da
 #tag{left:0;top:0;max-width:230px;padding:7px 11px 7px;background:var(--glass);font-size:13.5px;line-height:1.3;opacity:0;pointer-events:none;box-shadow:inset 3px 0 0 var(--coat);transition:opacity .25s;will-change:transform}
 #tag b{display:block;font-size:14.5px;font-weight:700}
 body.on #tag.show{opacity:1;pointer-events:auto;cursor:pointer}body.on #tag:not(.show){opacity:0}
+/* the tour: what is in the picture, and on to the next */
+#plate{position:fixed;z-index:2;right:var(--gap);bottom:calc(var(--gap) + 44px);max-width:min(420px,36vw);text-align:right;color:var(--paper);text-shadow:0 1px 3px rgba(5,14,20,.7),0 1px 14px rgba(5,14,20,.85);opacity:0;pointer-events:none;transition:opacity .6s}
+#plate b{display:block;font-size:34px;line-height:1.04;letter-spacing:.004em;text-wrap:balance}#plate span{display:block;font-size:17px;line-height:1.36;margin-top:6px;text-wrap:balance}
+#plate button{margin:2px -10px 0 0;min-height:44px;padding:0 10px;font-size:16px;font-weight:600;color:var(--coat);text-shadow:inherit}#plate button:hover{color:#ffd57a}
+body.touring #plate.show{opacity:1}body.touring #plate.show button{pointer-events:auto}body.bare #plate,body:has(#about.open) #plate,body:has(#log.open) #plate,body:has(#shop.open) #plate{opacity:0!important;visibility:hidden}
+body.touring.rest .ui:not(#note):not(#mark):not(#tag),body.touring.rest #label,body.touring.rest #panel{opacity:0;pointer-events:none;transition:opacity .45s}body.touring.rest{cursor:none}
 /* what all this is */
 #about{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(4,14,22,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 #about.open{opacity:1;visibility:visible}
@@ -224,6 +232,7 @@ body.hand.rest::before,body.hand.rest::after,body.hand.rest .ui:not(#note):not(#
 .hand #label .live{margin:0;color:var(--paper);min-height:0}
 .hand #gauges{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:9px;max-width:222px}.hand #gauges div{display:block;font-size:12px;line-height:1.25}.hand #gauges b{font-weight:550}.hand #gauges span{display:none;text-align:left;white-space:normal}
 .hand .bar{height:3px;margin-top:4px;background:rgba(243,245,244,.30)}.hand .bar::after{background:var(--paper)}.hand .low b{color:var(--coat)}.hand .low .bar::after{background:var(--coat)}
+.hand #plate{left:var(--e);right:calc(var(--r) + 100px);bottom:calc(var(--b) + 58px);max-width:430px;text-align:left}.hand #plate b{font-size:27px}.hand #plate span{font-size:15.5px}.hand #plate button{margin:0 0 0 -10px}.hand:not(.shut) #plate{opacity:0!important;visibility:hidden}
 .hand #label.all{right:var(--r)}.hand #label.all p.id{display:block;margin-bottom:5px}.hand #label.all p.id br{display:none}.hand #label.all #who::after{content:", "}.hand #label.all #gauges{max-width:none}.hand #label.all #gauges span{display:block;margin-top:4px;opacity:.9}
 /* top right: what this is, and the rest behind three dots */
 .hand #eye{right:calc(var(--r) - 12px);top:calc(var(--t) - 10px);gap:0;font-size:16px}
@@ -287,7 +296,7 @@ body.pad #game .quit{font-size:19px;height:56px;padding:0 20px}#game .quit{posit
 @media (max-height:500px){#game .num{font-size:44px}#game .sub{top:calc(var(--t,12px) + 50px)}#game .end{bottom:12px;padding:14px 18px}#game .end>b{font-size:36px}#game .dash{width:92px;height:92px;bottom:20px}}
 #log .letter{margin:16px 0 14px;padding:20px 20px 16px;background:#fbf6e8;box-shadow:0 1px 0 #d9d0b8,0 8px 22px -14px rgba(40,32,10,.55);border-radius:2px}#log .letter p{font-size:16.5px;line-height:1.46;margin:0 0 12px;text-wrap:pretty}#log .letter .at{font-size:13px;color:#6a6148;margin-bottom:14px}#log .letter .from{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px;font-weight:700;margin:18px 0 4px}#log .letter .from small{font-size:13px;font-weight:500;color:#6a6148;white-space:nowrap}#log .letter i{display:block}#log .letter svg{display:block;height:auto;max-width:100%}#log .letter path{fill:#2a3338}#log .letters li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 0;cursor:pointer}#log .letters li b{font-size:15px}#log .letters li span{font-size:13px;color:#46545a}#log .letters li small{grid-column:1/-1}#log .recs li{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;padding:11px 0 10px}#log .recs li span{font-size:15px;font-weight:650}#log .recs li b{font-size:24px;font-weight:780;font-variant-numeric:tabular-nums}#log .recs li small{grid-column:1/-1}
 /* a postcard, held up before it is sent */
-body.posting #game,body.posting .ui,body.posting #label,body.posting #panel,body.posting::before,body.posting::after{visibility:hidden}body:has(#log.open) #eye,body:has(#shop.open) #eye{visibility:hidden}body.posting #game .end{pointer-events:none}
+body:has(.film .rep) #note,body:has(.film .rep) #label,body:has(.film .rep) #eye,body:has(.film .rep) #mode,body.posting #game,body.posting .ui,body.posting #label,body.posting #panel,body.posting::before,body.posting::after{visibility:hidden}body:has(#log.open) #eye,body:has(#shop.open) #eye{visibility:hidden}body.posting #game .end{pointer-events:none}
 #post{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:rgba(4,14,22,.72);padding:max(16px,var(--t,16px)) 14px max(16px,var(--b,16px));animation:rise .26s cubic-bezier(.2,.8,.2,1)}#post>div{display:grid;gap:14px;justify-items:center}#post img{display:block;max-width:min(920px,calc(100vw - 28px));max-height:calc(100dvh - 130px);box-shadow:0 20px 60px rgba(0,0,0,.5);transform:rotate(-.8deg)}#post .go_{display:flex;gap:8px}#post .b{min-height:46px;font-size:16px;padding:0 18px}#post .b:not(.q){background:var(--coat)}
 /* a tablet: the same, in the middle */
 @media (min-width:760px) and (min-height:501px){.hand:not([data-sec=adopt]) #panel{left:50%;right:auto;width:600px;transform:translate(-50%,var(--pull,0));padding-left:0;padding-right:0}.hand #label h1{--h:32px}.hand #label p{font-size:16px}.hand #gauges{max-width:300px}.hand #gauges div{font-size:13.5px}.hand #body{max-height:240px}.hand #about{place-items:center}.hand #about>div{padding:32px 36px}}
@@ -297,6 +306,7 @@ body.pad{--t:max(20px,env(safe-area-inset-top));--b:max(16px,env(safe-area-inset
 .pad button{touch-action:manipulation}.pad input,.pad #about,.pad #shop,.pad #log{-webkit-user-select:text;user-select:text}
 .pad .ui,.pad #label,.pad #panel{transition:opacity .45s}
 body.pad.rest .ui:not(#note):not(#mark):not(#tag),body.pad.rest #label,body.pad.rest #panel{opacity:0;pointer-events:none}
+.pad #plate{max-width:520px}.pad #plate b{font-size:42px}.pad #plate span{font-size:20px}.pad #plate button{font-size:19px;min-height:50px}.pad:not(.hand) #plate{bottom:calc(var(--gap) + 86px)}.pad.hand #plate{right:calc(var(--r) + 170px);bottom:calc(var(--b) + 78px)}
 .pad #hint{display:none}.pad #tag{font-size:16px;max-width:290px;padding:10px 15px}.pad #tag b{font-size:17px}
 .pad #log,.pad #shop{zoom:1.15;width:390px;padding:calc(var(--t) + 6px) 22px calc(var(--b) + 30px)}.pad #log .x,.pad #shop .x{top:calc(var(--t) + 2px);right:22px;padding:8px 0 8px 14px}
 .pad #about>div{zoom:1.12;width:min(640px,86vw);max-height:min(760px,calc((100dvh - 60px)/1.12))}
@@ -320,7 +330,7 @@ body.pad:not(.hand){--col:384px;--gap:max(24px,env(safe-area-inset-left))}
 .pad .lab{font-size:15.5px;margin-top:6px}.pad .dial div:first-child{font-size:16px}.pad .ticks{height:30px;font-size:15px}.pad .ticks button{padding:2px 5px 9px}
 .pad input[type=range]{height:38px}.pad input[type=range]::-webkit-slider-thumb{width:18px;height:32px;margin-top:-14.5px}
 .pad .needs li{font-size:16px;padding:9px 0 9px 26px}.pad .ruler span,.pad .prog{font-size:14.5px}.pad .ruler .now{font-size:17px}
-.pad .desk{gap:10px}.pad .tools{gap:7px}.pad .tools .b{min-height:0;font-size:15.5px;padding:0 4px}.pad:not(.hand) .tools .b{min-height:40px}@media (max-height:900px){.pad:not(.hand) .tools{grid-template-columns:1fr 1fr}.pad:not(.hand) .tools .b{min-height:47px;padding:0 2px}}
+.pad .meter{font-size:16px;min-height:24px}.pad .meter b{min-width:76px}.pad .meter i{height:6px}.pad.hand .meter{font-size:18px;min-height:28px}.pad .desk{gap:10px}.pad .tools{gap:7px}.pad .tools .b{min-height:0;font-size:15.5px;padding:0 4px}.pad:not(.hand) .tools .b{min-height:40px}@media (max-height:900px){.pad:not(.hand) .tools{grid-template-columns:1fr 1fr}.pad:not(.hand) .tools .b{min-height:47px;padding:0 2px}}
 .pad:not(.hand) #views{bottom:var(--b);padding:0 6px}.pad:not(.hand) #views span{font-size:15.5px}.pad:not(.hand) #views button{height:50px;padding:0 14px;font-size:16.5px}
 .pad:not(.hand) #eye{top:calc(var(--t) - 10px);right:calc(var(--gap) - 9px);gap:2px;font-size:16.5px}.pad:not(.hand) #eye button{padding:11px 9px;min-height:44px}.pad:not(.hand) #eye button[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--coat)}
 .pad:not(.hand) #mega{bottom:calc(var(--b) + 60px)}.pad:not(.hand)[data-sec=adopt] #mega{bottom:calc(var(--b) + 6px)}
@@ -361,6 +371,7 @@ body.pad.hand::before{height:calc(var(--t) + 190px)}
 <p id="hint" class="ui"></p>
 <div id="eye" class="ui"><button id="what" aria-haspopup="dialog">What?</button><div id="rest"><button id="other"></button><button id="snd" aria-pressed="false">Sound</button><button id="slow" aria-pressed="false">Slow motion</button><button id="dim" aria-pressed="false" hidden>Lights out</button><button id="nud" hidden>Notifications</button><button id="pic">Postcard</button><button id="film" hidden>Welcome film</button><button id="hide">Hide</button></div><button id="more" aria-label="More" aria-expanded="false">More</button></div>
 <div id="tag" class="ui" role="status"><b></b><span></span></div>
+<div id="plate" role="status"><b></b><span></span><button>Next</button></div>
 <a id="mega" class="ui" href="https://megazine.org/" target="_blank" rel="noopener" aria-label="A MEGAzine production">a <b>MEGA<i>zine</i></b> production</a>
 <aside id="shop" class="ui" aria-label="Every number"></aside>
 <div id="about" role="dialog" aria-modal="true" aria-label="What is this?"><div></div></div>
