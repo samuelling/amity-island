@@ -102,14 +102,14 @@ great,virtual pet,aquarium,ocean,reef,seal,sea,fish tank,marine biology,whale,si
 
 ## Notes for review
 
-A screen recording from an iPhone is attached. It starts on the home screen, opens the app, and goes through feeding, play, a lesson, time passing and the views.
+This is an update of an app that is already in the App Store. The tank is larger now, with an island and a reef that changes, and there is a short welcome film.
 
 No sign-in, no purchases, and no server of ours. The whole app is on the device and works in airplane mode. The one thing that travels, and only if it is switched on under "My devices" in the three dots, is the state of the tank, through the owner's own iCloud key-value store, so that an iPhone, an iPad and a Mac show the same shark.
 
 What it is for: a virtual pet and a physics simulation of a white shark, for anyone from about 13 who likes animals, the sea or science. It is the same everywhere: no regional differences, no regulated field, and no material that belongs to somebody else. The animals, the reef, the sounds and the texts were made for this app; the typefaces are under the SIL Open Font License.
 
 To see it quickly:
-1. Open the app, give the shark a name, pick girl or boy and a size, and press the button. "Newborn" is the pet at its smallest; "Grown" can take big prey.
+1. Open the app, give the shark a name, pick girl or boy and a size, and press the button. "Newborn" is the pet at its smallest; "Grown" can take big prey. A cartoon welcome film starts then. "Skip" at the top right ends it.
 2. Tap the water: a mackerel goes in, and she comes for it. "Feed" has the rest of the menu.
 3. "Play", "Learn", "Tank", "Family" and "Growth" are along the bottom. "Play" has "Race" (a thumb steers, Sprint speeds up) and "Big leap" (hold the board, then let go). In "Learn", press "Ring the bell", or pick "Shapes" and "Lower the panels". In "Growth", "Skip a year" shows how time passes, and "I'll be away" hires a cartoon herring who looks after the shark for some days.
 4. The three dots at the top right: notifications, "My devices", sound, "Lights out", "Postcard", and "Open the simulator", which is the other half of the app. There, "Behavior" has the hunt and the leap, "Tank" the waves, gravity and night, and "Body" takes the skin off.
