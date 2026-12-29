@@ -3,11 +3,11 @@
 import fs from 'node:fs'; import { Tank, ROCK, keep } from './lib.mjs'; import { CUE } from '../src/lines.js'; import { Race } from '../src/race.js';
 let bad = 0; const ok = (t, v, s = '') => { console.log(`${v ? 'ok  ' : 'FAIL'}  ${t}${s ? ': ' + s : ''}`); if (!v) bad++; }, hyp = Math.hypot, F = 1 / 60;
 // --- the lines ---
-{ const L = Object.entries(CUE).filter(([, q]) => q.c), src = fs.readFileSync(new URL('../src/tour.js', import.meta.url), 'utf8'), used = [...src.matchAll(/(?:talk|speak|sfx|play)\('(\w+)'/g)].map(m => m[1]);
+{ const L = Object.entries(CUE).filter(([, q]) => q.c), src = fs.readFileSync(new URL('../src/tour.js', import.meta.url), 'utf8'), used = [...src.matchAll(/(?:talk|speak|sfx|play|pop)\('(\w+)'/g)].map(m => m[1]), more = ['right', 'wrong', 'fit', 'sharp'];          // more: picked by what you answer (the film), or by what she has become (care.js)
   ok('every line comes up phrase by phrase', L.every(([, q]) => q.c[0][0] === 0 && q.c.every(([t, s], i) => s && t < q.d && (!i || t > q.c[i - 1][0] + 0.3))), `${L.length} lines, ${L.reduce((n, [, q]) => n + q.d, 0).toFixed(0)} s`);
   ok('her mouth has something to do for as long as she speaks', L.every(([, q]) => Math.abs(q.e.length - q.d * 24) < 2 && /[5-9]/.test(q.e)));
   const A = Object.values(CUE).filter(q => q !== CUE.tune && q !== CUE.bed).sort((a, b) => a.a - b.a); ok('no two sounds lie over each other', A.every((q, i) => !i || q.a > A[i - 1].a + A[i - 1].d + 0.1));
-  ok('whatever the film plays is there', used.every(k => CUE[k]), used.filter(k => !CUE[k]).join(' ')); ok('and whatever is there is played', L.every(([k]) => used.includes(k) || ['right', 'wrong'].includes(k)), L.map(([k]) => k).filter(k => !used.includes(k)).join(' '));
+  ok('whatever the film plays is there', used.every(k => CUE[k]), used.filter(k => !CUE[k]).join(' ')); ok('and whatever is there is played', L.every(([k]) => used.includes(k) || more.includes(k)), L.map(([k]) => k).filter(k => !used.includes(k) && !more.includes(k)).join(' '));
   const plays = src.slice(src.indexOf('const PLAY'), src.indexOf('};', src.indexOf('const PLAY'))), n = k => (plays.match(new RegExp(`\\b${k}: \\[([^\\]]*)\\]`))?.[1].split(',').length) ?? 0; ok('and she has a pose for each phrase', L.every(([k, q]) => ['title', 'inside', 'end'].includes(k) || n(k) === q.c.length), L.filter(([k, q]) => !['title', 'inside', 'end'].includes(k) && n(k) !== q.c.length).map(([k]) => k).join(' ')); }
 // --- the hoops: somebody who only ever holds on, somebody who steers all over the place, and somebody who does nothing ---
 for (const TL of [1.4, 2.5, 4.5]) { const T = [], near = []; for (const hand of [() => [0, 0], i => [Math.sin(i / 50), Math.cos(i / 37)], i => [Math.sign(Math.sin(i / 90)), -0.6]]) {
