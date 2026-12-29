@@ -136,7 +136,7 @@ const SIM = [
 // ---------------- sections and modes ----------------
 const secs = () => care.on ? care.steps : SIM, find = id => secs().find(s => s.id === id), words = s => (typeof s.say === 'function' ? s.say() : s.say) ?? '', retell = () => { const s = find(sec); if (s) put('#say', words(s)); };
 let built = ''; function build() {
-  const L = secs(), k = L.map(s => s.id + s.name).join(); if (k !== built) { built = k; $('#panel').replaceChildren(...L.map(s => el('div', { className: 'sec', id: 'sec-' + s.id }, el('button', { className: 'head', id: 'head-' + s.id, onclick: () => s.id === sec ? fold(!shut) : open(s.id) }, el('b', { textContent: s.name }), el('span'))))); $('#panel').style.setProperty('--rows', Math.ceil(L.length / 2)); }
+  const L = secs(), k = L.map(s => s.id + s.name).join(); if (k !== built) { built = k; $('#panel').replaceChildren(...L.map(s => el('div', { className: 'sec', id: 'sec-' + s.id }, el('button', { className: 'head', id: 'head-' + s.id, onclick: () => s.id === sec && !(shut && sights.on) ? fold(!shut) : open(s.id) }, el('b', { textContent: s.name }), el('span'))))); $('#panel').style.setProperty('--rows', Math.ceil(L.length / 2)); }
   for (const s of L) { const on = s.id === sec, box = $('#sec-' + s.id); box.classList.toggle('open', on); box.firstChild.setAttribute('aria-expanded', on && !shut); if (on && BODY.parentNode !== box) box.append(BODY); } BODY.setAttribute('aria-labelledby', 'head-' + sec); heads();
 }
 // each head says how things stand in its section, open or not
