@@ -20,7 +20,11 @@ HELP = r"""window.T = {
   fed: (f = 0.62, m = 0.8) => { const P = app.care.pet; P.s.gut = 1; P.s.gut = f / P.full; P.s.mind = m; P.s.dull = 0; app.run2(2); },
   // let time run until the best moment: the one with the highest score F within N steps, for as long as GO holds
   best: (f, go = () => true, n = 400) => { let b = -1e9, at = 0, i = 0; const V = []; while (go() && i < n) { const v = f(); V.push(v); if (v > b) { b = v; at = i; } i++; app.run2(1 / 60); } return [b, at, i]; },
-  awake: () => document.body.classList.remove('rest') };"""
+  // where the seals that lie on the island are best seen from: as many as fit, the nearest from half in front, and no rock between. NTH: the next best, from another side
+  seals: (L, nth = 0) => { const { sim, cam } = app, R = sim.rock, cone = innerWidth < innerHeight ? 0.90 : 0.86, out = [], clear = (a, b) => { for (let k = 0.04; k < 0.96; k += 0.03) if (R.d(...a.map((v, i) => v + (b[i] - v) * k)) < 0.05) return false; return true; };
+    for (const s of L) for (const D of [2.6, 3.2, 4]) for (const el of [0.05, 0.12, 0.2]) for (let i = 0; i < 48; i++) { const az = i / 48 * 6.2832, Q = [s.p[0], s.p[1] + 0.25, s.p[2]], e = [Q[0] + D * Math.sin(az) * Math.cos(el), Q[1] + D * Math.sin(el), Q[2] + D * Math.cos(az) * Math.cos(el)]; if (R.d(...e) < 0.6 || e[1] < 0.7) continue; let v = 0, n = 0; for (const q of L) { const t = [q.p[0], q.p[1] + 0.3, q.p[2]], d = t.map((x, j) => x - e[j]), l = Math.hypot(...d), u = d.map(x => x / l), w = Q.map((x, j) => (x - e[j]) / D); if (u[0] * w[0] + u[1] * w[1] + u[2] * w[2] < cone || l < 2.1 || l > 11 || !clear(e, t)) { if (q === s) { v = -9; } continue; } n++; v += (1.2 - Math.abs(-(q.f[0] * u[0] + q.f[2] * u[2]) - 0.45)) * Math.min(1, 3.4 / l); } out.push([v, s, D, el, az, n]); }
+    out.sort((a, b) => b[0] - a[0]); const best = []; for (const o of out) if (best.every(b => Math.abs(Math.sin((b[4] - o[4]) / 2)) > 0.2 || b[1] !== o[1])) best.push(o); const o = best[nth]; cam.focus = [o[1].p[0], o[1].p[1] + 0.25, o[1].p[2]]; cam.cut({ dist: o[2], el: o[3], az: o[4] }); app.run2(0.2); return best.slice(0, 5).map(b => [b[0].toFixed(2), b[2], b[3], b[4].toFixed(2), b[5]].join(' ')).join(' | '); },
+  awake: () => { document.body.classList.remove('rest'); document.head.append(Object.assign(document.createElement('style'), { textContent: '#note{visibility:hidden}' })); }, quiet: () => { document.body.classList.add('rest'); app.care.lay(); app.cam.shift.splice(0, 2, ...app.cam.off); } };"""
 
 SHOTS = json.load(open(os.environ.get('SCENES', os.path.join(here, 'scenes.json'))))
 async def main():
@@ -34,8 +38,8 @@ async def main():
         for k, s in enumerate(SHOTS):
             if pick and k not in pick: continue
             t = time.time(); await g.goto('about:blank'); await g.goto(f"http://localhost:8770/index.html?test=1&plank=256&calm=1&pet=1&dice={s.get('dice', 1)}");      # the same dice every time, so that a good picture can be taken again
-            await g.wait_for_function('window.ready===true||window.fail', timeout=200000); await g.evaluate(HELP); js = s['js'] + ';' + s.get('tall' if tall else 'wide', '')
-            try: said = await g.evaluate("async ([js, w, h]) => { const r = await (0, eval)('(async()=>{const {sim,look,cam,view,life}=app;' + js + '})()'); T.awake(); await document.fonts.ready; await new Promise(q => setTimeout(q, 700)); app.draw(w, h); await new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))); return r === undefined ? '' : String(r); }", [js, W * r, H * r])
+            await g.wait_for_function('window.ready===true||window.fail', timeout=200000); await g.evaluate(HELP); js = s['js'] + ';' + s.get('tall' if tall else 'wide', ''); still = 'T.quiet()' if s.get('still') and not tall else ''          # still: on an iPad, as it looks when nobody has touched it for a while
+            try: said = await g.evaluate("async ([js, w, h]) => { const r = await (0, eval)('(async()=>{const {sim,look,cam,view,life}=app;' + js + '})()'); T.awake(); " + still + "; await document.fonts.ready; await new Promise(q => setTimeout(q, 700)); app.draw(w, h); await new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))); return r === undefined ? '' : String(r); }", [js, W * r, H * r])
             except Exception as e: print(k, s['name'], 'FAILED', str(e)[:400]); continue
             f = os.path.join('/tmp/i' if draft else RAW, f"{dev}-{k}.png"); await g.screenshot(path=f); print(k, s['name'], f'{time.time() - t:.0f} s', said, flush=True)
         print(er[:6]); await b.close()

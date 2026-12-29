@@ -15,9 +15,9 @@ final class TouchTests: XCTestCase {
         XCTFail("\(what): waited \(secs) s, and it is \(app.staticTexts["state"].firstMatch.label)"); return nil
     }
     private func picture(_ name: String) { let a = XCTAttachment(screenshot: app.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a) }
-    // what can be on or off is a switch to iOS
+    // what can be on or off is a switch to iOS, and a word of the row says how it stands with it as well: "Play: a barrel to try"
     private func press(_ name: String, _ secs: Double = 10) {
-        let web = app.webViews, ways = [web.buttons[name].firstMatch, web.switches[name].firstMatch], end = Date() + secs
+        let web = app.webViews, ways = [web.buttons[name].firstMatch, web.switches[name].firstMatch, web.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ": ")).firstMatch], end = Date() + secs
         while Date() < end { for b in ways where b.exists && b.isHittable { b.tap(); return }; usleep(200_000) }
         XCTFail("no button \(name)")
     }
