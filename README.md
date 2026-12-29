@@ -353,7 +353,8 @@ The 48 papers it leans on most are listed on the page itself, under *What?*, eac
 ## Working on it
 
     python3 -m http.server          # then open http://localhost:8000
-    npm test                        # water against theory; swimming, hunting, smell, growth and hunger against field and lab numbers; lessons, toys and foods; whale and tuna; the reef's books; the gulls; the games; what washes in. About half an hour
+    npm test                        # water against theory; swimming, hunting, smell, growth and hunger against field and lab numbers; lessons, toys and foods; whale and tuna; the reef's books; the gulls; the games; what washes in; that she starts in open water, and that no number that runs away reaches her books. About half an hour
+    python3 tools/press.py 15 1 phone     # somebody who presses everything for a quarter of an hour, without a plan; or pad, or web, and any other number for another somebody
     node test/measure.mjs           # every number quoted above
     python3 tools/sculpt.py /tmp/out 0.0010 shark ; python3 tools/skin.py assets ; python3 tools/reef.py assets ; python3 tools/seal.py assets ; python3 tools/fish.py assets ; python3 tools/ground.py assets ; python3 tools/people.py assets ; python3 tools/people.py assets crowd ; python3 tools/gull.py assets ; python3 tools/whale.py assets ; python3 tools/sounds.py assets
     python3 tools/tour.py TAKES assets src       # the voices and the music of the welcome film, from the takes
