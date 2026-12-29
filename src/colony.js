@@ -70,7 +70,7 @@ export class Colony {
     for (let i = this.mine.length - 1; i >= 0; i--) { const s = this.mine[i]; if (s.st === 'gone') { this.mine.splice(i, 1); continue; } s.t += dt; s.nod += dt; if (s.alarm > 0) { s.alarm -= dt; this.wary = 150; } if (s.st === 'held') continue; if (s.st === 'deck' || s.st === 'go') this.ashore(s, dt); else if (s.hop) this.fly(s, dt); else this.afloat(s, dt); }
   }
   // in a tank that has never had any, the first two come in while you are there to see it: soon in an old tank, after some minutes in a new one
-  first(dt) { const W = this.W; if (this.wait || W.s.web.seen.seal !== undefined || W.many('seal') || !W.gate || this.S.n.dead || this.S.parked || this.S.pet?.board || this.E.s.n.fish < 40 || (this.life?.hurry ?? 1) > 1) return; if ((this.seen += dt) > (W.s.t > 2 * 86400 ? 45 : 200)) { this.land(); } }
+  first(dt) { const W = this.W; if (this.wait || W.s.web.seen.seal !== undefined || W.many('seal') || !W.gate || this.S.n.dead || this.S.parked || this.S.pet?.board || this.E.s.n.fish < 40 || (this.life?.hurry ?? 1) > 1) return; if ((this.seen += dt) > (W.s.t > 2 * 86400 ? 45 : 200)) this.bring(); }
   // the first two are on their way in
   bring() { const W = this.W; W.n.seal = 2; W.s.web.stay.seal = W.s.web.day + 50; W.say('seal'); this.gap = 0; this.beat = 0; this.fresh = false; }
   // is this a moment to go in
