@@ -346,7 +346,12 @@ her in it, and with the lightest settings when it happens again within five minu
 the page's side of it. It does seven things a page in Safari cannot. It keeps her books in a file of its own, since what a browser stores for a page may be
 cleared after a week without a visit. It knocks in the hand when she meets the glass, bites or comes down on the water. It hands pictures to the share
 sheet, and keeps the screen lit while you watch. If you ask for them, it books notifications when you put her down. It finds a friend's iPhone beside yours and lets the sharks
-meet, and it opens links with a shark in them. The
+meet, and it opens links with a shark in them.
+
+One page fits three kinds of screen. With a mouse there is a column at the left whose sections open one at a time. On a phone the tank has the screen to itself: her
+name, a row of words, and what a word opens lies over it. An iPad on its side has the column, made for fingers: six words that stay where they are, with how each stands
+under it, and what is open below them. Upright it has the row of words, as wide as the screen. `lay()` in `src/app.js` decides, and the style sheet calls them `hand` and `pad`.
+On anything held in the hand the words fade when nobody touches them. The
 workflow *iPhone app* builds it and goes through every screen on a simulated iPhone and iPad; it is started by hand. What the App Store
 says about it is in `store/LISTING.md`, with the pictures and the script that takes them.
 

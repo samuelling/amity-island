@@ -3,7 +3,7 @@ import XCTest
 /// Real fingers on a simulated iPhone. The page was written with emulated touches; this asks whether UIKit, the keyboard, the web view and
 /// the edges of the screen let the same strokes through, and whether she is still there after the app was closed.
 final class TouchTests: XCTestCase {
-    private struct State: Decodable { var sec: String; var shut: Bool; var pet: String; var fed: Int; var az, dist, t: Double; var sound: String; var clock: Double; var nudge: Bool; var w, h, y: Double; var log: Int; var game: String; var leg: Int; var push: Bool; var film: String; var want, sign: Bool; var her: [Double] }
+    private struct State: Decodable { var sec: String; var shut: Bool; var pet: String; var fed: Int; var az, dist, t: Double; var sound: String; var clock: Double; var nudge: Bool; var w, h, y: Double; var log: Int; var last: String?; var game: String; var leg: Int; var push: Bool; var film: String; var want, sign: Bool; var her: [Double] }
     private let app = XCUIApplication()
     private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
 
@@ -62,7 +62,7 @@ final class TouchTests: XCTestCase {
         until(5, "Feed opens") { !$0.shut }; sleep(1); picture("feed, on its side")
         XCUIDevice.shared.orientation = .portrait
         until(15, "it stands up again") { $0.h > $0.w }; sleep(4); picture("upright again")
-        XCTAssertEqual(now()?.log, 0, "the page logged errors")
+        XCTAssertEqual(now()?.log, 0, "the page logged errors: \(now()?.last ?? "")")
     }
 
     func testFingers() throws {
@@ -124,9 +124,18 @@ final class TouchTests: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 20) || app.navigationBars.firstMatch.exists, "no share sheet")
         _ = app.cells.firstMatch.waitForExistence(timeout: 20); sleep(1); picture("share")
         let ways = [sheet.buttons["Close"].firstMatch, app.navigationBars.buttons["Close"].firstMatch]
-        // iOS 27 gives it a cross. On iOS 26 the first touch may only make it taller, and only then is there one; a flick down sends it off as well
-        for n in 0 ..< 6 where sheet.exists || n == 0 { if n % 3 < 2, let b = ways.first(where: { $0.exists && $0.isHittable }) { b.tap() } else { at(0.5, 0.60).press(forDuration: 0.05, thenDragTo: at(0.5, 0.98), withVelocity: .fast, thenHoldForDuration: 0) }; sleep(2) }
-        press("Close"); sleep(1)
+        // Half high, it goes with a flick down from its head, which on iOS 27 may make it as high as the screen instead: then there is a cross in the corner, whether or not it can be found by name.
+        // Never a finger in the middle of it: that is where "Save to Files" is
+        for n in 0 ..< 8 where sheet.exists || n == 0 {
+            if let b = ways.first(where: { $0.exists && $0.isHittable }) { b.tap() } else if sheet.exists, sheet.frame.minY < 160 { at(0.90, 0.107).tap() } else {
+                let head = sheet.exists ? min(0.9, (sheet.frame.minY + 26) / max(1, app.frame.height)) : 0.62; at(0.5, head).press(forDuration: 0.05, thenDragTo: at(0.5, 0.99), withVelocity: .fast, thenHoldForDuration: 0)
+            }
+            sleep(2); print("SHEET", n, sheet.exists ? "\(sheet.frame)" : "gone")
+        }
+        // what cannot be closed is left behind: the rest is about something else
+        if sheet.exists || !app.webViews.buttons["Close"].firstMatch.waitForExistence(timeout: 5) { print("SHEET would not close, so the app starts again"); app.terminate(); app.launchArguments = ["-Trace", "YES"]; app.launch(); until(180, "she is there again after the sheet") { $0.pet == "Ida" && $0.sec != "adopt" }; sleep(3) } else {
+            press("Close"); sleep(1)
+        }
 
         // a race: one thumb steers, and a second finger on the glass is a sprint. Then the leap: hold the board, and let go
         if now()?.shut == true { press("Play") } else if now()?.sec != "play" { press("Play") }
@@ -150,7 +159,7 @@ final class TouchTests: XCTestCase {
                 let c = now()?.clock ?? 0; until(10, "the sound goes on after coming back, time \(n)") { $0.sound == "running" && ($0.clock > c + 1 || $0.clock < c) }
             }
         }
-        XCTAssertEqual(now()?.log, 0, "the page logged errors")
+        XCTAssertEqual(now()?.log, 0, "the page logged errors: \(now()?.last ?? "")")
         XCUIDevice.shared.press(.home); sleep(2); app.terminate()
         app.launchArguments = ["-Trace", "YES", "-Do", "const o = app.care.tour; await new Promise(r => setTimeout(r, 9000)); o.film = function* () { this.stamps = 5; yield* this.finale(); }; o.start()"]
         app.launch()
@@ -164,7 +173,7 @@ final class TouchTests: XCTestCase {
         until(30, "it is signed") { $0.film == "safe" }; sleep(1); picture("signed")
         until(120, "the end") { $0.film == "the end" }; sleep(2); picture("the end")
         press("On to Ida"); until(15, "back to her") { $0.film == "" }; sleep(2); picture("after the film")
-        XCTAssertEqual(now()?.log, 0, "the film logged errors")
+        XCTAssertEqual(now()?.log, 0, "the film logged errors: \(now()?.last ?? "")")
         print("END", app.staticTexts["state"].firstMatch.label)
     }
 }

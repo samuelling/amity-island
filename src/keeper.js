@@ -15,7 +15,7 @@ export class Keeper {
   get web() { return this.c.eco?.web; } get guests() { return this.c.life().guests; }
   // ---------------- the desk: chart and tools ----------------
   desk() {
-    const c = this.c, { toggle, press, el } = c; this.chart ??= Object.assign(new Chart(this.web, c.eco.rock), { pick: (x, z) => this.at(x, z) }); const small = document.body.classList.contains('hand'), wide = small ? clamp(Math.round(innerHeight * 0.175), 118, 170) : clamp(innerHeight - 640, 140, 190); this.chart.size(wide);
+    const c = this.c, { toggle, press, el } = c; this.chart ??= Object.assign(new Chart(this.web, c.eco.rock), { pick: (x, z) => this.at(x, z) }); const small = document.body.classList.contains('hand'), flat = !small && document.body.classList.contains('pad'), wide = flat ? innerHeight < 900 ? 155 : innerWidth > 1300 ? 258 : 230 : small ? clamp(Math.round(innerHeight * 0.175), 118, Math.min(innerWidth, innerHeight) >= 700 ? 236 : 170) : clamp(innerHeight - 640, 140, 190); this.chart.size(wide);
     const tool = (k, t) => { const b = toggle(t, () => this.tool === k, () => { this.tool = k; c.redo(); }); return b; }, gate = toggle('Sea gate', () => !!this.web.gate, v => { this.web.gate = v; c.snd.happen({ k: 'bonk', v: 2.2, p: [-1.8, -20, -22] }, c.sim); c.note(v ? 'The gate is open. Things can come and go.' : 'The gate is shut. Nobody comes, and nobody leaves.', 3.4); c.save(); c.redo(); }), log = press('Tank log', () => this.log(true), { quiet: true });
     gate.classList.add('gate'); const row = el('div', { className: 'desk' }, this.chart.c, el('div', { className: 'tools' }, tool('look', 'Look'), tool('net', 'Net'), tool('plant', 'Plant kelp'), tool('brush', 'Brush'), gate, log)); this.paint(true); return row;
   }
