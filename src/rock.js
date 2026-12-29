@@ -27,6 +27,11 @@ export class Rock {
   near(x, y, z, r = 1) { let b = -1, bd = 1e9; const P = this.P; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) { const c = this.cells.get(this.key(x + i, y + j, z + k)); if (c) for (const q of c) { const d = (P[q * 3] - x) ** 2 + (P[q * 3 + 1] - y) ** 2 + (P[q * 3 + 2] - z) ** 2; if (d < bd) { bd = d; b = q; } } } return b; }
   // exact enough for small things: height above the flat patch round the nearest point. Hands back the patch's normal in o
   over(x, y, z, o) { const q = this.near(x, y, z); if (q < 0) return 9; const { P, N } = this, j = q * 3; if (o) { o[0] = N[j]; o[1] = N[j + 1]; o[2] = N[j + 2]; } return (x - P[j]) * N[j] + (y - P[j + 1]) * N[j + 1] + (z - P[j + 2]) * N[j + 2]; }
+  // metres from the rock as it is drawn, for an eye that must never get into it. The field above is smooth, and what is drawn stands off it by half a metre in places: so this is the least of three ways to tell, the field, the flat patch at the nearest point, and the mean of all patches near by
+  eye(x, y, z) {
+    const f = this.d(x, y, z); if (f > 1.8 || f < -1.8) return f; const { P, N } = this; let W = 0, S = 0, bd = 1e9, o = f; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const c = this.cells.get(this.key(x + i, y + j, z + k)); if (c) for (const v of c) { const q = v * 3, a = x - P[q], b = y - P[q + 1], e = z - P[q + 2], r = a * a + b * b + e * e; if (r > 3) continue; const s = a * N[q] + b * N[q + 1] + e * N[q + 2]; if (r < bd) { bd = r; o = s; } if (r < 1.96) { const w = (1 - r / 1.96) ** 2; W += w; S += w * s; } } }
+    return Math.min(f, o, W > 0.02 ? S / W : f);
+  }
   // the height of the drawn surface right under or over a place, from the very triangle it lies on; null where the ground is too steep to have one
   on(x, y, z) {
     const { P, idx, count } = this; if (!this.ta) { const at = this.ta = new Uint32Array(count + 1), n = idx.length; for (let i = 0; i < n; i++) at[idx[i] + 1]++; for (let i = 0; i < count; i++) at[i + 1] += at[i]; const f = at.slice(), t = this.tr = new Uint32Array(n); for (let i = 0; i < n; i++) t[f[idx[i]]++] = i / 3 | 0; }

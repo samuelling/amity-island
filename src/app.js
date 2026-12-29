@@ -102,6 +102,7 @@ let placed = ''; function places() {
   if (k !== placed) { placed = k; N.replaceChildren(el('span', { textContent: 'View' }), el('button', { className: 'now', onclick: () => { N.classList.add('up'); stir(); } }), ...L.map(v => { const b = el('button', { textContent: from[v][short], onclick: () => { from[v][2](); N.classList.remove('up'); places(); settle(2); } }); b.dataset.v = v; return b; })); N.hidden = $('#hint').hidden = !L.length; }
   const h = here(), nb = N.querySelector('.now'), nt = from[h]?.[1] ?? 'View'; if (nb && nb.textContent !== nt) { nb.textContent = nt; nb.setAttribute('aria-label', `Seen from: ${nt}. Change`); } for (const b of N.querySelectorAll('button[data-v]')) { const on = String(b.dataset.v === h); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); }
 }
+cam.veil = on => document.body.classList.toggle('blink', on);
 cam.hand = () => { intro = 0; if (sights.on) sights.hand(); else if (care.on) care.hand(); else { dir.stop(); care.follow.hand(); } $('#hint').classList.add('done'); };
 
 // ---------------- the simulator ----------------
