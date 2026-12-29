@@ -22,7 +22,7 @@ const long = [
   { name: 'named', js: `document.getElementById('name').value='Ida';document.getElementById('name').dispatchEvent(new Event('input',{bubbles:true}));` + press('Meet the pup') + till(`app.care.pet`, 5) + rest(9) + pace + tell },
   // the welcome film, which is offered by itself, from beginning to end and in real time. Only what waits for her goes by faster than it can be watched
   { name: 'offer', js: `app.snd.set(true);` + till(`document.querySelector('.film .opt .big')`, 25) + rest(1) + `return document.querySelector('.film').innerText.replace(/\\s+/g,' ')` },
-  { name: 'film', js: press('Start the film') + till(`app.care.tour.reel.buf`, 30) + till(says('title', 2), 60) + rest(1.6) + shot },
+  { name: 'film', js: till(`document.querySelector('.film .opt .big')`, 40) + rest(0.6) + press('Start the film') + till(`app.care.tour.reel.buf`, 30) + till(says('title', 2), 60) + rest(1.6) + shot },
   { name: 'film-hello', js: on + till(says('hello', 2), 40) + rest(0.5) + voice },
   { name: 'film-touch', js: on + till(`app.care.tour.want_&&app.care.tour.line?.i>0`, 40) + rest(1) + words },
   { name: 'film-teeth', js: on + `app.care.tour.want_.help();` + till(says('touched', 1), 30) + rest(1.2) + voice },

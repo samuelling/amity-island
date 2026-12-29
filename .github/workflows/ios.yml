@@ -38,7 +38,7 @@ jobs:
           grep -q "TEST BUILD SUCCEEDED" build.log; du -sh $APP; find $APP/Web -type f | sed "s|$APP/||" | sort | head -100
           node ios/tools/tour.mjs > /tmp/tour.json; node ios/tools/tour.mjs short > /tmp/short.json
       - name: Walk through it
-        timeout-minutes: 40
+        timeout-minutes: 50
         run: python3 ios/tools/walk.py $APP /tmp/tour.json out/iphone 'iPhone 18 Pro' 'iPhone 17 Pro' 'iPhone 16 Pro'
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

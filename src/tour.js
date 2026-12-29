@@ -39,7 +39,7 @@ export class Tour {
   get S() { return this.c.sim; } get still() { return matchMedia('(prefers-reduced-motion:reduce)').matches; } get touch() { return this.c.touch; }
   // ---------------- the offer ----------------
   // to somebody with a first shark, a moment after it has been named. And once to those who had one before there was a film, a little after the page has opened
-  offer(t = 2.6) { if (TEST || this.license || get(ASKED) || this.on) return; this.soon = t; this.knows = t > 3; this.reel.fetch(); }
+  offer(t = 2.6) { if (TEST || this.license || ['yes', 'no'].includes(get(ASKED)) || this.on) return; this.soon = t; this.knows = t > 3; this.reel.fetch(); }
   // why not now, if it cannot be shown
   not() { const c = this.c; return !c.on || !c.pet || c.dead || c.lapse || c.sinking || c.leaving || c.games.on || !!c.family.scene || !!c.dir.on && !c.film; }
   // the card with the offer on it, or with what there is to do for somebody who has a license
@@ -73,14 +73,14 @@ export class Tour {
   praise(k) { this.pop(k, [[k === 'fit' ? 'Good work, me' : 'I’m not sorry', () => this.away(), 1]]); this.color(k === 'fit' ? SUN : BLUE); }
   // ---------------- on and off ----------------
   start() {
-    if (this.on || this.not()) return false; const c = this.c, S = this.S, m = c.mind; this.on = true; this.t = 0; this.w = performance.now(); this.run = null; this.until = null; this.line = null; this.want_ = null; this.got = this.gone = false; this.stamps = 0; this.photo = null; this.strokes = []; this.wrong = false; this.idle = 0; this.lag = 0; this.snap = 0; this.yawn = 0; this.iris = null; this.build(); this.root.classList.add('run'); document.body.classList.add('tour'); keep(ASKED, 'yes');
+    if (this.on || this.not()) return false; const c = this.c, S = this.S, m = c.mind; this.on = true; this.t = 0; this.w = performance.now(); this.run = null; this.until = null; this.line = null; this.want_ = null; this.got = this.gone = false; this.stamps = 0; this.photo = null; this.strokes = []; this.wrong = false; this.idle = 0; this.lag = 0; this.snap = 0; this.yawn = 0; this.iris = null; this.build(); this.root.classList.add('run'); document.body.classList.add('tour'); keep(ASKED, 'on');          // under way: if the page goes away in the middle of it, it is offered once more
     // nothing else going on in the tank meanwhile
     if (c.lit) c.light(false); if (c.dark) c.dim(false); m.toys.clear(); if (m.board) c.desk(null); if (c.seals) c.raftIn(false); c.keeper.log(false); m.idle(); m.only = ''; m.leapt = m.toys.time; if (S.hunt.wild) S.hunt.wild.wait = true; c.others();
     this.reel.load(); this.run = this.film(); return true;
   }
   // it stops here, whichever way it came to that
   stop() {
-    if (!this.on) return; const c = this.c, S = this.S, L = c.life(); this.on = false; this.run = null; this.line = null; this.want_ = null; if (c.games.on) c.games.stop(true); if (c.lit) c.light(false); if (c.mind) { c.mind.only = undefined; c.mind.idle(); } if (L?.gate) L.gate.held = false; if (S.hunt.wild) S.hunt.wild.wait = false; this.reel.end(); this.bright(1); document.body.classList.remove('tour', 'meter'); const r = this.root; this.root = null; r?.classList.add('gone'); setTimeout(() => r?.remove(), 420); c.cam.off = [0, 0]; c.lay(); c.chosen = null; c.beside({ fly: 1.4 }); c.save(); c.others(); c.redo();
+    if (!this.on) return; const c = this.c, S = this.S, L = c.life(); this.on = false; keep(ASKED, 'yes'); this.run = null; this.line = null; this.want_ = null; if (c.games.on) c.games.stop(true); if (c.lit) c.light(false); if (c.mind) { c.mind.only = undefined; c.mind.idle(); } if (L?.gate) L.gate.held = false; if (S.hunt.wild) S.hunt.wild.wait = false; this.reel.end(); this.bright(1); document.body.classList.remove('tour', 'meter'); const r = this.root; this.root = null; r?.classList.add('gone'); setTimeout(() => r?.remove(), 420); c.cam.off = [0, 0]; c.lay(); c.chosen = null; c.beside({ fly: 1.4 }); c.save(); c.others(); c.redo();
   }
   skip() { if (!this.on) return; const had = !!this.license; this.stop(); if (!had) this.c.note('The film is in the menu, if you want it.', 3.4); }
   // ---------------- what there is on the screen ----------------
