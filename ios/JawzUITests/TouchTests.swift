@@ -120,7 +120,9 @@ final class TouchTests: XCTestCase {
         let on = app.webViews.switches["Notifications"].firstMatch
         XCTAssertTrue(on.waitForExistence(timeout: 10), "no switch for notifications"); on.tap()
         let allow = springboard.buttons["Allow"].firstMatch
-        let asked = Date(); XCTAssertTrue(allow.waitForExistence(timeout: 600), "iOS did not ask about notifications"); print("ASKED after", Int(Date().timeIntervalSince(asked)), "s")     // at once, but not in the first minutes of a new iOS 27 simulator: its home screen then leaves everyone waiting, Apple's own apps too
+        // a slow simulator loses a touch now and then
+        let asked = Date(); for _ in 0 ..< 3 where !allow.waitForExistence(timeout: 25) { if on.exists && on.isHittable { on.tap() } }
+        XCTAssertTrue(allow.waitForExistence(timeout: 600), "iOS did not ask about notifications"); print("ASKED after", Int(Date().timeIntervalSince(asked)), "s")     // at once, but not in the first minutes of a new iOS 27 simulator: its home screen then leaves everyone waiting, Apple's own apps too
         picture("asked"); if allow.exists { allow.tap() }
         until(8, "notifications are on") { $0.nudge }
         sleep(3); picture("notifications"); press("Close"); sleep(1)

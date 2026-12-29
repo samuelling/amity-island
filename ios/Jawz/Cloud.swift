@@ -25,6 +25,10 @@ final class Cloud {
     }()
 
     private init() {
+        #if DEBUG
+        // a fresh start in a test is one without a tank from last time in it
+        if UserDefaults.standard.bool(forKey: "Fresh") { UserDefaults.standard.removeObject(forKey: "far"); store.removeObject(forKey: key) }
+        #endif
         NotificationCenter.default.addObserver(self, selector: #selector(changed(_:)), name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: store)
         store.synchronize()
     }
