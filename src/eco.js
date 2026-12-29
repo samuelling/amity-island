@@ -83,7 +83,7 @@ export class Eco {
   cloud(p, v, s, b, kind) { this.mk.push({ p: [...p], o: [...p], v: [...v], s, b, kind, t: 0, k: this.r() }); if (this.mk.length > 90) this.mk.shift(); }
   sink(f) { if (f.kg > 0.12 && !f.kind) { this.land(f.p, f.kg, f.s * 2.2, 'scrap'); return; } this.s.rot += f.kg; if (f.kind) this.s.fert += f.kg * 0.35; this.web.manure(f.p[0], f.p[2], f.kg * (f.kind ? 0.9 : 0.5)); }
   // what she passes while nobody is looking goes the same way
-  waste_(kg) { this.s.rot += kg * 0.6; this.s.fert += kg * 0.4 * 0.35; this.web.strew(kg); }
+  waste_(kg) { if (!(kg > 0)) return; this.s.rot += kg * 0.6; this.s.fert += kg * 0.4 * 0.35; this.web.strew(kg); }
   // ---------------- one step, page open ----------------
   // k: how much faster than usual they move, for a week that goes by in seconds
   step(dt, k = 1) {

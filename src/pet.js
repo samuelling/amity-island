@@ -41,6 +41,15 @@ export const TOYS = ['ball', 'kelp', 'line', 'school', 'waves', 'hoop', 'ice', '
 // dung leaving her, d.kg of it over d.T seconds, from under the root of the tail. True once it is all out
 export function letGo(S, d, dt) { d.t += dt; const k = Math.min(d.kg - d.out, d.kg * dt / d.T); if (k > 0) { d.out += k; d.acc = (d.acc ?? 0) + k; if ((d.n = (d.n ?? 0) - dt) < 0) { d.n = 0.07; const sp = S.sp, i = 28 * 3, R = S.b.Rm, L = S.P.TL, g = 0.055 * L * S.P.girth; S.eco?.dung([sp.p[i] - R[1] * g, sp.p[i + 1] - R[4] * g, sp.p[i + 2] - R[7] * g], d.acc, [sp.v[i] * 0.5, sp.v[i + 1] * 0.5 - 0.08, sp.v[i + 2] * 0.5], L); d.acc = 0; } } return d.t > d.T + 0.1; }
 
+// Her books are numbers, and a number that got lost comes back out of the store as nothing at all. Whatever can be worked out again from the rest is worked out again:
+// no shark is given up over it. False if there is no shark in here
+const num = v => typeof v === 'number' && Number.isFinite(v);
+export function mend(s, now = Date.now()) {
+  if (!s || typeof s !== 'object' || s.v !== 1) return false; const marks = Array.isArray(s.marks) ? s.marks.filter(m => Array.isArray(m) && m.length > 1 && m.every(num)) : []; if (!num(s.L)) s.L = marks.at(-1)?.[1] ?? s.L0; if (!(num(s.L) && s.L > 0.5 && s.L < 8)) return false;
+  const M = massOf(s.L), rest = { gut: 0, gutE: 0, mind: 0.35, come: 0, push: 0, fright: 1, tame: 0, age: 0, start: 0, L0: s.L, born: now, last: now, fed: 0, kg: 0, rang: 0, hoop: 0, dull: 0, bowel: 0, str: 0, aim: 0 }; if (!(num(s.lean) && s.lean > 0)) s.lean = M * (1 - F.liver); if (!(num(s.liver) && s.liver >= 0)) s.liver = M * F.liver; for (const k in rest) if (!num(s[k])) s[k] = rest[k]; if (!num(s.ate)) s.ate = s.age;
+  if (!s.toys || typeof s.toys !== 'object') s.toys = {}; for (const k of TOYS) if (!(Array.isArray(s.toys[k]) && s.toys[k].length === 2 && s.toys[k].every(num))) s.toys[k] = [0, 0]; if (s.spot && !(Array.isArray(s.spot) && s.spot.every(num))) s.spot = null; if (s.sit && !(s.sit.left >= 0)) s.sit = null; if (s.whale && !(s.whale.kg > 0)) s.whale = null; s.marks = marks.length ? marks : [[0, s.L, Math.round(M * 10) / 10]]; s.dead ??= null; s.sit ??= null; return true;
+}
+
 export class Pet {
   constructor(s) { this.s = s; this.diet = new Diet(s); }
   static born(name, sex = 'f', L = F.birth, now = Date.now(), gen = null) { const M = massOf(L), [Lm, k] = F.grow[sex] ?? F.grow.f, age = L < 1.6 ? 0 : Math.log((Lm - F.birth) / Math.max(0.05, Lm - L)) / k * 365 * DAY; return new Pet({ v: 1, name, sex, L, lean: M * (1 - F.liver), liver: M * F.liver, gut: 0, gutE: 0, mind: 0.35, toys: Object.fromEntries(TOYS.map(k => [k, [0, 0]])), come: 0, push: 0, fright: gen ? 1.35 - 0.7 * gen.bold : 1, tame: 0, spot: null, age, start: age, L0: L, born: now, last: now, fed: 0, kg: 0, rang: 0, hoop: 0, keep: false, dull: 0, ate: age, dead: null, bowel: 0, str: 0, aim: 0, sit: null, marks: [[0, L, Math.round(M * 10) / 10]], ...(gen ? { gen } : {}) }); }
@@ -69,7 +78,7 @@ export class Pet {
   eat(kg, e = F.eFish, k = null) { const s = this.s; s.ate = s.age; s.gut += kg; s.gutE += kg * e; s.fed++; s.kg += kg; if (k) this.thrill(0.045 * this.diet.had(k)); }
   // time passes: seconds on your clock, and any extra watts of hard swimming
   live(you, extra = 0) {
-    const s = this.s; if (s.dead) return; let sit = s.keep || !(s.sit?.left > 0) ? null : s.sit; if (sit && sit.left < you - 1e-6) { const a = sit.left; this.live(a, extra); sit.left = 0; this.live(you - a, extra); return; } if (sit) sit.left = Math.max(0, sit.left - you);
+    const s = this.s; if (s.dead || !(you > 0)) return; if (!(extra >= 0)) extra = 0; let sit = s.keep || !(s.sit?.left > 0) ? null : s.sit; if (sit && sit.left < you - 1e-6) { const a = sit.left; this.live(a, extra); sit.left = 0; this.live(you - a, extra); return; } if (sit) sit.left = Math.max(0, sit.left - you);
     const kept = s.keep || !!sit; let left = you * CLOCK; while (left > 1e-9) { const dt = Math.min(left, 1800); left -= dt; s.age += dt; const q = 1 - Math.exp(-dt / F.empty), inn = s.gutE * q * F.used * this.diet.gain, out = (this.rest + extra) * dt / 1e6; s.bowel += s.gut * q * F.dung; if (s.bowel > 0.012 * this.body) { this.passed = (this.passed || 0) + s.bowel - 0.006 * this.body; s.bowel = 0.006 * this.body; } s.gut *= 1 - q; s.gutE *= 1 - q; if (s.gut < 1e-4) s.gut = s.gutE = 0; let net = inn - out; const M = massOf(s.L), r = this.fat;
       { const g_ = s.gen, [L0, k0] = F.grow[s.sex] ?? F.grow.f, Lm = L0 * (g_?.size ?? 1), kg = k0 * (g_?.quick ?? 1), top = massOf(s.L + Math.max(0.01, Lm - s.L) * kg * F.quick * dt / (365 * DAY)) * (1 - F.liver), room = Math.max(0, top - s.lean) * F.eLean, k = clamp(F.liver * F.eLiver / (F.liver * F.eLiver + (1 - F.liver) * F.eLean) + (F.liver - r) * 9, 0.05, 0.95);
         const g = Math.min(room, Math.max(net * (1 - k), room * ss(0.08, 0.125, r) * clamp((14 * DAY - (s.age - s.ate)) / (10 * DAY), 0, 1))); if (g > 0) { s.lean += g / F.eLean; net -= g; } }      // flesh no faster than she can lengthen. Between meals she builds it out of fat she has put by, for a week or two
@@ -91,8 +100,8 @@ export class Pet {
   // learning, one lesson at a time: the surprise is what is learned (Rescorla & Wagner)
   learn(k, got) { const s = this.s; s[k] += got ? 0.27 * (1 - s[k]) : -0.07 * s[k]; }
   place(x, z) { const s = this.s; s.spot = s.spot ? [s.spot[0] + (x - s.spot[0]) * 0.3, s.spot[1] + (z - s.spot[1]) * 0.3] : [x, z]; }
-  save(now = Date.now()) { this.s.last = now; const r = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(7) : v; return JSON.stringify(this.s, r); }
-  static load(t) { try { const s = JSON.parse(t); if (!s || s.v !== 1 || !(s.L > 0.5 && s.L < 8) || !(s.lean > 0) || !(s.liver >= 0)) return null; for (const k of TOYS) s.toys[k] ??= [0, 0]; s.dull ??= 0; s.ate ??= s.age; s.dead ??= null; s.bowel ??= 0; s.hoop ??= 0; s.str ??= 0; s.aim ??= 0; s.sit ??= null; s.gen = s.gen ? whole(s.gen) : { ...fresh(Math.random), ...(({ quick, size, bold, dark, warm, line, mark }) => ({ quick, size, bold, dark, warm, line, mark }))(plain()) }; return new Pet(s); } catch { return null; } }
+  save(now = Date.now()) { mend(this.s, now); this.s.last = now; const r = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(7) : v; return JSON.stringify(this.s, r); }
+  static load(t) { try { const s = JSON.parse(t); if (!mend(s)) return null; s.gen = s.gen ? whole(s.gen) : { ...fresh(Math.random), ...(({ quick, size, bold, dark, warm, line, mark }) => ({ quick, size, bold, dark, warm, line, mark }))(plain()) }; return new Pet(s); } catch { return null; } }
   // she lived on while you were gone. Says what changed
   away(now = Date.now(), run = y => this.live(y)) { const s = this.s, you = clamp((now - s.last) / 1000, 0, 400 * DAY), a = { you, L: s.L, M: this.body, liver: s.liver, full: this.full }, was = s.last; run(you); s.last = now; if (s.dead && !s.dead.at) s.dead.at = was + s.dead.you * 1000; return { ...a, dL: s.L - a.L, dM: this.body - a.M, burnt: a.liver - s.liver, died: !!s.dead }; }
 }

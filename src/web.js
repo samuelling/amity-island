@@ -48,6 +48,7 @@ const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 512) s += Stri
 // the same throw for the same day, however that day is reached: in one go or in small steps
 const dice = (seed, day, salt) => { let h = (seed ^ Math.imul(day | 0, 374761393) ^ Math.imul(salt | 0, 668265263)) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 16, 2246822519); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
 
+const WATER = { nut: 0.25, bloom: 0.12, air: 0.97 };
 export class Web {
   // s: the reef's own books, in which this keeps its page, s.web
   constructor(rock, s) {
@@ -69,7 +70,7 @@ export class Web {
   // the page in the books: read, or begun from what the older books say
   open_() {
     const s = this.s, w = s.web, f = this.f; if (w?.v === 1 && FIELDS.every(k => typeof w.f?.[k] === 'string')) { try { for (const k of FIELDS) { const u = raw(w.f[k]); for (let c = 0; c < G * G; c++) f[k][c] = (u[c] ?? 0) / 255 * TOP[k]; } for (const k of KEYS) if (!(w.n[k] >= 0)) w.n[k] = 0; w.log ??= []; w.seen ??= {}; w.hist ??= ''; this.hist = Array.from(raw(w.hist)); this.past = Array.from(raw(w.past ?? '')); this.sum(); return; } catch { /* begun again below */ } }
-    const seed = Math.random() * 1e9 | 0, q = s.web = { v: 1, seed, day: Math.floor(s.t / 86400), acc: 0, gate: true, w: { nut: 0.25, bloom: 0.12, air: 0.97 }, n: { seven: 0.3, ray: 2.4, lobster: 7, sun: 1, octo: 0, turtle: 0, mola: 0, jelly: 3, pilot: 0, remora: 0, leop: 0, horn: 0, seal: 0 }, stay: {}, school: 0.8, f: {}, log: [], seen: {}, hist: '' }; this.hist = []; this.past = [];
+    const seed = Math.random() * 1e9 | 0, q = s.web = { v: 1, seed, day: Math.floor(s.t / 86400), acc: 0, gate: true, w: { ...WATER }, n: { seven: 0.3, ray: 2.4, lobster: 7, sun: 1, octo: 0, turtle: 0, mola: 0, jelly: 3, pilot: 0, remora: 0, leop: 0, horn: 0, seal: 0 }, stay: {}, school: 0.8, f: {}, log: [], seen: {}, hist: '' }; this.hist = []; this.past = [];
     for (const c of this.on) { const [x, z] = this.mid(c), u = 0.5 + 0.28 * Math.sin(x * 0.21 + z * 0.13 + seed) + 0.28 * Math.sin(z * 0.27 - x * 0.09 + seed * 0.7), m = v => clamp(v * (0.45 + 1.1 * u), 0.02, 1); f.kelp[c] = m(s.kelp) * this.kin[c]; f.turf[c] = m(s.turf); f.coral[c] = m(s.coral); f.slime[c] = 0.02; } let S = 0; for (const c of this.on) S += this.a[c] = this.kin[c] * (0.2 + f.kelp[c]); for (const c of this.on) f.urchin[c] = s.n.urchin * this.a[c] / S; this.sum(); void q;
   }
   pack() { const w = this.s.web; for (const k of FIELDS) { const u = new Uint8Array(G * G); for (let c = 0; c < G * G; c++) u[c] = Math.round(clamp(this.f[k][c] / TOP[k], 0, 1) * 255); w.f[k] = b64(u); } w.hist = b64(Uint8Array.from(this.hist)); w.past = b64(Uint8Array.from(this.past)); this.garden.pack(); return w; }
@@ -101,7 +102,7 @@ export class Web {
 
   // ---------------- time ----------------
   // d: days of the tank's. rot, fert: kilograms that have gone into the water in that time. e: what the reef's own books need to know
-  live(d, rot = 0, fert = 0) { const w = this.s.web, q = w.w, k = 1 / this.scale; q.nut += (rot * 1.15 + fert * 0.9) * k; w.acc += d; while (w.acc >= 0.25 - 1e-9) { w.acc -= 0.25; this.step(0.25); const day = Math.floor(this.s.t / 86400 - w.acc + 1e-6); if (day > w.day) { w.day = Math.max(w.day + 1, day - 3); this.dawn(w.day); } } }
+  live(d, rot = 0, fert = 0) { const w = this.s.web, q = w.w, k = 1 / this.scale; if (!(rot + fert < 1e6)) rot = fert = 0; for (const j in WATER) if (!Number.isFinite(q[j])) q[j] = WATER[j]; q.nut += (rot * 1.15 + fert * 0.9) * k; w.acc += d; while (w.acc >= 0.25 - 1e-9) { w.acc -= 0.25; this.step(0.25); const day = Math.floor(this.s.t / 86400 - w.acc + 1e-6); if (day > w.day) { w.day = Math.max(w.day + 1, day - 3); this.dawn(w.day); } } }
   step(d) {
     const { f, s, on, a, du, guard } = this, w = s.web, n = w.n, q = w.w, r = this.rule, { sun, warm, rise } = this.climate(), gate = w.gate ? 1 : 0, U = s.n.urchin, green = q.bloom;
     // --- the water ---
