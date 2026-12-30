@@ -3,6 +3,8 @@
 // brace for it. Quiet days bring it down again, a step at a time, the slower the higher it was, and people remember: a second round begins one step up.
 // Everything that counts is worked out here, in the books and without a picture, so that test/town.mjs can run whole careers through it. What comes on the water is in boats.js.
 // The law in it is real: white sharks have been protected in Massachusetts since 2005, and attracting or catching one has taken a special permit there since 2015 (Division of Marine Fisheries).
+import { OUT } from './outlines.js';
+import { fresh } from './taste.js';
 const DAY = 864e5, clamp = (x, a, b) => x < a ? a : x > b ? b : x, { min, max, random, floor, round } = Math, any = L => L[random() * L.length | 0];
 // at: how much ill feeling it takes. eases: how much of it a quiet day of yours takes away at that step
 export const STEPS = [
@@ -32,7 +34,7 @@ export class Books {
   calm(d) { const s = this.s; s.heat = max(0, s.heat - d); }
   // time goes by. o: { shut, kelp, dive, might } as in cover(). Returns 'fell' when it has come down a step
   age(now = Date.now(), o = {}) {
-    const s = this.s, d = clamp((now - (s.t || now)) / DAY, 0, 60); s.t = now; if (d <= 0 || !s.step) return ''; const quiet = clamp((now - s.last) / DAY - 0.25, 0, d), law = s.law > now; if (s.step === 5 && !s.hunt) s.danger = min(TOP, s.danger + 27 * d * cover({ ...o, law })); else if (s.step < 5) s.danger = max(0, s.danger - 25 * d);
+    const s = this.s, d = clamp((now - (s.t || now)) / DAY, 0, 60); s.t = now; if (d <= 0 || !s.step) return ''; const quiet = clamp((now - s.last) / DAY - 0.25, 0, d), law = s.law > now; if (s.step === 5 && !s.hunt) s.danger = min(TOP, s.danger + 22 * d * cover({ ...o, law })); else if (s.step < 5) s.danger = max(0, s.danger - 25 * d);
     // step by step, each at its own pace. Nobody forgets everything in one go while they still sit in a meeting: at most two steps come off at once
     let left = quiet * (o.shut ? 1.3 : 1) * (law ? 1.2 : 1) * (s.tag ? 0.85 : 1), k = s.step, fell = ''; while (left > 1e-6 && k > 0) { const floor_ = k > 1 ? STEPS[k].at - 5 : 0, need = max(0, s.heat - floor_) / STEPS[k].eases; if (need > left) { s.heat -= left * STEPS[k].eases; break; } s.heat = floor_; left -= need; k--; fell = 'fell'; if (s.step - k >= 2) break; } if (fell) { s.step = k; if (k < 5) s.way = null; if (!k) { s.rounds++; s.heat = 0; s.n = 0; s.tag = 0; s.danger = 0; s.price = 0; s.owed.length = 0; } } return fell;
   }
@@ -62,12 +64,17 @@ export class Town {
   save() { this.c.save(); this.c.keepReef?.(); }
   // ---------------- what happens ----------------
   // she has had hold of somebody. What the town says to it comes after what Miss Herring says to it
-  bitten(a, n) { const s = this.s; if (!s) return; this.b.bitten(a.w.name, n, Date.now(), a.by === 'you'); s.name = this.c.name; this.wait = Math.max(this.wait, 26); this.save(); this.c.redo(); }
+  bitten(a, n) { const s = this.s, c = this.c, p = c.pet; if (!s || !p) return; this.b.bitten(a.w.name, n, Date.now(), a.by === 'you'); s.name = c.name; s.k = c.family.known(p).id; if (n > 2) s.fame = { name: c.name, id: s.k, n, L: +p.s.L.toFixed(2) }; this.wait = Math.max(this.wait, 26); if (!s.slip) s.slip = Date.now() - 5 * 3600e3; this.save(); c.redo(); }
+  // somebody else is yours now. The town was after the last one; but it knows the family, and perhaps it is in the family
+  heir(p) { const c = this.c, s = this.s, id = c.family.known(p).id; if (s.step && s.k !== undefined && s.k !== id) { Object.assign(s, { step: 0, heat: 0, danger: 0, n: 0, tag: 0, way: null, price: 0, hunt: null, rounds: max(1, s.rounds), owed: [] }); this.save(); c.redo(); } if (!s.fame || s.fame.id === id || p.s.men || !this.of(id, s.fame.id)) return; s.rounds = max(1, s.rounds); p.s.men = { ...fresh(), E: 0.30 }; c.save(); c.note(`The town remembers ${s.fame.name}. ${c.name} has the same smile.`, 7); }
+  of(id, from) { const L = new Map(this.c.family.s.line.map(e => [e.id, e])), Q = [id], had = new Set(); while (Q.length) { const e = L.get(Q.pop()); if (!e || had.has(e.id)) continue; had.add(e.id); for (const k of [e.mum, e.dad]) { if (k === from) return true; if (k !== undefined) Q.push(k); } } return false; }
+  // seconds until they have found her, if nothing is done about it
+  get until() { const s = this.s; if (s?.step !== 5) return null; if (s.danger >= TOP) return 900; return (TOP - s.danger) / (22 * cover({ ...this.prep, law: s.law > Date.now() })) * 86400; }
   stir(d, text) { const s = this.s; if (!s?.step) return; this.b.stir(d); this.wait = Math.max(this.wait, 9); if (text) this.c.note(text, 5.5); this.save(); this.c.redo(); }
-  get quiet() { const c = this.c, k = c.bathers.scene?.k; return c.on && !!c.pet && !c.dead && !document.hidden && !c.lapse && !c.games.on && !c.tour.on && !c.tour.root && !c.below.on && !c.ask.on && !c.journey.away && !c.family.scene && !c.board?.up && !(k && k !== 'watch') && !c.fleet?.act && !document.querySelector('#about.open,#log.open,#shop.open'); }
+  get quiet() { const c = this.c, k = c.bathers.scene?.k; return c.on && !!c.pet && !c.dead && !document.hidden && !c.lapse && !c.games.on && !c.tour.on && !c.tour.root && !c.below.on && !c.ask.on && !c.journey.away && !c.family.scene && !c.board?.up && !(k && k !== 'watch') && !c.fleet?.act && !c.hunted?.on && !document.querySelector('#about.open,#log.open,#shop.open'); }
   step(dt) {
-    const c = this.c, s = this.s; if (!s || !c.on) return; if (this.wait > 0) this.wait -= dt; if ((this.t -= dt) > 0) return; this.t = 1.2; const was = s.step, fell = c.dead ? '' : this.b.age(Date.now(), this.prep); if (fell) { c.eco.web.say(s.step ? 'eased' : 'calmed'); this.say_ = s.step ? 'calm' : 'calm0'; this.save(); c.redo(); } if (!s.step && !this.say_ && !(this.b.due > 0)) return; if (!this.quiet || this.wait > 0) return;
-    if (s.step === 5 && s.danger >= TOP && !s.hunt?.over) { this.now(); return; }
+    const c = this.c, s = this.s; this.engine(dt); if (!s || !c.on || c.hunted.on) return; if (this.wait > 0) this.wait -= dt; if ((this.t -= dt) > 0) return; this.t = 1.2; const was = s.step, fell = c.dead ? '' : this.b.age(Date.now(), this.prep); if (c.pet && this.pet_ !== c.pet && !c.dead) { this.pet_ = c.pet; this.heir(c.pet); } if (fell) { c.eco.web.say(s.step ? 'eased' : 'calmed'); this.say_ = s.step ? 'calm' : 'calm0'; this.save(); c.redo(); } if (!s.step && !this.say_ && !(this.b.due > 0)) return; if (!this.quiet || this.wait > 0) return;
+    if (s.step === 5 && s.danger >= TOP) { this.now(); return; } if (this.film > 0) { if ((this.film -= 1.2) <= 0) { this.film = 0; s.did.film = 1; if (!c.tour.situation()) this.film = 5; } return; }
     if (this.say_) { const k = this.say_; this.say_ = null; c.tour.grave(k, 1, [[k === 'calm0' ? 'Let’s not' : 'Peace', () => c.tour.away(), 1]]); return; }
     if (this.b.due > s.step) { this.bulletin(s.step + 1); return; } void was; this.slip();
   }
@@ -127,7 +134,7 @@ export class Town {
     if (s.step === 4) { const w = watch(), h = new Date().getHours(), T = el('table', { className: 'watch' }), row = (a, b) => el('tr', {}, el('th', { textContent: a }), el('td', { textContent: b })); T.append(...WATCH.map(m => row(`:${String(m).padStart(2, '0')}`, `to :${String((m + STAY) % 60).padStart(2, '0')}, every hour`))); void w; void h; out.push(H('Coast Guard. You did not get this from me'), T); }
     if (s.price) out.push(this.poster()); out.push(press('What the law says', () => c.keeper.log(true, 'law'), { quiet: true })); return out;
   }
-  poster() { const c = this.c, s = this.s, e = c.el('figure', { className: 'wanted' }); e.append(c.el('b', { textContent: 'Wanted' }), c.el('i', { innerHTML: this.pic ?? '' }), c.el('strong', { textContent: c.name }), c.el('span', { textContent: `${c.pet.s.L.toFixed(1)} meters, white underneath. No personality. $${s.price.toLocaleString('en-US')}` })); return e; }
+  poster() { const c = this.c, s = this.s, e = c.el('figure', { className: 'wanted' }); e.append(c.el('b', { textContent: 'Wanted' }), c.el('i', { innerHTML: `<svg viewBox="-3 -3 ${OUT.side.w + 6} ${OUT.side.h + 6}" aria-hidden="true"><path d="${OUT.side.d}"/></svg>` }), c.el('strong', { textContent: c.name }), c.el('span', { textContent: `${c.pet.s.L.toFixed(1)} meters, white underneath. No personality. $${s.price.toLocaleString('en-US')}` })); return e; }
   // the law, as it is, and what it comes to in here
   law(B, P, H) { const c = this.c; B.append(H('What the law says'), P('White sharks have been protected in Massachusetts since 2005, and in United States waters of the Atlantic since 1997. They may not be fished for, kept or killed.'), P('Since 2015 it has taken a special permit there to attract one, to catch one, or to put a tag on one. Attracting means bait, chum, and decoys.'), P(`So the town may not touch ${c.name}, the state has to fill in a form before it does, and the only clear offense so far is your bucket.`), P('From the regulations of the Massachusetts Division of Marine Fisheries. The town, the forms and the bucket are ours.', 'fine')); }
 }

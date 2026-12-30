@@ -95,6 +95,8 @@ export class Sound {
       case 'bonk': if (e.thing === 'barrel') { both('drum', { far: 18, v: clamp(e.v / 2, 0.2, 0.9), rate: clamp(1.25 - 0.1 * T, 0.7, 1.15) }); break; } if (e.thing === 'crate') { both('clack', { far: 16, v: clamp(e.v / 2, 0.2, 0.9), rate: 0.5 }); break; } S('bonk', { far: 12, v: clamp(e.v / 2, 0.15, 1), sea: true }); if (p[1] > -2) S('plop', { far: 12, v: 0.3 * clamp(e.v / 2, 0.2, 1) }); break;
       case 'creak': both('boards', { far: 18, v: 0.55 * clamp(e.v, 0.6, 1.4), take: Math.random() < 0.5 ? 0 : 1 }); break;
       case 'burst': both('boards', { far: 40, v: 1, take: 2 }); both('splash', { far: 34, v: clamp(0.35 + 0.2 * (e.v ?? 1), 0.4, 1), rate: 1.15 }); break;
+      case 'smash': both('boards', { far: 36, v: 0.95, take: 2, rate: 1.08 }); both('splash', { far: 30, v: 0.8, rate: 1.1 }); break;
+      case 'bang': both('boom', { far: 110, v: 1, rate: 2.7 }); both('clack', { far: 70, v: 1, rate: 0.5 }); break;
       case 'pop': both('splash', { far: 30, v: clamp(0.25 * e.v, 0.2, 0.9), rate: clamp(1.35 - 0.4 * (e.size ?? 0.5), 0.8, 1.4) }); if (e.thing === 'barrel') both('drum', { far: 20, v: clamp(0.2 * e.v, 0.15, 0.6), at: 0.05, rate: clamp(1.25 - 0.1 * T, 0.7, 1.15) }); S('bubbles', { far: 14, v: 0.5 }); break;
       case 'squeak': both(e.out ? 'squish' : 'squeak', { far: 14, v: 0.55 * (e.v ?? 1), rate: 0.95 + 0.1 * Math.random() }); break;
       case 'plip': S('plop', { far: 8, v: 0.22 * clamp(e.v, 0.4, 2), rate: 1.45 }); break;

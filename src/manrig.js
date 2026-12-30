@@ -83,4 +83,4 @@ export const ACTS = {
   // nobody in it: how clothes lie on the water
   limp: (t, sd = 0) => { const s = sin(t * 0.9 + sd * 6), w = sin(t * 0.6 + sd); return pose({ b: [0.10 * s, 0, 0], F: both((g, i) => [0.10 * sin(t * 0.7 + i * 2 + sd), -0.72 + 0.05 * w, g * (0.20 + 0.05 * s)]), K: both(g => [1, 0, g]), a: [0.6, 0.6] }); },
   // sitting on a thwart or a bucket
-  seat: (t, sd = 0) => { const s = sin(t * 0.7 + sd * 8); return pose({ b: [0.18, 0, 0], c: [0.16 + 0.015 * sin(t * 1.4), 0.02 * s, 0.06 * s], n: -0.06, h: [0, 0.35 * sin(t * 0.33 + sd * 4), 0], H: both(g => [0.36, -0.36, -g * 0.02]), E: both(g => [-0.2, -0.6, g]), g: [0.5, 0.5], F: both(g => [0.42, -0.40, g * 0.06]), K: both(g => [0.5, 1, g * 0.1]), a: [0, 0] }); } };
+  seat: (t, sd = 0, low = 0.40) => { const s = sin(t * 0.7 + sd * 8); return pose({ b: [0.18, 0, 0], c: [0.16 + 0.015 * sin(t * 1.4), 0.02 * s, 0.06 * s], n: -0.06, h: [0, 0.35 * sin(t * 0.33 + sd * 4), 0], H: both(g => [0.36, -0.36, -g * 0.02]), E: both(g => [-0.2, -0.6, g]), g: [0.5, 0.5], F: both(g => [0.42 + (0.40 - low) * 0.9, -low, g * 0.06]), K: both(g => [0.5, 1, g * 0.1]), a: [0, 0] }); } };

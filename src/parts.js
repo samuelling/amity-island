@@ -1,0 +1,6 @@
+// Boats, boards, hats and the like, worked out beforehand (tools/boats.mjs) so that nobody has to wait for them: one file with many small shapes in it, fetched when the first person or the first boat turns up.
+import { loadText, unpack, readMesh } from './mesh.js';
+let got = null;
+export const parts = base => got ??= loadText(`${base}/boats.mesh.txt`).then(unpack).then(b => { const M = new Map(), V = new DataView(b.buffer, b.byteOffset); let o = 4; for (let i = V.getUint32(0, true); i > 0; i--) { const l = V.getUint32(o, true), k = new TextDecoder().decode(b.subarray(o + 4, o + 4 + l)).trim(), n = V.getUint32(o + 4 + l, true); o += 8 + l; M.set(k, readMesh(b.slice(o, o + n))); o += n; } return M; }).catch(e => { console.warn('no parts', e); got = null; return new Map(); });
+// one of them, ready to be drawn: out of the file, or worked out here after all
+export const piece = (G, M, k, make) => { const d = M?.get(k); if (d) { M.delete(k); return G.mesh([{ data: d.pos, size: 3 }, { data: d.nor, size: 3 }, { data: d.col, size: 4 }], d.idx.length && d.pos.length / 3 < 65536 ? new Uint16Array(d.idx) : d.idx); } const q = make().done(); return G.mesh([{ data: q.p, size: 3 }, { data: q.n, size: 3 }, { data: q.c, size: 4 }], q.i); };

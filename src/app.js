@@ -138,7 +138,7 @@ const SIM = [
 // ---------------- sections and modes ----------------
 const secs = () => care.on ? care.steps : SIM, find = id => secs().find(s => s.id === id), words = s => (typeof s.say === 'function' ? s.say() : s.say) ?? '', retell = () => { const s = find(sec); if (s) put('#say', words(s)); };
 let built = ''; function build() {
-  const L = secs(), k = L.map(s => s.id + s.name).join(); if (k !== built) { built = k; $('#panel').replaceChildren(...L.map(s => el('div', { className: 'sec', id: 'sec-' + s.id }, el('button', { className: 'head', id: 'head-' + s.id, onclick: () => s.id === sec && !(shut && sights.on) ? fold(!shut) : open(s.id) }, el('b', { textContent: s.name }), el('span'))))); $('#panel').style.setProperty('--rows', Math.ceil(L.length / 2)); }
+  const L = secs(), k = L.map(s => s.id + s.name).join(); if (k !== built) { built = k; $('#panel').replaceChildren(...L.map(s => el('div', { className: 'sec', id: 'sec-' + s.id }, el('button', { className: 'head', id: 'head-' + s.id, onclick: () => s.id === sec && !(shut && sights.on) ? fold(!shut) : open(s.id) }, el('b', { textContent: s.name }), el('span'))))); $('#panel').style.setProperty('--rows', Math.ceil(L.length / 2)); $('#panel').classList.toggle('many', L.length > 6); }
   for (const s of L) { const on = s.id === sec, box = $('#sec-' + s.id); box.classList.toggle('open', on); box.firstChild.setAttribute('aria-expanded', on && !shut); if (on && BODY.parentNode !== box) box.append(BODY); } BODY.setAttribute('aria-labelledby', 'head-' + sec); heads();
 }
 // each head says how things stand in its section, open or not
@@ -267,7 +267,7 @@ $('#pic').onclick = () => { still(); canvas.toBlob(b => card(b, care.on && care.
 function lay() {
   const w = innerWidth, h = innerHeight, big = touch && Math.min(w, h) >= 700, want = (touch || w <= 760) && !(big && w > h); if (big !== pad) { pad = big; document.body.classList.toggle('pad', pad); } if (want !== handy) { handy = want; document.body.classList.toggle('hand', handy); document.body.classList.remove('rest'); if (built) { if (handy) shut = sec !== 'adopt' && sec !== 'gone'; else shut = false; document.body.classList.toggle('shut', shut); build(); if (sec === 'learn') fill(); } }
   const drawer = $('#shop').classList.contains('open') || $('#log')?.classList.contains('open') ? pad ? 448 : 390 : 0, bare = document.body.classList.contains('bare') || (pad || sights.on) && !want && document.body.classList.contains('rest'), P = $('#panel').getBoundingClientRect(); document.body.style.setProperty('--drawer', drawer + 'px');
-  if (care?.tour.on) return; if (care?.games.on) { cam.off = [0, 0]; return; } if (!handy) { cam.off = bare ? [0, 0] : [clamp((P.right + 10 - drawer) / w, -0.24, 0.45), 0.02]; return; }
+  if (care?.tour.on || care?.hunted?.on) return; if (care?.games.on) { cam.off = [0, 0]; return; } if (!handy) { cam.off = bare ? [0, 0] : [clamp((P.right + 10 - drawer) / w, -0.24, 0.45), 0.02]; return; }
   document.body.style.setProperty('--ph', Math.round(P.height) + 'px'); if (sec === 'adopt') { const D = $('#dock').getBoundingClientRect(); cam.off = h < 500 ? [clamp(D.right / w, 0, 0.5), 0] : [0, -clamp(D.bottom / h, 0, 0.42)]; } else if (shut || bare) cam.off = [0, 0.03]; else cam.off = h < 500 ? [clamp(P.right / w * 0.82, 0, 0.5), 0.02] : [0, clamp(P.height / h, 0, 0.34)];
 } addEventListener('resize', lay); new ResizeObserver(() => requestAnimationFrame(lay)).observe($('#panel'));
 
