@@ -21,6 +21,9 @@ export const PAPERS = [
     ['Martin 2005', doi + '10.1017/S002531540501218X', 'how attacks on seals go at Seal Island, and how many succeed'],
     ['Hammerschlag 2006', doi + '10.1007/s10641-006-9038-z', 'where and when they are made'],
     ['Tricas & McCosker 1984', 'https://www.biodiversitylibrary.org/part/52916', 'the bite, timed on film'],
+    ['Tricas 1985', 'https://archive.org/details/memoirsofsouther9198sout', 'how her head bends up on the neck when she bites, and how long each part of it takes'],
+    ['Nisa-Castro-Neto 2026', doi + '10.1071/wr26042', 'how long the row of upper teeth is for a shark of her size'],
+    ['Mueller 2026', doi + '10.1071/wr25072', 'cameras worn by 42 white sharks, which saw them gape slowly at nothing'],
     ['Wroe 2008', doi + '10.1111/j.1469-7998.2008.00494.x', 'how hard she can bite'],
     ['Fallows 2013', doi + '10.1371/journal.pone.0060797', 'what white sharks do at a dead whale']]],
   ['Food, fat and growth', [

@@ -325,7 +325,14 @@ total internal reflection off the side walls and the underside of the surface, p
 critical angle, absorption that takes the reds first, which is why blood looks red near the surface and dark green below. Sunlight is bent through the
 moving surface and gathered into the bright net on the sand; the same map lights the shafts and her back, and she and the raft cast shadows through it. The water scatters light as well, so the net on the rock and the edges of shadows soften with depth. One liberty is taken: seen from inside, a wall more than some 11 m off is not drawn, and the sea seems to go on. Raw WebGL2, no libraries.
 
-**Her jaws** (`src/jaws.js`). A linkage of braincase, upper and lower jaw, timed from film (Tricas & McCosker 1984). When she closes on nothing the snout comes down sooner than it does over prey, which is a guess. While she holds something, they shut only as far as it lets them: teeth in, gums bare, snout up.
+**Her jaws** (`src/jaws.js`, `tools/sculpt.py`, `src/skin.js`). A linkage of braincase, upper and lower jaw, timed from film (Tricas & McCosker 1984; Tricas 1985). A bite goes in this order. The head bends up on the
+neck, just behind the skull, while the lower jaw drops, until the two jaws stand at about a right angle. Then the upper jaw swings down and out from under the lip by 2% of her length, and the red flesh above the gum
+shows, as it does in photographs of sharks at a dead whale (Fallows 2013, Fig. 4). The lower jaw comes up to meet it, and the snout comes down last. On small food she sometimes drops the lower jaw and does no more.
+Where the eye, the nostril, the lips and the jaw joint sit was measured on the film study's drawings, on photographs and on a pup that was measured part by part (Kabasakal & Bayri 2021), and the row of teeth on jaws
+from Brazil (Nisa-Castro-Neto 2026). Behind the lips there is a sheet of gums, palate and throat with the inner openings of the gills, and rows of teeth in waiting. The skin parts at the corner of her mouth the way any sheet
+does at the end of a slit, so the corner is round when she opens wide. When she closes on nothing the snout comes down sooner than it does over prey, which is a guess. While she holds something, the jaws shut only
+as far as it lets them: teeth in, gums bare, snout up. Now and then she opens her mouth slowly with nothing in front of it. That is what cameras worn by 42 white sharks recorded most often, and nobody knows what it is for
+(Mueller 2026, abstract read).
 
 **The camera** (`src/director.js`). Under her while she stalks, at the surface for the strike, below again for what follows. Drag the picture, or pick another view, and it lets go. `src/follow.js` is the one that keeps her company.
 
@@ -347,7 +354,7 @@ Every parameter in `src/params.js` carries a tag, shown under Workshop, Every nu
 | F | fitted here, once |
 | G | guess, no data found |
 
-The 48 papers it leans on most are listed on the page itself, under *What?*, each with its link (`src/papers.js`).
+The 51 papers it leans on most are listed on the page itself, under *What?*, each with its link (`src/papers.js`).
 
 ## Known limits
 
@@ -355,6 +362,7 @@ The 48 papers it leans on most are listed on the page itself, under *What?*, eac
 - The reef's numbers are rough figures for such animals, set so that it thins and thickens over weeks. Strawberry anemones are drawn several times life size. Of the papers on
   the reef, Hammerschlag 2025 was read in full and the others as abstracts; the same goes for those on mating and birth.
 - Mating is staged from what is known of sharks in general and from the scars. Hardly anybody has seen white sharks do it.
+- The colors and folds behind her lips follow a handful of photographs. How far the ligament lets the upper jaw out, how fast the closing muscle brings the lower jaw up at sizes nobody filmed, and how often she gapes are guesses.
 - What a white shark can learn, how many she can tell apart and how faint a pattern she sees are borrowed from small sharks. Fuss 2014 and Daniel 2020 were read as abstracts only.
 - Nobody has measured what a white shark's dung does for a reef, or how fast a white shark's body is eaten in shallow water.
 - Much of the hunt and most of the search for scent rests on guesses or on other species. The tags say which.
