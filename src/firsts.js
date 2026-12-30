@@ -94,6 +94,7 @@ import { pull } from './hatch.js';
 import { out } from './journey.js';
 import { FEEL, feel } from './sense.js';
 import { REST, rest } from './rest.js';
+import { TRICK } from './tricks.js';
 // ---------------- what is seen of it ----------------
 const beat = (c, a, at, f) => { if (a.t > at && !(a.done ??= new Set()).has(at)) { a.done.add(at); f(); } };
 export const ACT = {
@@ -110,7 +111,7 @@ export const ACT = {
   glass: { start(c, a) { a.max = a.long ? 240 : 46; c.still(); c.mind.go('glass'); a.t0 = 0; },
     run(c, a, dt) { const m = c.mind; if (m.st !== 'glass') return a.met ? 'done' : 'no'; if (!a.met && m.d < 1.3 * c.sim.P.TL) { a.met = a.t; } if (a.met) { beat(c, a, a.met + 2.5, () => c.note(`${c.w.S} is looking at you.`, 3.2)); beat(c, a, a.met + 7, () => c.note(c.touch ? 'Move a finger over the glass.' : 'Move the pointer.', 4)); } return a.met && a.t > a.met + 28 && !a.long ? 'done' : false; },
     end(c) { if (c.mind.st === 'glass') c.mind.idle(); c.beside(); } },
-  sense: FEEL, get rocks() { return ROCKS; }, get hoard() { return HOARD; }, get camera() { return LENS; }, get rest() { return REST; },
+  sense: FEEL, get rocks() { return ROCKS; }, get hoard() { return HOARD; }, get camera() { return LENS; }, get rest() { return REST; }, get trick() { return TRICK; },
   // straight up, until her eyes are out, and a good look round
   spy: { start(c, a) { a.max = 44; c.beside({ fly: 2.5, mul: 0.8 }); c.mind.go('spy'); }, run(c, a) { if (c.mind.st !== 'spy') return c.mind.spied ? 'done' : 'no'; return false; }, end(c) { if (c.mind.st === 'spy') c.mind.idle(); } },
 };
@@ -130,7 +131,7 @@ export const WAYS = { prey: single, hide, lurk, cloud, stash, nab_, rest,
   spy(m, dt) {
     const S = m.sim, st = S.st, p = st.p, TL = m.TL, out = m.out, f = st.f, l = hyp(f[0], f[2]) || 1; if (!m.ph) { m.ph = 'up'; m.g = 0; m.spied = false; }
     if (m.ph === 'up') { m.g += dt; out.to = [p[0] + f[0] / l * 9, p[1] + clamp((-0.75 * TL - p[1]) / TL, -0.7, 0.7) * 9, p[2] + f[2] / l * 9]; out.e = 0.14; out.steep = 0.8; const open = (S.rock?.d(p[0], -0.4, p[2]) ?? 99) > TL && (S.hunt.bare || !S.hunt.over(p, TL + 1.5)); if (Math.abs(p[1] + 0.75 * TL) < 0.35 * TL && open && st.U < 1.6 && m.g > 2) { m.ph = 'out'; m.g = 0; S.perch = { d: [f[0] / l, f[2] / l], h: 0.15 * TL, t: 0 }; } else if (m.g > 20) { m.idle(); } return out; }
-    m.g += dt; out.to = [p[0] + f[0] / l * 2, p[1] + 9, p[2] + f[2] / l * 2]; out.e = 0.06; out.steep = 1.6; out.free = true; if (S.perch && S.sp.p[1] > 0.06 * TL && !m.spied) { m.spied = true; m.g = 0; m.pet.thrill(0.06); S.events.push({ k: 'spy' }); } if (m.g > (m.spied ? 6.5 : 14)) { S.perch = null; m.idle(); m.t = -4; } return out;
+    m.g += dt; out.to = [p[0] + f[0] / l * 2, p[1] + 9, p[2] + f[2] / l * 2]; out.e = 0.06; out.steep = 1.6; out.free = true; if (S.perch && S.sp.p[1] > 0.06 * TL && !m.spied) { m.spied = true; m.g = 0; m.pet.thrill(0.06); S.events.push({ k: 'spy' }); } if (m.g > (m.spied ? m.look ?? 6.5 : 14)) { m.look = undefined; S.perch = null; m.idle(); m.t = -4; } return out;
   },
 };
 void any;

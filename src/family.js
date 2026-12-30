@@ -104,12 +104,12 @@ export class Family {
     const b = this.pups.find(v => v.id === id); if (b) { this.pups.splice(this.pups.indexOf(b), 1); b.who = 'kin'; this.kin.push(b); } else this.sync(true); this.c.note(s.pups.length ? `${name} stays. The others find their own way out.` : `${name} stays.`, 5); this.sel = null; this.one = id; this.c.redo(); this.save();
   }
   // a pup's papers made into a shark's. years: what it has lived through out at sea since
-  grown(q, name, you = 0) { const p = Pet.born(name, q.sex, q.L, Date.now(), genes.whole(q.g)); p.s.learn = Lessons.start(this.r); p.s.learn.is = { ...p.s.learn.is, ...q.is }; Object.assign(p.s.diet.taste, q.taste); p.s.keep = true; p.s.id = q.id; if (you > 0) { p.s.age = 0; p.live(you); p.s.start = 0; } return p; }
+  grown(q, name, you = 0) { const p = Pet.born(name, q.sex, q.L, Date.now(), genes.whole(q.g)); p.s.learn = Lessons.start(this.r); p.s.learn.is = { ...p.s.learn.is, ...q.is }; Object.assign(p.s.diet.taste, q.taste); p.s.keep = true; p.s.id = q.id; if (q.knows) p.s.knows = { ...q.knows }; if (q.saw) p.s.saw = { ...q.saw }; if (you > 0) { p.s.age = 0; p.live(you); p.s.start = 0; } return p; }
   // one who lives here is yours from now on
   take(id) { const p = this.co.find(q => q.s.id === id) ?? this.co[0]; if (!p) return null; this.co.splice(this.co.indexOf(p), 1); const at = this.kin.find(b => b.id === p.s.id) ?? null; if (at) this.kin.splice(this.kin.indexOf(at), 1); return this.yours(p, at); }
   // or one from out at sea, when there is nobody else
   fetch(id) { const p = this.far.find(q => q.s.id === id); if (!p) return null; this.far.splice(this.far.indexOf(p), 1); return this.yours(p, null); }
-  yours(p, at) { const s = this.s; p.s.keep = false; p.s.mind = 0.4; p.s.dull = 0; p.s.last = Date.now(); s.of = p.s.id; const e = s.line.find(v => v.id === p.s.id); if (e) e.end = null; if (s.mate) this.off(); s.rest = s.hope = 0; this.one = null; return { pet: p, at }; }
+  yours(p, at) { const s = this.s, w = p.s.knows; if (w) { const d = p.s.did ??= { v: 1, at: {}, last: 0 }, now = Date.now(); if (w.ring) { p.s.come = max(p.s.come, 0.45); p.s.push = max(p.s.push, 0.35); d.at.ring ??= now; } if (w.spy) { d.at.glass ??= now; d.at.spy ??= now; } if (w.hoop) p.s.hoop = max(p.s.hoop, 0.3); } p.s.keep = false; p.s.mind = 0.4; p.s.dull = 0; p.s.last = Date.now(); s.of = p.s.id; const e = s.line.find(v => v.id === p.s.id); if (e) e.end = null; if (s.mate) this.off(); s.rest = s.hope = 0; this.one = null; return { pet: p, at }; }
   // the one that was yours stays on as company
   join(p) { const S = this.S; p.s.whale = p.s.sit = null; p.s.bear = 0; this.co.push(p); this.kin.push(new White(S, { L: p.s.L, sex: p.s.sex, g: genes.whole(p.s.gen), girth: p.girth, p: [...S.st.p], f: [...S.st.f], u: S.st.U, id: p.s.id, who: 'kin', old: p.old })); }
   // out to sea, with a name and everything learned
@@ -161,7 +161,7 @@ export class Family {
   }
   // ---------------- pups, and one who has stayed ----------------
   small(b, dt) {
-    const r = this.r, h = this.her, E = this.c.eco; b.t += dt; if (b.film > 0) b.film = b.st === 'born' ? 1 : b.film * exp(-dt / 26) - (b.film < 0.03 ? 1 : 0); if (b.film < 0) b.film = 0;
+    if (b.trick) return this.c.tricks.run(b, dt); const r = this.r, h = this.her, E = this.c.eco; b.t += dt; if (b.film > 0) b.film = b.st === 'born' ? 1 : b.film * exp(-dt / 26) - (b.film < 0.03 ? 1 : 0); if (b.film < 0) b.film = 0;
     if (b.st === 'born') return; if (b.st === 'limp') { b.u += (0.16 - b.u) * min(1, dt * 1.4); b.am += (0.16 - b.am) * min(1, dt * 4); b.pitch += (-0.35 - b.pitch) * min(1, dt * 0.8); b.along(dt); b.pose(dt); if (b.t > 1.5) { b.st = 'dash'; b.t = 0; b.to = mad(mad(b.p, b.f, -6), [r() - 0.5, -0.9, r() - 0.5], 7); b.am = 1.2; } return; }
     if (b.st === 'leave') return this.leave(b, dt); if (b.st === 'sink') return this.sink(b, dt); if (b.st === 'enter') { if (b.go(b.to, 1.1, dt, { raw: true, steep: 0.4 }) < 2.5) { b.st = 'cruise'; b.to = null; } return; } if (b.who === 'kin' && b.st !== 'dash' && this.bite(b, dt)) return; const big = [h.on ? [h.p, h.L] : null, this.mate ? [this.mate.p, this.mate.L] : null, this.mum ? [this.mum.p, this.mum.L] : null].filter(Boolean).find(q => q[1] > 1.6 * b.L && dist(q[0], b.p) < 0.8 * q[1] + 1.2); if (big && b.st !== 'dash' && b.t > 3) { b.st = 'dash'; b.t = 0; const d = sub(b.p, big[0]), l = hyp(...d) || 1; b.to = mad(b.p, d.map(v => v / l), 9); b.to[1] = min(b.to[1], b.p[1] - 1); }
     if (b.st === 'dash') { b.go(b.to, 1.9, dt, { tight: 0.45, steep: 0.7 }); if (b.t > 3.2) { b.st = 'cruise'; b.to = null; b.t = 0; } return; }
