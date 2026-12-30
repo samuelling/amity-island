@@ -105,6 +105,7 @@ export class Sound {
       case 'clank': S('clack', { far: 26, v: 1, sea: true, rate: 0.62 }); S('bonk', { far: 22, v: 0.7, sea: true, rate: 0.7 }); break;
       case 'kill': S('bite', { far: 26, v: 1, sea: true, take: 2 }); S('squelch', { far: 18, v: clamp(0.25 + 0.12 * Math.cbrt(e.kg), 0.3, 0.8), sea: true }); if (p[1] > -1) both('splash', { far: 30, v: 0.7 }); break;
       case 'gash': S('bite', { far: 22, v: 0.9, sea: true, take: 1 }); break;
+      case 'butt': S('boom', { far: 30, v: 0.8, sea: true, rate: 1.5 }); S('bonk', { far: 24, v: 0.8, sea: true, rate: 0.6 }); break;
       case 'pengbite': S('squeak', { far: 24, v: 0.9, sea: true, rate: 0.7 }); break;
       case 'clack': S('clack', { far: 16, v: 0.7 * (e.v ?? 1), sea: true }); break;
       case 'lit': S('clack', { far: 9, v: 0.18, sea: true, rate: 0.72 }); break;

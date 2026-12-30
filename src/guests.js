@@ -24,7 +24,8 @@ const SORT = {
   leop: { L: [1.05, 1.45], u: [0.52, 2.3], turn: 0.85, room: 0.9, beat: 0.72, shy: [2.2, 3], top: -1.6 }, horn: { L: [0.68, 0.96], u: [0.30, 1.3], turn: 1.1, room: 0.55, beat: 0.80, shy: [0.8, 1.0], top: -4 },
   mola: { L: [1.4, 1.9], u: [0.34, 0.9], turn: 0.28, room: 2.0, beat: 0.42, shy: [1.2, 2], top: -1.2 }, turtle: { L: [0.78, 0.96], u: [0.50, 1.6], turn: 0.55, room: 0.9, beat: 0.33, shy: [1.2, 2.5], top: -0.3 },
   // and those of prey.js, which get about by the same rules
-  squid: { L: [0.55, 0.92], u: [0.9, 3.9], turn: 2.2, room: 1.1, beat: 0.85, shy: [2, 3], top: -0.9 }, porp: { L: [1.32, 1.62], u: [1.9, 6.2], turn: 1.5, room: 2.2, beat: 1.25, shy: [2.6, 4], top: -0.35 }, peng: { L: [0.60, 0.72], u: [2.2, 5.2], turn: 3.4, room: 0.9, beat: 2.2, shy: [1.8, 3], top: -0.35 } };
+  squid: { L: [0.55, 0.92], u: [0.9, 3.9], turn: 2.2, room: 1.1, beat: 0.85, shy: [2, 3], top: -0.9 }, porp: { L: [1.32, 1.62], u: [1.9, 6.2], turn: 1.5, room: 2.2, beat: 1.25, shy: [2.6, 4], top: -0.35 }, peng: { L: [0.60, 0.72], u: [2.2, 5.2], turn: 3.4, room: 0.9, beat: 2.2, shy: [1.8, 3], top: -0.35 },
+  orca: { L: [7.6, 7.6], u: [2.8, 4.6], turn: 0.40, room: 3.2, beat: 0.34, shy: [0, 0], top: -1.0 }, bull: { L: [4.4, 4.4], u: [1.3, 3.2], turn: 0.7, room: 2.4, beat: 0.42, shy: [0, 0], top: -0.4 } };
 export const SWIMS = ['seven', 'ray', 'leop', 'horn', 'mola', 'turtle'];
 const roll_ = (f, U) => { const r = nrm(cross(f, [0, 1, 0])), u = cross(r, f); return atan2(-dot(U, r), dot(U, u)); };      // the roll with which a body along f has its back toward U
 

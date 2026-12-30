@@ -45,7 +45,7 @@ export function chart(rock) {
 
 export class Colony {
   // life: whoever draws them, eco: the reef's books
-  constructor(life, eco) { this.life = life; this.E = eco; this.S = eco.sim; this.h = eco.sim.hunt; this.on = false; this.mine = []; this.t = 0; this.beat = 0; this.fright = 0; this.wary = 0; this.tempt = false; this.fresh = true; this.gap = 0; this.seen = 0; this.r = Math.random; }
+  constructor(life, eco) { this.life = life; this.E = eco; this.S = eco.sim; this.h = eco.sim.hunt; this.on = false; this.mine = []; this.t = 0; this.beat = 0; this.fright = 0; this.wary = 0; this.tempt = false; this.fresh = true; this.gap = 0; this.seen = 0; this.alert = 0; this.r = Math.random; }
   get W() { return this.E.web; } get K() { return chart(this.S.rock); } get her() { return this.S.P.TL; }
   // is she big enough to be afraid of
   get big() { const S = this.S; return this.her >= 2.8 && !S.n.dead && S.shown !== false; }
@@ -66,15 +66,17 @@ export class Colony {
   settle(s) { const b = s.bed = this.bed(s), a = b.a + (this.r() < 0.5 ? PI : 0); s.p = [b.x, b.y + 0.115 * s.L, b.z]; s.gy = b.y; s.g = this.K.lay(b.x, b.z, a, s.L); s.n = [...s.g.n]; s.u = [...s.n]; const f = [cos(a), 0, sin(a)]; s.f = nrm(mad(f, s.u, -dot(f, s.u))); s.v = [0, 0, 0]; s.hd = a; s.st = 'deck'; s.t = 0; s.sub = 0; s.next = 15 + 120 * this.r(); s.dv = [0, 0]; s.trip = null; }
   // ---------------- one moment ----------------
   step(dt) {
-    if (!this.on) return; this.t += dt; this.gap -= dt; this.first(dt); if (this.fright > 0) this.fright -= dt; if (this.wary > 0) this.wary -= dt; if ((this.beat -= dt) < 0) { this.beat = 0.7; this.sync(this.fresh || this.life?.hurry > 1 || this.S.look === false); this.fresh = false; }
-    for (let i = this.mine.length - 1; i >= 0; i--) { const s = this.mine[i]; if (s.st === 'gone') { this.mine.splice(i, 1); continue; } s.t += dt; s.nod += dt; if (s.alarm > 0) { s.alarm -= dt; this.wary = 150; } if (s.st === 'held') continue; if (s.st === 'deck' || s.st === 'go') this.ashore(s, dt); else if (s.hop) this.fly(s, dt); else this.afloat(s, dt); }
+    if (!this.on) return; this.t += dt; this.gap -= dt; this.first(dt); if (this.fright > 0) this.fright -= dt; if (this.wary > 0) this.wary -= dt; if (this.big && this.alert > 0.2) this.guard(dt); if ((this.beat -= dt) < 0) { this.beat = 0.7; this.sync(this.fresh || this.life?.hurry > 1 || this.S.look === false); this.fresh = false; }
+    for (let i = this.mine.length - 1; i >= 0; i--) { const s = this.mine[i]; if (s.st === 'gone') { this.mine.splice(i, 1); continue; } s.t += dt; s.nod += dt; if (s.mob > 0) s.mob -= dt; if (s.alarm > 0) { s.alarm -= dt; this.wary = 150; } if (s.st === 'held') continue; if (s.st === 'deck' || s.st === 'go') this.ashore(s, dt); else if (s.hop) this.fly(s, dt); else this.afloat(s, dt); }
   }
   // in a tank that has never had any, the first two come in while you are there to see it: soon in an old tank, after some minutes in a new one
   first(dt) { const W = this.W; if (this.wait || W.s.web.seen.seal !== undefined || W.many('seal') || !W.gate || this.S.n.dead || this.S.parked || this.S.pet?.board || this.E.s.n.fish < 40 || (this.life?.hurry ?? 1) > 1) return; if ((this.seen += dt) > (W.s.t > 2 * 86400 ? 45 : 200)) this.bring(); }
   // the first two are on their way in
   bring() { const W = this.W; W.n.seal = 2; W.s.web.stay.seal = W.s.web.day + 50; W.say('seal'); this.gap = 0; this.beat = 0; this.fresh = false; }
+  // the more often she has come for them, the better they look out. One on the rock sees her under the surface and barks, and whoever is in the water is on the way home
+  guard(dt) { if ((this.look = (this.look ?? 0) - dt) > 0) return; this.look = 0.7; const S = this.S, p = S.st.p; if (p[1] < -11 || hyp(p[0] - ISLE.at[0], p[2] - ISLE.at[1]) > 42 || this.r() > 0.30 * this.alert) return; const up = this.mine.filter(s => s.st === 'deck'), wet = this.mine.filter(s => s.st === 'swim' && !s.hop && !(s.alarm > 0)); if (!up.length || !wet.length) return; const g = up[this.r() * up.length | 0]; if (g.rig) g.rig.bark = PI / 17 * 8; for (const s of wet) { s.alarm = 12 + 4 * this.r(); s.saw = S.time; } this.look = 8; this.fright = max(this.fright, 30 * this.alert); S.events.push({ k: 'lookout', p: [...g.p] }); }
   // is this a moment to go in
-  calm() { const S = this.S, p = S.st.p; return !(this.fright > 0) && !(this.big && (S.hunt.busy || p[1] > -14 && hyp(p[0] - ISLE.at[0], p[2] - ISLE.at[1]) < 30)); }
+  calm() { const S = this.S, p = S.st.p; if (this.mine.some(s => s.mob > 0)) return true; return !(this.fright > 0) && !(this.big && (S.hunt.busy || p[1] > -14 && hyp(p[0] - ISLE.at[0], p[2] - ISLE.at[1]) < 30)); }
   // on the rock: lying about, or on its way up or down
   ashore(s, dt) {
     const K = this.K, r = this.r, W = this.h.W; s.sub = 0; s.flap += (0.30 - s.flap) * dt * 5; s.tuck += (0.55 - s.tuck) * dt * 5; s.bend[0] += (0.25 * sin(s.nod * 0.31 + s.L * 40) - s.bend[0]) * dt * 2; s.bend[1] += (0.22 + 0.10 * sin(s.nod * 0.5) - s.bend[1]) * dt * 3; s.dv ??= [0, 0]; const a0 = s.hd ??= atan2(s.f[2], s.f[0]); let a = a0;
@@ -89,7 +91,7 @@ export class Colony {
     s.hd = a; const G = s.g, k = 1 - exp(-10 * dt); s.gy = (s.gy ?? G.y) + (G.y - (s.gy ?? G.y)) * k; s.n = nrm((s.n ?? G.n).map((v, i) => v + (G.n[i] - v) * k)); s.u = nrm(s.u.map((v, i) => v + (s.n[i] - v) * (1 - exp(-11 * dt)))); const f = [cos(a), 0, sin(a)]; s.f = nrm(mad(f, s.u, -dot(f, s.u))); s.p[1] = s.gy + 0.115 * s.L; s.v = [s.dv[0], 0, s.dv[1]];
   }
   // off the ledge, head first
-  dive(s) { const o = s.bed.dock.o; s.st = 'swim'; s.hd = null; s.v = [o[0] * 2.5, 1.7, o[1] * 2.5]; s.f = nrm([o[0], 0.25, o[1]]); s.gait = 'under'; s.gt = 1.1; s.sub = 0; s.dv = null; s.g = null; s.lane = [...o]; s.free = 1.2; s.trip = s.off ? this.leave() : this.plan(s); s.air = 40; s.t = 0; }
+  dive(s) { const o = s.bed.dock.o; s.st = 'swim'; s.hd = null; s.v = [o[0] * 2.5, 1.7, o[1] * 2.5]; s.f = nrm([o[0], 0.25, o[1]]); s.gait = 'under'; s.gt = 1.1; s.sub = 0; s.dv = null; s.g = null; s.lane = [...o]; s.free = 1.2; s.trip = s.off ? this.leave() : s.mob > 0 ? [{ k: 'tease', t: 12, mob: true }, { k: 'home' }] : this.plan(s); s.air = 40; s.t = 0; }
   leave() { const f = GATE.f, g = GATE.at; return [{ k: 'road', p: [g[0] + f[0] * 13, g[2] + f[2] * 13] }, { k: 'to', p: mad(g, f, 8), near: 2 }, { k: 'to', p: mad(g, f, -1.5), near: 1.6 }, { k: 'gone' }]; }
   // what it goes in for: out over the deep, a rest at the surface, a fish or two by the reef, and home
   plan(s) {
@@ -113,7 +115,7 @@ export class Colony {
     else if (g.k === 'gone') { this.out(s); return; }
     else { const q = this.land(s, g, dt, top, road, idle); if (!q) return; if (q !== true) [want, eff, wmax] = q; }
     // it has seen her, or feels her coming
-    if (this.big) { const w = h.dodge(s, dt, top, to, d); if (w) { want = w; eff = 1; wmax = 8; } h.watch(s, to, d, dt); }
+    if (this.big && !(g.mob && s.mob > 0)) { const w = h.dodge(s, dt, top, to, d); if (w) { want = w; eff = 1; wmax = 8; } h.watch(s, to, d, dt); }
     // round rocks, not into them
     if (!(s.free > 0) && !g.run) { const q = mad(p, s.f, 1.3), e = R.d(...q); if (e < 1.2) { const n = R.grad(...q); want = nrm(mad(want, n, (1.2 - e) * 1.5)); } } s.move(dt, want, eff, wmax, W); this.keep(s, dt, g.run);
   }
@@ -127,7 +129,7 @@ export class Colony {
   }
   // rings round a young great white, close enough to be a nuisance, always a little faster than she is
   tease(s, g, dt, top, road, way) {
-    const S = this.S, L = this.her, m = S.st.p; if ((g.t -= dt) < 0 || this.big || S.n.dead || S.led || S.pet?.board || m[1] < -28 || g.a > 70 || s.air < 6) return null; const q = sub(m, s.p), l = hyp(...q); if (hyp(q[0], q[2]) > 13 + L) { g.t += dt; road([m[0], m[2]], false); return way(); } if (l > 5 + L) { const y = clamp((m[1] - s.p[1]) / l * 1.6, -0.8, 0.8); g.t += dt; return [nrm([q[0] / l, y, q[2] / l]), 0.55, 3]; }
+    const S = this.S, L = this.her, m = S.st.p; if ((g.t -= dt) < 0 || this.big && !g.mob || S.n.dead || S.led || S.pet?.board || m[1] < -28 || g.a > 70 || s.air < 6) return null; const q = sub(m, s.p), l = hyp(...q); if (hyp(q[0], q[2]) > 13 + L) { g.t += dt; road([m[0], m[2]], false); return way(); } if (l > 5 + L) { const y = clamp((m[1] - s.p[1]) / l * 1.6, -0.8, 0.8); g.t += dt; return [nrm([q[0] / l, y, q[2] / l]), 0.55, 3]; }
     const a = g.w = (g.w ?? atan2(s.p[2] - m[2], s.p[0] - m[0])) + (g.side ??= this.r() < 0.5 ? -1 : 1) * dt * 1.15, R = 0.55 * L + 0.75 + 0.3 * sin(this.t * 0.7), at = [m[0] + cos(a) * R + S.st.v[0] * 0.5, min(m[1] + 0.35 * L * sin(this.t * 0.9 + s.L * 5) + 0.1, top - 0.3), m[2] + sin(a) * R + S.st.v[2] * 0.5]; g.on = (g.on ?? 0) + dt; this.teased = this.t; return [nrm(sub(at, s.p)), 0.5, 5.5];
   }
   // home. It swims round to a ledge that it knows, comes in low and fast, and jumps
@@ -147,5 +149,5 @@ export class Colony {
   lair() { const D = this.K.deep, w = this.mine.find(s => s.st === 'swim') ?? this.mine[0]; if (!D.length || !w) return null; let b = D[0], bs = 1e9; for (const q of D) { const v = hyp(q[0] - w.p[0], q[1] - w.p[2]) + 8 * this.r(); if (v < bs) { bs = v; b = q; } } return [b[0], 0, b[1]]; }
   // is any of them where she could get at it
   get wet() { return this.mine.some(s => s.st === 'swim' && !s.hop); }
-  says(s) { const k = s.trip?.[0]?.k; return s.st === 'held' ? 'in her jaws' : s.st === 'deck' ? ({ sleep: 'asleep on the rock', side: 'asleep on its side', sky: 'nose in the air', groom: 'scratching' }[s.rig?.act] ?? 'looking about') : s.st === 'go' ? s.down ? 'on its way to the water' : 'climbing up to lie down' : s.alarm > 0 ? 'getting away from her' : { fish: s.prey?.hot ? 'after a fish' : 'looking for fish', float: 'resting at the surface', tease: 'teasing her', home: 'on its way back to the island', road: 'crossing the deep', to: 'coming up from the gate' }[k] ?? 'swimming'; }
+  says(s) { const k = s.trip?.[0]?.k; return s.mob > 0 && k === 'tease' ? 'after her, for once' : s.st === 'held' ? 'in her jaws' : s.st === 'deck' ? ({ sleep: 'asleep on the rock', side: 'asleep on its side', sky: 'nose in the air', groom: 'scratching' }[s.rig?.act] ?? 'looking about') : s.st === 'go' ? s.down ? 'on its way to the water' : 'climbing up to lie down' : s.alarm > 0 ? 'getting away from her' : { fish: s.prey?.hot ? 'after a fish' : 'looking for fish', float: 'resting at the surface', tease: 'teasing her', home: 'on its way back to the island', road: 'crossing the deep', to: 'coming up from the gate' }[k] ?? 'swimming'; }
 }

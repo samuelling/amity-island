@@ -18,7 +18,7 @@ export const LIST = [
   { k: 'alone', t: 'Played school without you', day: 21, back: true, ready: (p, q) => q.d > 21 && q.left && q.gone > 4 * 3600 && q.rounds > 5 },
   { k: 'self', t: 'Lived for a week without you', day: 40, back: true, any: true, ready: (p, q) => q.d > 40 && q.idle > WEEK && q.alive > 0.6 && p.fat > 0.075 && p.s.dull < 0.45 && p.flesh > 0.985 },
   // and what comes about in other ways: each says for itself when it has happened
-  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', leave: 'Went out by the gate, by herself', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', hoard: 'Collected things', night: 'Had company at night', dream: 'Had a dream', camera: 'Swallowed the camera', tail: 'Hit a seal with her tail', rocks: 'Took one off the rocks', rest: 'Rested where her mother lies' }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
+  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', leave: 'Went out by the gate, by herself', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', hoard: 'Collected things', night: 'Had company at night', dream: 'Had a dream', camera: 'Swallowed the camera', gotone: 'Got the one that got away', tail: 'Hit a seal with her tail', rocks: 'Took one off the rocks', rest: 'Rested where her mother lies' }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
 ];
 // may it happen now? s: what she has done (pet.s.did). Never two within a day of each other, and some only after others
 export const may = (e, s, p, q, now = Date.now()) => !p.s.dead && !s.at[e.k] && now - s.last > GAP * 1000 && (!e.after || !!s.at[e.after]) && !!e.ready(p, q);
@@ -80,6 +80,7 @@ export const NO = Object.fromEntries(Object.entries(SAID).filter(([k]) => k.star
 
 import { fish, pickSchool } from './catch.js';
 import { single } from './prey.js';
+import { hide } from './orca.js';
 import { warn, snap } from './temper.js';
 import { pull } from './hatch.js';
 import { out } from './journey.js';
@@ -107,7 +108,7 @@ export const ACT = {
 
 // ---------------- and how she does it ----------------
 // ways of her own that pet.js hands over to: each says where she wants to go next, and leaves by idle()
-export const WAYS = { prey: single,
+export const WAYS = { prey: single, hide,
   fish, warn, snap, pull, out, feel,
   // round the bell, close by, waiting to see whether that has done anything
   plead(m, dt) { const T = m.toys, b = T.bell; if (!b || m.t > 34) { m.idle(); return m.out; } m.round([b.at[0], b.at[1]], 1.5 * m.TL, b.p[1] - 0.2 * m.TL, 0.11, m.side ??= m.r() < 0.5 ? -1 : 1); return m.out; },
