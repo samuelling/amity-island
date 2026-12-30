@@ -39,14 +39,17 @@ export class Duet {
   // out of the way each of them was swimming, into the pair's
   blend() { const k = ss(0, 4.2, this.t); if (k >= 1) return; const e = this.t * (1 - 0.10 * this.t); for (const [X, w] of [[this.me, this.was.me], [this.other, this.was.other]]) { const P = X.rig.uSpP, U = X.rig.uHd; for (let i = 0; i < 147; i++) P[i] = mix(w.p[i] + w.v[i % 3] * e, P[i], k); for (let a = 0; a < 3; a++) U[a] = mix(w.up[a], U[a], k); const l = hyp(...U) || 1; for (let a = 0; a < 3; a++) U[a] /= l; X.finish(0); } }
   // into the simulation's own shark
-  write(dt) {
-    const S = this.S, sp = S.sp, { uSpP: P, uSpT: T } = this.me.rig, q = this.prev; for (let i = 0; i < 147; i++) { sp.v[i] = q && dt > 1e-5 ? clamp((P[i] - q[i]) / dt, -4, 4) : 0; sp.p[i] = P[i]; sp.t[i] = T[i]; } this.prev = Float64Array.from(P);
-    const g = this.me.frame(0.30), b = S.b; S.st = { p: this.me.frame(0.42).c, v: [sp.v[60], sp.v[61], sp.v[62]], f: g.f, U: hyp(sp.v[60], sp.v[61], sp.v[62]), up: g.u }; b.q.set(quat(g.f, g.u, g.r)); b.r.set([P[30], P[31], P[32]]); b.Rm = b.rot();
-  }
+  write(dt) { this.prev = write(this.S, this.me, this.prev, dt); }
   // it is over: she swims by herself again, from where she is and as fast as she goes
   end() {
-    const S = this.S, b = S.b, X = this.me, u = key(WAY.pace, LASTS), y = this.psi, at = [...X.rig.uSpP.slice(60, 63)]; S.led = null; b.reset(at[0], at[1], at[2], u); b.q.set([0, -sin(y / 2), 0, cos(y / 2)]); S.n.reset(); S.st = b.state(); b.spine(49, S.sp); const d = [0, 1, 2].map(i => at[i] - S.sp.p[60 + i]); for (let i = 0; i < 3; i++) b.r[i] += d[i]; S.st = b.state(); b.spine(49, S.sp); S.wayT = 0; S.biteT = 0; this.other.loose(u);
+    const u = key(WAY.pace, LASTS); free(this.S, this.me, this.psi, u); this.other.loose(u);
   }
 }
+// a body that is led (White) becomes the simulation's own shark. q: where its line was a moment ago. Returns where it is now
+export function write(S, me, q, dt) {
+  const sp = S.sp, { uSpP: P, uSpT: T } = me.rig; for (let i = 0; i < 147; i++) { sp.v[i] = q && dt > 1e-5 ? clamp((P[i] - q[i]) / dt, -9, 9) : 0; sp.p[i] = P[i]; sp.t[i] = T[i]; } const g = me.frame(0.30), b = S.b; S.st = { p: me.frame(0.42).c, v: [sp.v[60], sp.v[61], sp.v[62]], f: g.f, U: hyp(sp.v[60], sp.v[61], sp.v[62]), up: g.u }; b.q.set(quat(g.f, g.u, g.r)); b.r.set([P[30], P[31], P[32]]); b.Rm = b.rot(); return Float64Array.from(P);
+}
+// and is given back to itself where it is: y which way it faces, tilt how far nose up, u how fast
+export function free(S, me, y, u, tilt = 0) { const b = S.b, at = [...me.rig.uSpP.slice(60, 63)], cy = cos(y / 2), sy = -sin(y / 2), cp = cos(tilt / 2), sp = sin(tilt / 2); S.led = null; b.reset(at[0], at[1], at[2], u); b.q.set([sy * sp, sy * cp, cy * sp, cy * cp]); S.n.reset(); S.st = b.state(); b.spine(49, S.sp); const d = [0, 1, 2].map(i => at[i] - S.sp.p[60 + i]); for (let i = 0; i < 3; i++) b.r[i] += d[i]; S.st = b.state(); b.spine(49, S.sp); S.wayT = 0; S.biteT = 0; }
 // a turn that lays the body's own axes, forward, up and right, along these
 const quat = (f, u, r) => { const m00 = f[0], m10 = f[1], m20 = f[2], m01 = u[0], m11 = u[1], m21 = u[2], m02 = r[0], m12 = r[1], m22 = r[2], t = m00 + m11 + m22; let x, y, z, w; if (t > 0) { const s = sqrt(t + 1) * 2; w = s / 4; x = (m21 - m12) / s; y = (m02 - m20) / s; z = (m10 - m01) / s; } else if (m00 > m11 && m00 > m22) { const s = sqrt(1 + m00 - m11 - m22) * 2; w = (m21 - m12) / s; x = s / 4; y = (m01 + m10) / s; z = (m02 + m20) / s; } else if (m11 > m22) { const s = sqrt(1 + m11 - m00 - m22) * 2; w = (m02 - m20) / s; x = (m01 + m10) / s; y = s / 4; z = (m12 + m21) / s; } else { const s = sqrt(1 + m22 - m00 - m11) * 2; w = (m10 - m01) / s; x = (m02 + m20) / s; y = (m12 + m21) / s; z = s / 4; } return [x, y, z, w]; };

@@ -60,7 +60,8 @@ export class Nerve {
     // a stalled fin is all drag: hold each one just short of the angle where the flow lets go
     const cap = (v, i, f) => { const c = clamp(b.pec[i] - (f.al || 0), -lim, lim), w = U > 0.35 ? 0.33 : 2; return clamp(clamp(v, c - w, c + w), -lim, lim); }; b.pecCmd[0] = cap(c0 + clamp(dif, -room, room), 0, b.fins.pecL); b.pecCmd[1] = cap(c0 - clamp(dif, -room, room), 1, b.fins.pecR); this.alpha = alpha;
     this.shT += dt; const shk = this.shake * 0.55 * Math.sin(2 * Math.PI * 1.5 * (P.TL / 4) ** -0.6 * this.shT);            // tearing at a catch: both sides pulling hard in turn, far slower than a tailbeat
-    for (let j = 0; j < N_JOINTS; j++) { b.actR[j] = this.burst(j, 1) * this.drive * this.g[j]; b.actL[j] = this.burst(j, -1) * this.drive * this.g[j]; b.bias[j] = (this.turn + shk) * this.gb[j]; }
+    let wh = 0; if (this.whip) { const w = this.whip, T = 0.26 * Math.sqrt(P.TL / 4); w.t += dt; if (w.t > 3 * T) this.whip = null; else wh = -w.side * (w.t < T ? -0.75 : w.t < 2 * T ? 1 : -0.4) * 0.85; }            // her tail as a club: drawn back, swung across, and let go
+    for (let j = 0; j < N_JOINTS; j++) { b.actR[j] = this.burst(j, 1) * this.drive * this.g[j]; b.actL[j] = this.burst(j, -1) * this.drive * this.g[j]; b.bias[j] = (this.turn + shk + wh) * this.gb[j] * (wh ? 0.35 + 1.0 * j / (N_JOINTS - 1) : 1); }
     this.st = st; this.roll = roll; this.yawErr = yawErr; this.pitErr = pitErr; return st;
   }
 }

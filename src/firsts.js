@@ -17,8 +17,10 @@ export const LIST = [
   { k: 'sense', t: 'Heard hearts through the rock', day: 26, ready: (p, q) => q.d > 24 && q.dark && p.s.L > 1.7 && p.fat > 0.04 },
   { k: 'alone', t: 'Played school without you', day: 21, back: true, ready: (p, q) => q.d > 21 && q.left && q.gone > 4 * 3600 && q.rounds > 5 },
   { k: 'self', t: 'Lived for a week without you', day: 40, back: true, any: true, ready: (p, q) => q.d > 40 && q.idle > WEEK && q.alive > 0.6 && p.fat > 0.075 && p.s.dull < 0.45 && p.flesh > 0.985 },
+  { k: 'hoard', t: 'Collected things', day: 35, ready: (p, q) => q.d > 34 && p.s.L > 2.1 && p.appetite < 0.7 && p.fat > 0.05 },
+  { k: 'rocks', t: 'Took one off the rocks', day: 32, ready: (p, q) => q.d > 30 && p.s.L > 3.9 && p.skill > 0.35 && p.appetite > 0.42 && q.seals > 1 && q.gate },
   // and what comes about in other ways: each says for itself when it has happened
-  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', leave: 'Went out by the gate, by herself', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', hoard: 'Collected things', night: 'Had company at night', dream: 'Had a dream', camera: 'Swallowed the camera', gotone: 'Got the one that got away', tail: 'Hit a seal with her tail', rocks: 'Took one off the rocks', rest: 'Rested where her mother lies' }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
+  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', leave: 'Went out by the gate, by herself', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', night: 'Had company at night', dream: 'Had a dream', camera: 'Swallowed the camera', gotone: 'Got the one that got away', tail: 'Hit a seal with her tail', rest: 'Rested where her mother lies' }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
 ];
 // may it happen now? s: what she has done (pet.s.did). Never two within a day of each other, and some only after others
 export const may = (e, s, p, q, now = Date.now()) => !p.s.dead && !s.at[e.k] && now - s.last > GAP * 1000 && (!e.after || !!s.at[e.after]) && !!e.ready(p, q);
@@ -81,6 +83,9 @@ export const NO = Object.fromEntries(Object.entries(SAID).filter(([k]) => k.star
 import { fish, pickSchool } from './catch.js';
 import { single } from './prey.js';
 import { hide } from './orca.js';
+import { lurk, ROCKS } from './moves.js';
+import { cloud } from './kraken.js';
+import { HOARD, stash } from './finds.js';
 import { warn, snap } from './temper.js';
 import { pull } from './hatch.js';
 import { out } from './journey.js';
@@ -101,14 +106,14 @@ export const ACT = {
   glass: { start(c, a) { a.max = a.long ? 240 : 46; c.still(); c.mind.go('glass'); a.t0 = 0; },
     run(c, a, dt) { const m = c.mind; if (m.st !== 'glass') return a.met ? 'done' : 'no'; if (!a.met && m.d < 1.3 * c.sim.P.TL) { a.met = a.t; } if (a.met) { beat(c, a, a.met + 2.5, () => c.note(`${c.w.S} is looking at you.`, 3.2)); beat(c, a, a.met + 7, () => c.note(c.touch ? 'Move a finger over the glass.' : 'Move the pointer.', 4)); } return a.met && a.t > a.met + 28 && !a.long ? 'done' : false; },
     end(c) { if (c.mind.st === 'glass') c.mind.idle(); c.beside(); } },
-  sense: FEEL,
+  sense: FEEL, get rocks() { return ROCKS; }, get hoard() { return HOARD; },
   // straight up, until her eyes are out, and a good look round
   spy: { start(c, a) { a.max = 44; c.beside({ fly: 2.5, mul: 0.8 }); c.mind.go('spy'); }, run(c, a) { if (c.mind.st !== 'spy') return c.mind.spied ? 'done' : 'no'; return false; }, end(c) { if (c.mind.st === 'spy') c.mind.idle(); } },
 };
 
 // ---------------- and how she does it ----------------
 // ways of her own that pet.js hands over to: each says where she wants to go next, and leaves by idle()
-export const WAYS = { prey: single, hide,
+export const WAYS = { prey: single, hide, lurk, cloud, stash,
   fish, warn, snap, pull, out, feel,
   // round the bell, close by, waiting to see whether that has done anything
   plead(m, dt) { const T = m.toys, b = T.bell; if (!b || m.t > 34) { m.idle(); return m.out; } m.round([b.at[0], b.at[1]], 1.5 * m.TL, b.p[1] - 0.2 * m.TL, 0.11, m.side ??= m.r() < 0.5 ? -1 : 1); return m.out; },

@@ -4,10 +4,10 @@ const hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 // m: metres of shark they are worth the trouble to. e: MJ in a kilogram, k: kilograms in one a metre long, food: what it counts as when she looks for a change
 export const SORTS = {
   mack: { m: [1.3, 3.9], e: 7.4, k: 11, food: 'mackerel', one: 'mackerel', many: 'mackerel', L: [0.33, 0.50] }, herr: { m: [1.3, 3.6], e: 8.2, k: 9.5, food: 'mackerel', one: 'herring', many: 'herring', L: [0.22, 0.32] },
-  salm: { m: [1.7, 6], e: 7.5, k: 11.5, food: 'salmon', one: 'salmon', many: 'salmon', L: [0.60, 0.95] }, tuna: { m: [2.9, 9], e: 6.0, k: 17, food: 'tuna', one: 'tuna', many: 'tuna', L: [1.0, 1.7] } };
+  salm: { m: [1.7, 6], e: 7.5, k: 11.5, food: 'salmon', one: 'salmon', many: 'salmon', L: [0.60, 0.95] }, tuna: { might: 0.30, m: [2.9, 9], e: 6.0, k: 17, food: 'tuna', one: 'tuna', many: 'tuna', L: [1.0, 1.7] } };
 const sort = s => SORTS[s.kind ?? 'mack'];
 // the school that is most worth going for, if there is any near enough
-export function pickSchool(S, far = 60) { let b = null, bv = 1e9; for (const s of S.shoals ?? []) { const q = sort(s); if (!q || s.n < 6 || S.P.TL < q.m[0] || S.P.TL > q.m[1]) continue; const d = hyp(s.c[0] - S.st.p[0], s.c[1] - S.st.p[1], s.c[2] - S.st.p[2]) * (s.mode === 'ball' ? 0.5 : 1) / Math.sqrt(q.L[1]); if (d < bv && d < far * 2) { bv = d; b = s; } } return b; }
+export function pickSchool(S, far = 60) { let b = null, bv = 1e9; for (const s of S.shoals ?? []) { const q = sort(s); if (!q || s.n < 6 || S.P.TL < q.m[0] || S.P.TL > q.m[1] || q.might > (S.pet?.pet?.might ?? 1)) continue; const d = hyp(s.c[0] - S.st.p[0], s.c[1] - S.st.p[1], s.c[2] - S.st.p[2]) * (s.mode === 'ball' ? 0.5 : 1) / Math.sqrt(q.L[1]); if (d < bv && d < far * 2) { bv = d; b = s; } } return b; }
 // up from below, through them, round, and again
 export function fish(m, dt) {
   const S = m.sim, P = m.pet, st = S.st, p = st.p, f = st.f, TL = m.TL, out = m.out, s = m.o; if (!s || !(S.shoals ?? []).includes(s) || s.n < 4 || m.t > (m.long ?? 75)) { m.long = null; m.idle(); return out; } const c = s.c, gap = hyp(c[0] - p[0], c[1] - p[1], c[2] - p[2]), M = S.hunt.mouth();

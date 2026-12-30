@@ -2,6 +2,7 @@
 // rocks, slip in by ones and twos, fish along the reef, float about with nothing to do, and come up out of the water again where the rock lets them. A young great white they
 // tease. A grown one they fear, and cross the deep water fast. How many there are is in the tank's books (web.js). Here is where they are and what they do. What happens when
 // she goes for one is worked out in hunt.js, as with those on the raft; how a seal holds its body in sealrig.js.
+import { adrift } from './moves.js';
 import { DIM } from './dim.js';
 import { ISLE, BOWL, rough } from './rock.js';
 import { GATE } from './guests.js';
@@ -102,7 +103,7 @@ export class Colony {
   via(p, q) { const c = ISLE.at, K = this.K; for (let t = 0.08; t < 0.99; t += 0.08) { const x = p[0] + (q[0] - p[0]) * t - c[0], z = p[2] + (q[1] - p[2]) * t - c[1]; if (hyp(x, z) < K.ring(atan2(z, x)) - 1) { const a0 = atan2(p[2] - c[1], p[0] - c[0]), d = wrap(atan2(q[1] - c[1], q[0] - c[0]) - a0), a = a0 + (d < 0 ? -1 : 1) * min(abs(d), 0.42), R = K.ring(a) + 0.8; return [c[0] + cos(a) * R, c[1] + sin(a) * R]; } } return q; }
   // in the water
   afloat(s, dt) {
-    const { h, S, r } = this, K = this.K, W = h.W, R = S.rock, top = W.height(s.p[0], s.p[2]), p = s.p, to = sub(p, h.mouth()), d = hyp(...to); if (s.limp > 0) { s.limp -= dt; s.move(dt, s.f, 0, 0.3, W); this.keep(s, dt); return; } s.trip ??= [{ k: 'home' }]; if (!s.trip.length) s.trip.push({ k: 'home' });
+    const { h, S, r } = this, K = this.K, W = h.W, R = S.rock, top = W.height(s.p[0], s.p[2]), p = s.p, to = sub(p, h.mouth()), d = hyp(...to); if (s.limp > 0) { s.limp -= dt; if (s.stun) { if (adrift(s, dt, W)) S.events.push({ k: 'plop', p: [...s.p], kg: 60, v: 5 }); if (s.limp <= 0) { s.stun = false; s.alarm = 8; } } else s.move(dt, s.f, 0, 0.3, W); this.keep(s, dt); return; } s.trip ??= [{ k: 'home' }]; if (!s.trip.length) s.trip.push({ k: 'home' });
     if (s.alarm > 0 && !['home', 'gone'].includes(s.trip[0].k) && !s.off) { s.trip = [{ k: 'home' }]; s.bed = null; } const g = s.trip[0], next = () => { s.trip.shift(); s.prey = null; }; g.a = (g.a ?? 0) + dt; s.air = top - p[1] < 0.35 ? min(45, (s.air ?? 40) + 15 * dt) : (s.air ?? 40) - dt; let want = s.f, eff = 0.2, wmax = 2.3;
     const road = (q, hurry) => { const v = this.via(p, q), x = v[0] - p[0], z = v[1] - p[2], l = hyp(x, z) || 1; want = nrm([x / l, h.bob(s, dt, top, hurry ? 1 : 0.7), z / l]); eff = hurry ? 0.36 : 0.19; if (s.gait === 'jump') eff = max(eff, hurry ? 0.62 : 0.5); if (s.alarm > 0) { eff = 1; wmax = 5; } };
     const idle = () => { s.gait = 'under'; s.gt = 0.5; const w = s.nod * 0.5 + s.L * 9; want = nrm([cos(w), clamp(0.55 - (p[1] - top) * 3, -0.3, 0.8), sin(w)]); wmax = 0.9; eff = 0.015; };
