@@ -97,7 +97,7 @@ vec3 hallLight(vec3 p,vec3 n){ // light arriving at a surface in the hall
   return E+uAirE; }
 // with the lights out: stars, and a moon where the sun would stand
 vec3 stars(vec3 d,float pxk,float cloud){ float dk=smoothstep(.06,.015,uSkyE.g); if(dk<=0.) return vec3(0); vec2 q=d.xz/(1.+max(d.y,0.))*84., g=floor(q); float h=hash(g+3.1), s=dot(d,uSunR), r=max(.030,pxk*84.*.62), m=0.; if(h>.72){ float k=pow(fract(h*57.3),6.), l=length(fract(q)-.2-.6*vec2(hash(g+17.3),hash(g+41.7))); m=(.10+1.5*k)*min(1.,.0011/(r*r))*smoothstep(r,r*.25,l); }
-  float e=pxk*.9, a=acos(clamp(s,-1.,1.)), disc=smoothstep(.0062+e,.0062-e,a)*min(1.,.00005/(e*e)); return dk*(1.-.92*smoothstep(.16,.42,cloud))*(vec3(.92,.96,1.)*m+vec3(1.,.96,.88)*(disc*(.62+.55*textureLod(tN,(d.xz-uSunR.xz)*21.,0.).r)+.016*exp(-a*26.))); }
+  float e=pxk*.9, a=acos(clamp(s,-1.,1.)), disc=smoothstep(.0062+e,.0062-e,a)*min(1.,.00005/(e*e)); return dk*(1.-.94*smoothstep(.85,1.5,cloud))*(vec3(.92,.96,1.)*m+vec3(1.,.96,.88)*(disc*(.62+.55*textureLod(tN,(d.xz-uSunR.xz)*21.,0.).r)+.016*exp(-a*26.))); }
 vec3 hall(vec3 o,vec3 d,float pxk,out float tH){
   vec3 i=1./d; float ty=(d.y<0.?-o.y:HC-o.y)*i.y, tx=((d.x>0.?HW:-HW)-o.x)*i.x, tz=((d.z>0.?HW:-HW)-o.z)*i.z, t=min(ty,min(tx,tz)); tH=t; vec3 p=o+d*t, n=t==ty?vec3(0,-sign(d.y),0):t==tx?vec3(-sign(d.x),0,0):vec3(0,0,-sign(d.z)); float px=pxk*t, rg; vec3 c;
   if(t==ty&&d.y>0.&&all(lessThan(abs(p.xz-uApC),vec2(AP)))){ float s=dot(d,uSunR); vec2 q=AP-abs(p.xz-uApC); vec3 pic=skyPic(d); c=dot(uSkyE,vec3(.3,.45,.25))*1.75*pic; c=mix(uSkyE*.95+uSunE*.05,c,smoothstep(.7,2.6,min(q.x,q.y)+px*.5));      // the thickness of the roof round the opening
