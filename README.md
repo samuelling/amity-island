@@ -28,7 +28,7 @@ closed section says how things stand in it.
 | Pet shark | | Simulator | |
 | --- | --- | --- | --- |
 | Feed | choose what she eats, and throw it to her; from 3 m, seals to catch and a dead whale | Behavior | hunt, smell or steer; a whole tuna or a dead whale for her; make her leap; skip the waiting |
-| Play | a race and a big leap, which make her stronger; ball, hoops, kelp, a light, a fish in ice, on a string or hidden in the reef, and waves | Tank | shove, grab, shake, gravity, light |
+| Play | a race, a hunt by hand and a big leap, which make her stronger; ball, hoops, kelp, a light, a fish in ice, on a string or hidden in the reef, and waves | Tank | shove, grab, shake, gravity, light |
 | Learn | the bell, and four lessons with two lit panels, which make her a better hunter | Body | take the skin off |
 | Tank | a chart of the reef; the gate to the sea; plant, scrub, or take something out; the tank log | Workshop | what if she were different, and every number |
 | Family | mate, pups, who stays, who is out at sea, the family tree; a friend's shark | | |
@@ -69,6 +69,12 @@ of the seconds somebody has spent with it, and the books with more of them hold.
 each other the one with more of your company counts. A device goes over to newer books when it is opened, touched, or once the other one has been put down, by starting the page again. Two different
 tanks are a question for you: one is kept, and the sharks of the other go out to sea in its family book. Whenever books give way that hold something the others do not know of, a copy stays for two weeks, and one
 can go back to it. `test/far.mjs` tries the rules with three devices and an iCloud that is late.
+
+**Hunting by hand** (`src/stalk.js`, *Hunt* under Play). You steer her in the deep, and a few seals cross against the light above. How well they see her is worked out as it is when she hunts by
+herself: how dark she is against what lies under her, how far off, how bright the day is; and a shark close under the surface gives herself away. A bar says how much they know. Once it is full they are
+all alarmed for a while. The sprint has breath for thirteen seconds. Three tries, and what counts is how soon. `test/hunt.mjs` plays it with a machine that is a third of a second late.
+
+**Blood.** The menu has a setting for it with three levels: a little, plenty, and ridiculous (`src/gore.js`). It changes what is seen, never what happens.
 
 **Strength and skill** (`src/pet.js`). Whatever makes her go flat out builds muscle: seven minutes of it put on two thirds of what she can still gain, and two of your weeks of lying about cost
 her more than half. At full strength her muscle pulls 30% harder, she beats 4% faster and sweeps wider, and that is all that is set. What comes out of the simulation is a
