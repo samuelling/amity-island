@@ -71,19 +71,19 @@ const SEEN = [
   { id: 's-glass', from: 'A diver', t: (n, w) => [`${w.S} came right up to my mask and stayed there, as if there ought to be something for it.`, `There was not. I gave ${w.o} my sandwich. ${w.S} let it go again.`] },
   { id: 's-self', self: true, t: (n, w, at) => [at, `I am coming back. I have not decided when.`] }];
 // out of the local paper, for as long as there is something to write about. ok: when. t: what it says, c as above
-const PAPER = 'The Amity Island Lantern', who = (c, i) => c.bathers.s?.names?.at(i) ?? 'Dale', NEWS = [
-  { id: 'n-seal', at: 'Page 7', ok: c => c.town.step_ > 0, t: c => ['LOCAL SURFER MISTAKEN FOR SEAL', `“I have been called worse,” says ${who(c, 0)}. Anybody who finds his shorts is asked to wash them first.`] },
-  { id: 'n-shut', at: 'Page 3', ok: c => c.town.step_ > 1, t: () => ['BEACHES CLOSED', '“There is nothing wrong with the water,” says the harbormaster. “It is what is in the water.”'] },
-  { id: 'n-seals', at: 'Letters to the editor', ok: c => c.town.step_ > 1, t: () => ['Sir, nobody has asked the seals what they think.', 'It has been a very quiet month for us. Name and rock known to the editor.'] },
-  { id: 'n-chairs', at: 'Small ads', ok: c => c.town.step_ > 1, t: () => ['FOR SALE: 60 folding chairs, some thrown.', 'WANTED: smaller boat. Ours attracts attention.'] },
-  { id: 'n-form', at: 'Page 2', ok: c => c.town.step_ > 2, t: () => ['STATE SENDS FORM', 'The form has been returned. It was wet, and there was a corner missing.'] },
-  { id: 'n-watch', at: 'Page 1', ok: c => c.town.step_ > 3, t: () => ['COAST GUARD ON PATROL AT ALL HOURS', 'Asked whether the shark could simply learn the timetable, a spokesman said that sharks cannot read.'] },
-  { id: 'n-price', at: 'Page 1', ok: c => c.town.step_ > 4, t: c => [`$${(c.town.s.price || 12000).toLocaleString('en-US')} FOR ${c.name.toUpperCase()}`, 'The hardware shop is out of rope. The hardware shop is also out of town.'] },
-  { id: 'n-pro', at: 'Page 5', ok: c => c.town.step_ > 4, t: () => ['WHO IS MR. ABERNATHY?', 'He wears a gray suit in a small boat. He would not say what he charges. He asked us for hot water for his thermos.'] },
-  { id: 'n-over', at: 'Page 9', ok: c => c.town.s?.rounds > 0 && c.town.step_ === 0 && !c.town.s.fame, t: () => ['CHAIRS FOLDED', 'The beach committee has met for the last time. The cake was good.'] },
-  { id: 'n-bronze', at: 'Page 1', ok: c => c.town.s?.statue > 0, t: () => ['STATUE UNVEILED', '“The teeth are too small,” said everybody, and went for a swim.'] },
-  { id: 'n-after', at: 'Page 1', ok: c => !!c.town.s?.fame?.dead, t: c => [`${c.town.s.fame.name.toUpperCase()} WAS ${(+c.town.s.fame.L || 4).toFixed(1)} METERS LONG`, 'Nobody cheered as much as they had planned to. The beach is open. Hardly anybody went in.'] },
-  { id: 'n-legend', at: 'Page 4', ok: c => c.town.s?.legend > 0, t: () => ['SHARK SEEN OFF PORTUGAL', 'And off Cape Cod, the same afternoon.'] }];
+const PAPER = 'The Amity Island Lantern', who = (c, i) => c.town?.s?.owed?.at(i) ?? 'Dale', NEWS = [
+  { id: 'n-seal', at: 'Page 7', ok: c => c.town?.step_ > 0, t: c => ['LOCAL SURFER MISTAKEN FOR SEAL', `“I have been called worse,” says ${who(c, 0)}. Anybody who finds his shorts is asked to wash them first.`] },
+  { id: 'n-shut', at: 'Page 3', ok: c => c.town?.step_ > 1, t: () => ['BEACHES CLOSED', '“There is nothing wrong with the water,” says the harbormaster. “It is what is in the water.”'] },
+  { id: 'n-seals', at: 'Letters to the editor', ok: c => c.town?.step_ > 1, t: () => ['Sir, nobody has asked the seals what they think.', 'It has been a very quiet month for us. Name and rock known to the editor.'] },
+  { id: 'n-chairs', at: 'Small ads', ok: c => c.town?.step_ > 1, t: () => ['FOR SALE: 60 folding chairs, some thrown.', 'WANTED: smaller boat. Ours attracts attention.'] },
+  { id: 'n-form', at: 'Page 2', ok: c => c.town?.step_ > 2, t: () => ['STATE SENDS FORM', 'The form has been returned. It was wet, and there was a corner missing.'] },
+  { id: 'n-watch', at: 'Page 1', ok: c => c.town?.step_ > 3, t: () => ['COAST GUARD ON PATROL AT ALL HOURS', 'Asked whether the shark could simply learn the timetable, a spokesman said that sharks cannot read.'] },
+  { id: 'n-price', at: 'Page 1', ok: c => c.town?.step_ > 4, t: c => [`$${(c.town?.s.price || 12000).toLocaleString('en-US')} FOR ${c.name.toUpperCase()}`, 'The hardware shop is out of rope. The hardware shop is also out of town.'] },
+  { id: 'n-pro', at: 'Page 5', ok: c => c.town?.step_ > 4, t: () => ['WHO IS MR. ABERNATHY?', 'He wears a gray suit in a small boat. He would not say what he charges. He asked us for hot water for his thermos.'] },
+  { id: 'n-over', at: 'Page 9', ok: c => c.town?.s?.rounds > 0 && c.town?.step_ === 0 && !c.town?.s?.fame, t: () => ['CHAIRS FOLDED', 'The beach committee has met for the last time. The cake was good.'] },
+  { id: 'n-bronze', at: 'Page 1', ok: c => c.town?.s?.statue > 0, t: () => ['STATUE UNVEILED', '“The teeth are too small,” said everybody, and went for a swim.'] },
+  { id: 'n-after', at: 'Page 1', ok: c => !!c.town?.s?.fame?.dead, t: c => [`${c.town?.s.fame.name.toUpperCase()} WAS ${(+c.town?.s.fame.L || 4).toFixed(1)} METERS LONG`, 'Nobody cheered as much as they had planned to. The beach is open. Hardly anybody went in.'] },
+  { id: 'n-legend', at: 'Page 4', ok: c => c.town?.s?.legend > 0, t: () => ['SHARK SEEN OFF PORTUGAL', 'And off Cape Cod, the same afternoon.'] }];
 const TOYS = { id: 'toys', from: '', at: 'North Pacific, January 1992', t: ['Twelve containers went over the side last night. One of them had 28,800 bath toys in it.', 'If this reaches you, look out for ducks.'] };
 
 export class Drift {
