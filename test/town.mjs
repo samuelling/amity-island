@@ -1,5 +1,5 @@
 // The town's books, run through a few careers without a picture; and the last night, played some thousands of times. node test/town.mjs
-import { Books, STEPS, TOP, blank, cover, watch, WATCH, STAY } from '../src/town.js';
+import { Town, Books, STEPS, TOP, blank, cover, watch, WATCH, STAY } from '../src/town.js';
 import { LIGHT, ropes, shots, strikes, knife, ROPE, TIME, KEY, LIVES } from '../src/hunted.js';
 const DAY = 864e5, say = (n, ok, t = '') => { console.log(ok ? 'ok  ' : 'BAD ', n, t); if (!ok) process.exitCode = 1; }, T0 = 1.8e12;
 // L: days on which somebody is bitten. o: what the keeper does. until: days
@@ -20,3 +20,7 @@ const night = (p, hand, wise) => {
 const many = (p, hand, wise, N = 6000) => { const c = { dead: 0, out: 0, key: 0 }; for (let i = 0; i < N; i++) c[night(p, hand, wise)]++; return { live: 1 - c.dead / N, key: c.key / N }; };
 { const none = { kelp: 0.1, dive: 0, might: 0.3 }, all = { kelp: 0.6, dive: 0.9, might: 0.85 }, R = [[none, 0], [none, 0.5], [none, 0.95], [all, 0.5, 1], [all, 0.95, 1]].map(a => many(...a)); console.log('     alive afterwards: nothing done, no hand', ...['', 'average hand', 'good hand', 'prepared, average hand', 'prepared, good hand'].flatMap((t, i) => [t, `${Math.round(R[i].live * 100)}%`])); say('most of the time she dies, unless a good deal has been done', R[1].live < 0.45 && R[0].live < 0.45 && R[4].live > 0.5 && R[4].live < 0.8 && R[3].live > R[1].live && R[2].live > R[1].live); }
 void STEPS;
+// whoever comes after her. A pup of hers carries the name, and perhaps the habit; somebody from another line starts with a clean book
+{ const make = line => { const notes = [], s = { ...blank(), step: 5, heat: 92, danger: 60, n: 4, k: 1, fame: { name: 'Olive', id: 1, n: 4, L: 4 } }, c = { eco: { s: { town: s } }, family: { known: p => ({ id: p.id }), s: { line } }, save() {}, keepReef() {}, redo() {}, note: t => notes.push(t) }; return { s, c, notes, T: new Town(c) }; };
+  const pup = { id: 3, s: {} }, a = make([{ id: 1 }, { id: 2, mum: 1 }, { id: 3, mum: 2 }]); a.c.name = 'Ida'; a.T.heir(pup); say('her daughter’s pup carries the name', !!pup.s.men && pup.s.men.E > 0 && a.s.rounds >= 1 && a.s.step === 0 && /Olive/.test(a.notes[0] ?? ''), a.notes[0]);
+  const other = { id: 7, s: {} }, b = make([{ id: 1 }, { id: 7 }]); b.c.name = 'Bo'; b.T.heir(other); say('a stranger does not', !other.s.men && b.s.step === 0 && !b.notes.length); const same = { id: 1, s: { men: { E: 0.6 } } }, d = make([{ id: 1 }]); d.T.heir(same); say('and for her nothing is wiped away', d.s.step === 5 && d.s.n === 4); }

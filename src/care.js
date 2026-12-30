@@ -219,7 +219,7 @@ export class Care {
   ring() { const T = this.mind.toys; if (this.journey.on) return this.journey.ring(); if (T.time - T.bell.rung < 0.5) return; T.ring(); }
   aim(u, v) { this.aimed = [u, v]; this.moved = true; }
   // the lights over the tank go out. Then the only light is what the plankton make where something stirs them, and the thicker they are the more of it there is
-  dim(on) { this.dark = on; if (!this.lit) this.dayTo(on ? 0 : 1); if (on && this.eco) this.note(this.eco.web.water.bloom > 0.32 ? 'Thick plankton. Whatever moves lights up.' : 'Plankton light up where something moves.', 3.6); }
+  dim(on) { this.dark = on; if (!this.lit) this.dayTo(on ? 0 : 1); if (on && this.eco && !this.fleet?.act) this.note(this.eco.web.water.bloom > 0.32 ? 'Thick plankton. Whatever moves lights up.' : 'Plankton light up where something moves.', 3.6); }
   get shine() { const w = this.on && this.eco?.web.water; return w ? 0.95 + 1.9 * clamp((w.bloom - 0.08) / 0.6, 0, 1) : 1; }
   // what a postcard says about her
   portrait(extra = '') { const p = this.pet; return [this.name, extra || (p.s.dead ? `A white shark, remembered` : `${p.s.L.toFixed(2)} m long${p.s.age > 347 * DAY ? ` and ${span(p.s.age)} old` : ', and new here'}${this.eco ? `, in a tank with ${this.eco.web.kinds} other kinds` : ''}`)]; }
