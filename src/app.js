@@ -12,7 +12,8 @@ import { massOf } from './body.js';
 import { Care } from './care.js';
 import { BOWL } from './rock.js';
 import { PAPERS } from './papers.js';
-import { app as host, feel, again, nudge, awake as lit, post } from './host.js';
+import { app as host, feel, again, nudge, awake as lit, post, get as kept, keep } from './host.js';
+import { blood, LEVELS } from './gore.js';
 import { Sights } from './sights.js';
 import { Far } from './far.js';
 import { fence } from './fence.js';
@@ -98,7 +99,7 @@ const HALL_ = [-12, 0, A + 7], from = {
 // which of them it is now, however the camera got there
 const here = () => { const d = cam.want.dist; if (sights.on) return 'tour'; if (care.chosen?.stay) return 'gull'; if (sim.whale && cam.focus === care.eye && d < 60) return 'whale'; if (cam.focus === hunt.raft.p && d < 60) return 'seals'; return dir.on && !care.on ? 'auto' : d > 60 ? (place === 'top' ? '' : 'tank') : (cam.focus === HALL_ ? 'hall' : care.on ? cam.focus && !care.follow.on && !dir.on ? cam.focus === care.lane_ ? 'panels' : 'reef' : '' : place) || (d < 0.95 * sim.P.TL ? 'close' : 'her'); };
 let placed = ''; function places() {
-  const L = !care.on ? ['auto', 'tour', 'hall', 'tank', 'her', 'close', 'seals', 'reef'] : !care.pet || care.leaving ? [] : care.dead ? ['tour', 'hall', 'tank', 'reef'] : ['tour', 'hall', 'tank', 'her', 'close', 'reef'], desk = L.length && care.board?.up && L.push('panels'), whale = L.length && sim.whale && sim.whale.st !== 'up' && L.push('whale'), raft = L.length && care.on && care.seals && L.push('seals'), bird = L.length && (life.gulls?.list.some(g => g.st === 'sit') || care.chosen?.stay) && L.push('gull'), N = $('#views'), short = innerWidth < 900 ? 1 : 0, k = L.join() + short;
+  const L = !care.on ? ['auto', 'tour', 'hall', 'tank', 'her', 'close', 'seals', 'reef'] : !care.pet || care.leaving ? [] : care.dead || care.journey.away ? ['tour', 'hall', 'tank', 'reef'] : ['tour', 'hall', 'tank', 'her', 'close', 'reef'], desk = L.length && care.board?.up && L.push('panels'), whale = L.length && sim.whale && sim.whale.st !== 'up' && L.push('whale'), raft = L.length && care.on && care.seals && L.push('seals'), bird = L.length && (life.gulls?.list.some(g => g.st === 'sit') || care.chosen?.stay) && L.push('gull'), N = $('#views'), short = innerWidth < 900 ? 1 : 0, k = L.join() + short;
   if (k !== placed) { placed = k; N.replaceChildren(el('span', { textContent: 'View' }), el('button', { className: 'now', onclick: () => { N.classList.add('up'); stir(); } }), ...L.map(v => { const b = el('button', { textContent: from[v][short], onclick: () => { from[v][2](); N.classList.remove('up'); places(); settle(2); } }); b.dataset.v = v; return b; })); N.hidden = $('#hint').hidden = !L.length; }
   const h = here(), nb = N.querySelector('.now'), nt = from[h]?.[1] ?? 'View'; if (nb && nb.textContent !== nt) { nb.textContent = nt; nb.setAttribute('aria-label', `Seen from: ${nt}. Change`); } for (const b of N.querySelectorAll('button[data-v]')) { const on = String(b.dataset.v === h); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); }
 }
@@ -255,6 +256,7 @@ $('#film').onclick = () => { more(false); if (handy) fold(true); care.tour.invit
 $('#nud').onclick = () => { more(false); if (handy) fold(true); care.keeper.log(true, 'notify'); }; $('#all').onclick = () => { more(false); if (handy) fold(true); care.keeper.log(true, 'far'); };
 api.down = () => { if (care.on) { care.save(); care.notify.leave(); } care.far.save(true); };                // the app calls this on its way to the background
 api.up = lost => snd.again(lost);                // and this when it is in front again
+{ const b = $('#red'), show = () => { b.textContent = `Blood: ${LEVELS[blood.level]}`; b.setAttribute('aria-label', `Blood: ${LEVELS[blood.level]}. Press to change`); }; const v = parseInt(kept('jawz.gore') ?? '1', 10); blood.level = v >= 0 && v < 3 ? v : 1; show(); b.onclick = () => { blood.level = (blood.level + 1) % 3; keep('jawz.gore', String(blood.level)); show(); }; }
 $('#slow').onclick = e => { const on = slowT === 1; slowT = on ? 0.22 : 1; e.target.setAttribute('aria-pressed', on); }; $('#snd').onclick = () => hear(!snd.on); $('#hide').onclick = e => { const b = document.body.classList.toggle('bare'); e.target.textContent = b ? 'Show' : 'Hide'; lay(); };
 // a picture to keep is drawn once more, finer than what has been running, with her a little below the middle: the name of the place goes above her. The next frame goes back to the size it had
 const still = () => { const k = Math.max(scale, Math.min(devicePixelRatio || 1, 2)), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k), was = view.lite; if (w > canvas.width) { canvas.width = w; canvas.height = h; view.size(w, h); view.lite = 0; } const at = cam.shift; cam.shift = [0, -0.13]; paint(0); cam.shift = at; view.lite = was; };

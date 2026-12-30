@@ -16,7 +16,8 @@ export class White {
     this.hy = new Float64Array(N).fill(this.yaw); this.hp = new Float64Array(N).fill(this.pitch); this.ay = new Float64Array(N); this.ap = new Float64Array(N); this.c = new Float64Array(N * 3); this.rig = { uSpP: new Float32Array(N * 3), uSpT: new Float32Array(N * 3), uHd: [0, 1, 0], uShrink: 0 }; this.pose(0);
   }
   get f() { const c = cos(this.pitch); return [c * cos(this.yaw), sin(this.pitch), c * sin(this.yaw)]; }
-  get coat() { return coat(this.g); }
+  // what it was born with, and what has happened to it since (journey.js)
+  get coat() { const c = coat(this.g); if (this.wounds) c[3] += 10 * this.wounds; return c; }
   // ---------------- how it looks ----------------
   // the line through the body, from the way its head has gone; then the beat
   pose(dt) {

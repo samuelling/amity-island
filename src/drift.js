@@ -63,6 +63,13 @@ export const OTHERS = [
   { id: 'o-shoe', from: '', at: 'Overboard', t: ['Lost: one sandal, left, size 43.', 'The right one is for sale.'] },
   { id: 'o-tide', from: 'The Institute', at: 'Drift bottle no. 1,184', t: ['This bottle was let go to find out where the current runs. If you find it, please send the place and the date to the Institute.', 'Underneath, in pencil: the Institute closed in 1974.'] },
   { id: 'o-tom', from: '', at: 'No place given', t: ['Happy birthday, Tom. I know you never check the sea.'] }];
+// while one of yours is out at sea by itself: somebody has seen it. L, m: as with the places above
+const SEEN = [
+  { id: 's-boat', from: 'The Lucky Penny', t: (n, w) => [`A shark went round our boat twice this morning, and then it looked at the ship’s bell.`, `We rang it, for a joke. ${w.S} waited. Is that one yours?`] },
+  { id: 's-fin', from: 'Nils, 9', t: () => ['I saw a fin. My sister says it was a wave. It was a fin.', 'It looked at me, and then it went on. I have told everybody.'] },
+  { id: 's-buoy', from: 'Buoy tender no. 6', t: () => ['Found a tooth in the paint of the buoy. It was not there on Monday.', 'We have painted over it.'] },
+  { id: 's-glass', from: 'A diver', t: (n, w) => [`${w.S} came right up to my mask and stayed there, as if there ought to be something for it.`, `There was not. I gave ${w.o} my sandwich. ${w.S} let it go again.`] },
+  { id: 's-self', self: true, t: (n, w, at) => [at, `I am coming back. I have not decided when.`] }];
 const TOYS = { id: 'toys', from: '', at: 'North Pacific, January 1992', t: ['Twelve containers went over the side last night. One of them had 28,800 bath toys in it.', 'If this reaches you, look out for ducks.'] };
 
 export class Drift {
@@ -111,7 +118,7 @@ export class Drift {
   take(k) { const D = this.D; if (k === 'barrel') { D.loose(); D.barrel = null; } else D.ducks = []; }
   // ---------------- the letters ----------------
   letter(when = new Date()) {
-    const c = this.c, F = c.family, had = new Set(this.mail.flatMap(m => m.ids ?? [m.id])), fresh = L => L.filter(q => !had.has(q.id)), date = when.getTime(), as = q => ({ d: date, id: q.id, from: q.from ?? '', at: q.at ?? '', t: q.t }); if (!had.has('toys')) return as(TOYS);
+    const c = this.c, F = c.family, had = new Set(this.mail.flatMap(m => m.ids ?? [m.id])), fresh = L => L.filter(q => !had.has(q.id)), date = when.getTime(), as = q => ({ d: date, id: q.id, from: q.from ?? '', at: q.at ?? '', t: q.t }); if (c.pet?.s.trip) { const p = c.pet, k = p.s.trips?.n ?? 1, L = SEEN.filter(q => !had.has(`${q.id}:${k}`)), q = any(L.length ? L : SEEN), P = PLACES.filter(v => v.id !== 'open' && p.s.L >= v.L[0] && p.s.L < v.L[1] && v.m.includes(when.getMonth())), at = P.length ? any(P) : PLACES.at(-1); return { d: date, id: q.id, ids: [`${q.id}:${k}`, ...(q.self ? [`${p.s.id}:${at.id}`] : [])], from: q.self ? p.s.name : q.from, at: at.at, t: q.t(p.s.name, c.w, at.t), ...(q.self ? { L: +p.s.L.toFixed(2) } : {}) }; } if (!had.has('toys')) return as(TOYS);
     const sea = [...F.far.map(p => ({ p })), ...F.s.wild.slice(-5).map(q => ({ q }))], told = fresh(BEFORE.filter(q => q.ok?.(c))), tip = fresh(BEFORE.filter(q => !q.ok)), odd = fresh(OTHERS); if (told.length) return { ...as(told[0]), from: 'Whoever had the tank before you', at: '' }; if (sea.length && (Math.random() < 0.65 || !tip.length && !odd.length)) return this.write(any(sea), had, when);
     if (tip.length && (Math.random() < 0.65 || !odd.length)) { const q = tip[0]; return { ...as(q), from: 'Whoever had the tank before you', at: '' }; } if (odd.length) return as(any(odd)); const old = any([...BEFORE.filter(q => !q.ok), ...OTHERS]); return { ...as(old), from: old.from ?? 'Whoever had the tank before you' };
   }

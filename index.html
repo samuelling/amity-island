@@ -58,7 +58,7 @@ body.bare .ui:not(#eye),body.bare #label,body.bare #panel{opacity:0;pointer-even
 #name{width:100%;background:none;color:var(--ink);border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:0 0 5px;margin:0 0 12px;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
 #name::placeholder{color:#84918f;opacity:1}#name:focus{outline:none;box-shadow:0 3px 0 var(--coat)}
 body[data-sec=adopt] #ask,body[data-sec=adopt] #name{display:block}
-body[data-sec=adopt] h1,body[data-sec=adopt] #live,body[data-sec=adopt] #gauges,body[data-sec=gone] #gauges,body.dead #gauges,body[data-sec=leaving] #gauges,body[data-sec=leaving] #panel{display:none!important}
+body[data-sec=adopt] h1,body[data-sec=adopt] #live,body[data-sec=adopt] #gauges,body[data-sec=gone] #gauges,body.dead #gauges,body.away #gauges,body[data-sec=leaving] #gauges,body[data-sec=leaving] #panel{display:none!important}
 body.dead #live:empty{display:none}
 
 #panel{display:flex;flex-direction:column;min-height:0;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);transition:opacity .35s}
@@ -386,7 +386,7 @@ body.pad.hand::before{height:calc(var(--t) + 190px)}
 </div>
 <nav id="views" class="ui" aria-label="Look from"></nav>
 <p id="hint" class="ui"></p>
-<div id="eye" class="ui"><button id="what" aria-haspopup="dialog">What?</button><div id="rest"><button id="other"></button><button id="snd" aria-pressed="false">Sound</button><button id="slow" aria-pressed="false">Slow motion</button><button id="dim" aria-pressed="false" hidden>Lights out</button><button id="nud" hidden>Notifications</button><button id="all" hidden>My devices</button><button id="pic">Postcard</button><button id="film" hidden>Welcome film</button><button id="hide">Hide</button></div><button id="more" aria-label="More" aria-expanded="false">More</button></div>
+<div id="eye" class="ui"><button id="what" aria-haspopup="dialog">What?</button><div id="rest"><button id="other"></button><button id="snd" aria-pressed="false">Sound</button><button id="slow" aria-pressed="false">Slow motion</button><button id="dim" aria-pressed="false" hidden>Lights out</button><button id="nud" hidden>Notifications</button><button id="all" hidden>My devices</button><button id="red">Blood: plenty</button><button id="pic">Postcard</button><button id="film" hidden>Welcome film</button><button id="hide">Hide</button></div><button id="more" aria-label="More" aria-expanded="false">More</button></div>
 <div id="tag" class="ui" role="status"><b></b><span></span></div>
 <div id="plate" role="status"><b></b><span></span><button>Next</button></div>
 <a id="mega" class="ui" href="https://megazine.org/" target="_blank" rel="noopener" aria-label="A MEGAzine production">a <b>MEGA<i>zine</i></b> production</a>

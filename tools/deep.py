@@ -1,6 +1,6 @@
 """Sculpt what comes later on: python3 tools/deep.py [assets] [--only=orca,bull] [--look]     (needs gcc, numpy, scipy, scikit-image, pyfqmr)
 
-A bull killer whale, a bull elephant seal and a tooth. x forward, y up, z to its right; 1 is the whole length of each. Proportions follow photographs taken from the side and from
+A bull killer whale, a bull elephant seal, a tooth, and what comes up through the floor: a porpoise, a squid, a penguin. x forward, y up, z to its right; 1 is the whole length of each. Proportions follow photographs taken from the side and from
 above. Bodies are solids blended into each other (tools/shapes.py); skin, scars and eyes are painted by the shader in src/deepgl.js from the place on the body at rest.
 Each corner carries four numbers: which part it belongs to (in sixteenths), how far along that part it is, a second measure across it, and how open to the light it lies.
 """
@@ -37,6 +37,46 @@ if want('bull'):
         b = np.clip(s.at(P, 0), 0, .02); part = np.zeros(len(P)); w = np.zeros(len(P)); c = np.zeros(len(P)); q = ss(.012, .0, s.at(P, 2) - b) * ss(.110, .145, np.abs(P[:, 2]) - .4 * (P[:, 1] + .08)); part = np.where(q > .02, 2, part); w = np.where(q > .02, q, w); c = np.where(q > .02, np.clip((np.abs(P[:, 2]) - .1) / .13, 0, 1), c)
         q = ss(-.415, -.445, P[:, 0]); part = np.where(q > .02, 3, part); w = np.where(q > .02, q, w); q = ss(.010, .0, s.at(P, 4) - b) * ss(.455, .480, P[:, 0]); part = np.where(q > .02, 4, part); w = np.where(q > .02, q, w); lods.append((P, N, attr(part, w, c, s.ao(P, N, (.010, .025, .055))), F))
     KINDS['bull'] = lods
+# ---------------- harbor porpoise: small, round, and no beak ----------------
+if want('porp'):
+    s = Solid(.0030); s.barrel([(.500, -.012, .006, .008, .010), (.494, -.011, .018, .018, .022), (.478, -.009, .034, .031, .036), (.450, -.005, .049, .045, .048), (.410, -.001, .063, .060, .060), (.345, .002, .080, .078, .078), (.255, .003, .094, .093, .094), (.150, .003, .098, .098, .098), (.040, .002, .090, .092, .089), (-.070, .001, .074, .079, .073), (-.180, .000, .053, .062, .053), (-.280, .000, .034, .045, .034), (-.365, .000, .019, .030, .020), (-.425, .000, .011, .019, .012), (-.470, .000, .007, .011, .008)], k=.02)
+    s.ball((.452, .006, 0), (.042, .038, .035), k=.028); s.ball((.462, -.026, 0), (.034, .012, .026), k=.018)
+    s.fin((-.020, .080, 0), (-.35, .94, 0), (1, 0, 0), .088, [(0, .062, -.058, .0110), (.3, .042, -.052, .0088), (.65, .014, -.045, .0062), (.92, -.016, -.040, .0040), (1, -.026, -.034, .0026)], k=.022, g=1)
+    s.fin((.265, -.050, .062), (-.62, -.42, .66), (1, 0, .6), .120, [(0, .030, -.026, .0110), (.25, .030, -.032, .0090), (.6, .020, -.034, .0066), (.9, .004, -.024, .0044), (1, -.008, -.014, .0028)], k=.020, g=2, mir=True)
+    s.fin((-.452, .000, .002), (-.40, 0, .917), (1, 0, 0), .128, [(0, .040, -.024, .0100), (.25, .034, -.022, .0080), (.55, .018, -.021, .0058), (.82, -.004, -.018, .0040), (1, -.022, -.025, .0024)], k=.012, g=3, mir=True)
+    lods = []
+    for P, N, F in s.skin((-.530, -.160, -.160), (.515, .190, .160), .0026, [9000, 2600, 700]):
+        d0 = s.at(P, 0); d = [s.at(P, g) for g in (1, 2, 3)]; b = np.clip(d0, 0, .02); part = np.zeros(len(P)); w = np.zeros(len(P)); c = np.zeros(len(P))
+        q = ss(.010, .0, d[0] - b) * ss(.084, .098, P[:, 1]); part = np.where(q > .02, 1, part); w = np.where(q > .02, np.clip((P[:, 1] - .08) / .09, 0, 1), w)
+        q = ss(.010, .0, d[1] - b) * ss(.072, .092, np.abs(P[:, 2]) - .35 * (P[:, 1] + .05)); part = np.where(q > .02, 2, part); w = np.where(q > .02, q, w); c = np.where(q > .02, np.clip((np.abs(P[:, 2]) - .06) / .08, 0, 1), c)
+        q = ss(-.440, -.458, P[:, 0]) * ss(.005, .012, np.abs(P[:, 2])); part = np.where(q > .02, 3, part); w = np.where(q > .02, q, w); lods.append((P, N, attr(part, w, c, s.ao(P, N, (.008, .02, .045))), F))
+    KINDS['porp'] = lods
+# ---------------- a jumbo squid, on its way: the tip of the mantle goes first, the arms trail in a bundle ----------------
+if want('squid'):
+    s = Solid(.0030); s.barrel([(.500, .000, .004, .004, .004), (.486, .000, .015, .014, .014), (.440, .000, .030, .027, .027), (.360, .000, .048, .043, .043), (.260, .000, .062, .056, .056), (.140, .000, .069, .062, .062), (.030, .000, .067, .060, .060), (-.012, .000, .063, .056, .056), (-.024, .000, .052, .046, .046)], k=.006)
+    s.ball((-.070, .002, 0), (.050, .041, .049), k=.012, g=3); s.ball((-.072, .004, .044), (.022, .021, .012), k=.008, g=3, mir=True)
+    s.fin((.372, .014, .022), (0, .02, 1), (1, 0, 0), .165, [(0, .128, -.160, .0075), (.35, .086, -.124, .0056), (.75, .018, -.062, .0040), (1, -.018, -.034, .0026)], k=.016, g=1, mir=True)
+    for i in range(8):
+        a = (i + .5) / 8 * 2 * np.pi; c, z = np.cos(a), np.sin(a); s.rod((-.100, .024 * c, .027 * z), .0150, (-.270, .030 * c, .036 * z), .0100, k=.006, g=2); s.rod((-.270, .030 * c, .036 * z), .0100, (-.440 - .03 * (i % 2), .019 * c, .024 * z), .0032, k=.004, g=2)
+    for z in (-1, 1): s.rod((-.110, .000, .010 * z), .0070, (-.500, -.006, .010 * z), .0040, k=.003, g=2); s.rod((-.455, -.006, .010 * z), .0040, (-.520, -.006, .012 * z), .0075, k=.004, g=2)
+    lods = []
+    for P, N, F in s.skin((-.545, -.080, -.205), (.515, .080, .205), .0024, [6500, 1700, 420]):
+        d0 = s.at(P, 0); d = [s.at(P, g) for g in (1, 2, 3)]; part = np.zeros(len(P)); w = np.zeros(len(P)); c = np.zeros(len(P)); o = np.argmin(np.stack([d0, d[0], d[1], d[2]]), 0)
+        q = (o == 1) & (np.abs(P[:, 2]) > .030); part = np.where(q, 1, part); w = np.where(q, np.clip((np.abs(P[:, 2]) - .03) / .15, 0, 1), w); q = (o == 2) | (P[:, 0] < -.125); part = np.where(q, 2, part); w = np.where(q, np.clip((-.105 - P[:, 0]) / .40, 0, 1), w); c = np.where(q, (np.arctan2(P[:, 2], P[:, 1]) / (2 * np.pi)) % 1, c); q = (o == 3) & (P[:, 0] > -.125); part = np.where(q, 3, part); lods.append((P, N, attr(part, w, c, s.ao(P, N, (.006, .016, .035))), F))
+    KINDS['squid'] = lods
+# ---------------- a penguin, flying under water ----------------
+if want('peng'):
+    s = Solid(.0034); s.barrel([(.444, .006, .010, .012, .010), (.430, .006, .029, .031, .027), (.396, .007, .045, .047, .041), (.350, .005, .049, .051, .046), (.305, .002, .052, .052, .052), (.250, -.002, .064, .060, .066), (.170, -.005, .086, .078, .088), (.070, -.006, .099, .090, .102), (-.040, -.005, .098, .090, .103), (-.150, -.003, .086, .080, .092), (-.250, .000, .064, .060, .070), (-.330, .003, .040, .038, .046), (-.395, .005, .020, .020, .024), (-.430, .006, .010, .010, .012)], k=.02)
+    s.rod((.420, .003, 0), .0165, (.488, -.006, 0), .0068, k=.010, g=4); s.ball((.490, -.010, 0), (.009, .009, .006), k=.006, g=4)
+    s.fin((-.385, .006, 0), (-1, .05, 0), (0, 0, 1), .085, [(0, .022, -.022, .0068), (.6, .022, -.022, .0050), (1, .012, -.012, .0034)], k=.012, g=5)
+    s.ball((-.372, -.034, .036), (.048, .011, .020), k=.012, g=3, mir=True); s.ball((-.345, -.026, .034), (.026, .018, .018), k=.018, g=3, mir=True)
+    s.fin((.175, .000, .080), (-.45, -.10, .885), (1, 0, .5), .275, [(0, .034, -.028, .0120), (.2, .037, -.034, .0098), (.55, .029, -.034, .0072), (.85, .013, -.026, .0050), (1, -.004, -.014, .0032)], k=.018, g=2, mir=True)
+    lods = []
+    for P, N, F in s.skin((-.500, -.130, -.360), (.515, .115, .360), .0030, [6500, 1700, 420]):
+        d0 = s.at(P, 0); d = [s.at(P, g) for g in (2, 3, 4, 5)]; b = np.clip(d0, 0, .02); part = np.zeros(len(P)); w = np.zeros(len(P)); c = np.zeros(len(P)); q = ss(.010, .0, d[0] - b) * ss(.094, .118, np.abs(P[:, 2]) + .25 * np.abs(P[:, 0] - .17)); part = np.where(q > .02, 2, part); w = np.where(q > .02, q, w); c = np.where(q > .02, np.clip((np.abs(P[:, 2]) - .08) / .24, 0, 1), c)
+        for g, i in ((3, 1), (4, 2), (5, 3)): q = d[i] < d0 - .001; part = np.where(q, g, part); w = np.where(q, 1, w)
+        lods.append((P, N, attr(part, w, c, s.ao(P, N, (.008, .02, .045))), F))
+    KINDS['peng'] = lods
 # ---------------- a tooth of a great white: a flat saw-edged blade on a rough root. 1 is its height ----------------
 if want('tooth'):
     def blade(nu, nv):

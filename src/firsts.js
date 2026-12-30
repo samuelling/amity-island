@@ -14,10 +14,11 @@ export const LIST = [
   { k: 'hours', t: 'Learned what time you come', day: 11, back: true, ready: (p, q) => q.d > 11 && p.lean < 0.35 && p.s.come > 0.3 && q.usual && q.bell },
   { k: 'glass', t: 'Came to the glass to look at you', day: 12, ready: (p, q) => q.d > 12 && p.lean < 0.3 && p.s.tame + 0.6 * p.s.come > 0.35 && p.appetite < 0.75 && p.fat > 0.05 },
   { k: 'spy', t: 'Put her head out of the water', day: 18, after: 'glass', ready: (p, q) => q.d > 18 && p.lean < 0.35 && p.s.tame + 0.6 * p.s.come > 0.45 && p.fat > 0.05 && p.old < 0.7 },
+  { k: 'sense', t: 'Heard hearts through the rock', day: 26, ready: (p, q) => q.d > 24 && q.dark && p.s.L > 1.7 && p.fat > 0.04 },
   { k: 'alone', t: 'Played school without you', day: 21, back: true, ready: (p, q) => q.d > 21 && q.left && q.gone > 4 * 3600 && q.rounds > 5 },
   { k: 'self', t: 'Lived for a week without you', day: 40, back: true, any: true, ready: (p, q) => q.d > 40 && q.idle > WEEK && q.alive > 0.6 && p.fat > 0.075 && p.s.dull < 0.45 && p.flesh > 0.985 },
   // and what comes about in other ways: each says for itself when it has happened
-  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', sense: 'Heard hearts through the rock', leave: 'Went out by herself, and came back', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', hoard: 'Collected things', night: 'Had company at night', dream: 'Had a dream', camera: 'Swallowed the camera', tail: 'Hit a seal with her tail', rocks: 'Took one off the rocks', rest: 'Rested where her mother lies' }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
+  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', leave: 'Went out by the gate, by herself', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', hoard: 'Collected things', night: 'Had company at night', dream: 'Had a dream', camera: 'Swallowed the camera', tail: 'Hit a seal with her tail', rocks: 'Took one off the rocks', rest: 'Rested where her mother lies' }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
 ];
 // may it happen now? s: what she has done (pet.s.did). Never two within a day of each other, and some only after others
 export const may = (e, s, p, q, now = Date.now()) => !p.s.dead && !s.at[e.k] && now - s.last > GAP * 1000 && (!e.after || !!s.at[e.after]) && !!e.ready(p, q);
@@ -41,17 +42,17 @@ export class Firsts {
   constructor(care) { this.c = care; this.act = null; this.t = 0; this.calm = 0; this.due = null; this.say = null; }
   get s() { return this.c.pet ? this.c.pet.s.did ??= { v: 1, at: {}, last: 0 } : null; }
   has(k) { return !!this.s?.at[k]; } get n() { return this.s ? Object.keys(this.s.at).length : 0; }
-  facts(extra) { const c = this.c, p = c.pet; return { d: (p.s.age - p.s.start) / DAY / 7, bell: !c.dead, usual: usual(this.s), left: !!p.s.left, gone: 0, rounds: 0, idle: this.idle, school: c.eco?.web.s.web.school ?? 0, alive: living(c.eco).v, L: p.s.L, gate: !!c.eco?.web.gate, seals: c.eco?.web.n.seal ?? 0, ...extra }; }
+  facts(extra) { const c = this.c, p = c.pet; return { d: (p.s.age - p.s.start) / DAY / 7, bell: !c.dead, usual: usual(this.s), left: !!p.s.left, gone: 0, rounds: 0, idle: this.idle, dark: !!c.dark, school: c.eco?.web.s.web.school ?? 0, alive: living(c.eco).v, L: p.s.L, gate: !!c.eco?.web.gate, seals: c.eco?.web.n.seal ?? 0, ...extra }; }
   // your days since you last fed her or played with her
   get idle() { const p = this.c.pet; return p ? (Date.now() - (p.s.hand ?? p.s.born)) / 864e5 : 0; }
   may(k, q = this.facts()) { const p = this.c.pet; return !!p && may(BY[k], this.s, p, q); }
   // it has happened. Written down with the day, and Miss Herring hears of it
   did(k, quiet) { const s = this.s; if (!s || s.at[k]) return; s.at[k] = Date.now(); s.last = Date.now(); this.c.save(); this.c.redo(); if (!quiet) this.say = { k, t: 7 }; }
   // ---------------- every frame ----------------
-  get free() { const c = this.c, m = c.mind, S = c.sim; return c.on && !!c.pet && !c.dead && !c.lapse && !c.sinking && !c.leaving && !c.parting && !c.games.on && !c.tour.on && !c.tour.root && !c.below.on && !c.hatch.act && !c.family.scene && !S.whale && !S.led && !c.board?.up && !c.lit && !c.seals && !m.toys.line && !m.toys.fish.some(f => !f.gone && !f.floor) && !m.mouthful && S.mode === 'roam' && !S.kin?.busy && !S.kin?.courting && !document.querySelector('#about.open,#log.open,#shop.open'); }
+  get free() { const c = this.c, m = c.mind, S = c.sim; return c.on && !!c.pet && !c.dead && !c.journey.away && !c.lapse && !c.sinking && !c.leaving && !c.parting && !c.games.on && !c.tour.on && !c.tour.root && !c.below.on && !c.hatch.act && !c.family.scene && !S.whale && !S.led && !c.board?.up && !c.lit && !c.seals && !m.toys.line && !m.toys.fish.some(f => !f.gone && !f.floor) && !m.mouthful && S.mode === 'roam' && !S.kin?.busy && !S.kin?.courting && !document.querySelector('#about.open,#log.open,#shop.open'); }
   step(dt) {
     const c = this.c, p = c.pet; if (!p || !c.on || p.s.dead) { this.stop(); return; } if (this.mind !== c.mind) { this.mind = c.mind; this.act = null; this.calm = 0; }
-    if (this.say && !this.act && (this.say.t -= dt) < 0) { const { k } = this.say; if (this.free && !c.sights?.on) { this.say = null; c.tour.deny?.(k); } else this.say.t = 2; }
+    if (this.say && !this.act && (this.say.t -= dt) < 0) { const { k } = this.say; if ((this.free || c.journey.on && !c.tour.root) && !c.sights?.on) { this.say = null; c.tour.deny?.(k); } else this.say.t = 2; }
     if (this.act) { const a = this.act; a.t += dt; const r = ACT[a.k].run(c, a, dt, this); if (r || a.t > (a.max ?? 90)) { this.stop(); if (r === 'done') this.did(a.k); } return; }
     this.calm = this.free && !document.hidden ? this.calm + dt : 0; if (this.calm < 14 || (this.t += dt) < 1) return; this.t = 0; if (c.mind.busy) return; const q = this.facts(), L = LIST.filter(e => !e.back && ACT[e.k] && this.may(e.k, q)); if (L.length) this.begin(L[0].k);
   }
@@ -78,8 +79,11 @@ const his = (t, w) => w.s === 'he' ? t.replace(/\bher head\b/, 'his head').repla
 export const NO = Object.fromEntries(Object.entries(SAID).filter(([k]) => k.startsWith('no_')).map(([k, L]) => [k.slice(3), L.join(' ')]));
 
 import { fish, pickSchool } from './catch.js';
+import { single } from './prey.js';
 import { warn, snap } from './temper.js';
 import { pull } from './hatch.js';
+import { out } from './journey.js';
+import { FEEL, feel } from './sense.js';
 // ---------------- what is seen of it ----------------
 const beat = (c, a, at, f) => { if (a.t > at && !(a.done ??= new Set()).has(at)) { a.done.add(at); f(); } };
 export const ACT = {
@@ -96,14 +100,15 @@ export const ACT = {
   glass: { start(c, a) { a.max = a.long ? 240 : 46; c.still(); c.mind.go('glass'); a.t0 = 0; },
     run(c, a, dt) { const m = c.mind; if (m.st !== 'glass') return a.met ? 'done' : 'no'; if (!a.met && m.d < 1.3 * c.sim.P.TL) { a.met = a.t; } if (a.met) { beat(c, a, a.met + 2.5, () => c.note(`${c.w.S} is looking at you.`, 3.2)); beat(c, a, a.met + 7, () => c.note(c.touch ? 'Move a finger over the glass.' : 'Move the pointer.', 4)); } return a.met && a.t > a.met + 28 && !a.long ? 'done' : false; },
     end(c) { if (c.mind.st === 'glass') c.mind.idle(); c.beside(); } },
+  sense: FEEL,
   // straight up, until her eyes are out, and a good look round
   spy: { start(c, a) { a.max = 44; c.beside({ fly: 2.5, mul: 0.8 }); c.mind.go('spy'); }, run(c, a) { if (c.mind.st !== 'spy') return c.mind.spied ? 'done' : 'no'; return false; }, end(c) { if (c.mind.st === 'spy') c.mind.idle(); } },
 };
 
 // ---------------- and how she does it ----------------
 // ways of her own that pet.js hands over to: each says where she wants to go next, and leaves by idle()
-export const WAYS = {
-  fish, warn, snap, pull,
+export const WAYS = { prey: single,
+  fish, warn, snap, pull, out, feel,
   // round the bell, close by, waiting to see whether that has done anything
   plead(m, dt) { const T = m.toys, b = T.bell; if (!b || m.t > 34) { m.idle(); return m.out; } m.round([b.at[0], b.at[1]], 1.5 * m.TL, b.p[1] - 0.2 * m.TL, 0.11, m.side ??= m.r() < 0.5 ? -1 : 1); return m.out; },
   // to a place before the eye that looks on, wherever the finger points

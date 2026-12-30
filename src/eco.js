@@ -28,6 +28,7 @@ export const KINDS = {
 const GIRTH = { crab: 0.165, star: 0.110, urchin: 0.080, lobster: 0.13, sun: 0.33 }, CALL = ['lobster', 'sun'], WALK = ['urchin', 'star', 'crab'], SWIM = ['gar', 'fish', 'opal', 'head', 'bass', 'goby', 'perch', 'tree', 'blue', 'giga'], ALL = [...WALK, ...SWIM], RATE = CLOCK / DAY;
 export const FRESH = () => ({ v: 1, t: 0, kelp: 0.55, turf: 0.5, coral: 0.45, fert: 0.15, rot: 0.1, n: { crab: 12, star: 15, urchin: 42, gar: 8, fish: 108, opal: 7, head: 4, bass: 3, goby: 34, perch: 0, tree: 0, blue: 0, giga: 0 }, e: Object.fromEntries(ALL.map(k => [k, 0.6])), jaws: [], body: null, given: 0, at: [...BOWL.at] });
 
+export const CLOUDS = 170;                    // of blood, dung, sand and ink, at most
 export class Eco {
   constructor(sim, rock, r = Math.random, s = null) {
     this.sim = sim; this.rock = rock.net(); this.r = r; this.s = s ?? FRESH(); this.settle(); this.web = new Web(this.rock, this.s); this.door = null; this.items = []; this.walk = []; this.swim = []; this.fl = []; this.mk = []; this.time = 0; this.ban = 0; this.dark = 0; this.plan(); this.lives = new Lives(this); this.lives.K_ = KINDS; this.lives.rate = RATE; this.crowd(true); if (this.s.body) this.lay(this.s.body);
@@ -67,7 +68,7 @@ export class Eco {
   }
   // ---------------- she and the tank, together ----------------
   // what the map has to know of her: her length, and how much of a presence she is. One that is starving drifts about, a bored one swims the same small lap, a fat one is lazy
-  know(p) { const h = this.web.her, s = p?.s; this.web.who = s?.name ?? ''; h.carrion = 0; if (!s || s.dead) { h.alive = false; h.act = h.hungry = 0; return h; } h.alive = true; h.fun = living(this).v * p.fend; s.fun = Math.round(h.fun * 100) / 100; h.L = s.L; h.body = p.body; h.act = ss(0.010, 0.065, p.fat) * (1 - 0.5 * ss(0.4, 0.95, s.dull)) * (1 - 0.3 * ss(0.17, 0.23, p.fat)); h.carrion = s.whale ? 0.55 * (1 + p.body / 60) ** 0.9 * ss(1, 3.2, s.whale.day ?? 0) * ss(20, 600, s.whale.kg) : 0; h.hungry = s.keep || s.whale ? 0 : ss(0.22, 0.02, p.full) * ss(0.20, 0.11, p.fat) * (1 - 0.6 * ss(0.6, 0.95, s.dull)); h.eat = (kg, k) => { const room = Math.max(0, FACTS.stomach * massOf(s.L) * 0.9 - s.gut); p.eat(Math.min(kg, room), MEAT[k][2]); p.by('tank', 0.3); }; return h; }
+  know(p) { const h = this.web.her, s = p?.s; this.web.who = s?.name ?? ''; h.carrion = 0; if (!s || s.dead || s.trip) { h.alive = false; h.act = h.hungry = 0; return h; } h.alive = true; h.fun = living(this).v * p.fend; s.fun = Math.round(h.fun * 100) / 100; h.L = s.L; h.body = p.body; h.act = ss(0.010, 0.065, p.fat) * (1 - 0.5 * ss(0.4, 0.95, s.dull)) * (1 - 0.3 * ss(0.17, 0.23, p.fat)); h.carrion = s.whale ? 0.55 * (1 + p.body / 60) ** 0.9 * ss(1, 3.2, s.whale.day ?? 0) * ss(20, 600, s.whale.kg) : 0; h.hungry = s.keep || s.whale ? 0 : ss(0.22, 0.02, p.full) * ss(0.20, 0.11, p.fat) * (1 - 0.6 * ss(0.6, 0.95, s.dull)); h.eat = (kg, k) => { const room = Math.max(0, FACTS.stomach * massOf(s.L) * 0.9 - s.gut); p.eat(Math.min(kg, room), MEAT[k][2]); p.by('tank', 0.3); }; return h; }
   // both live on while nobody looks, a day of theirs at a time, so that what one does reaches the other. If she dies it stops there. Says how long it went on
   side(p, you) { let t = 0; while (t < you - 1e-6) { const dt = Math.min(you - t, DAY / CLOCK); this.know(p); p.live(dt); if (p.passed) { this.waste_(p.passed); p.passed = 0; } if (p.s.sit) round(this, p, dt); const lived = p.s.dead ? clamp(p.s.dead.you, 0, dt) : dt; this.live(lived); t += lived; if (p.s.dead) { p.s.dead.you = t; this.know(p); break; } } return t; }
   // somebody eats some of it. A good part goes back into the water, there and then
@@ -88,7 +89,7 @@ export class Eco {
   // dung: a cloud that hangs, and flakes that sink
   dung(p, kg, v, L) { const s = 0.030 * L * (0.8 + 0.5 * this.r()); this.cloud(p, v, s, s * s * 6e-4, 1); this.crumb(p, kg, 2, 1, v, 0.02 * L); }
   // murk in the water: 0 blood, 1 dung
-  cloud(p, v, s, b, kind) { this.mk.push({ p: [...p], o: [...p], v: [...v], s, b, kind, t: 0, k: this.r() }); if (this.mk.length > 90) this.mk.shift(); }
+  cloud(p, v, s, b, kind, wide = 1) { this.mk.push({ p: [...p], o: [...p], v: [...v], s, b, kind, wide, t: 0, k: this.r() }); if (this.mk.length > CLOUDS) this.mk.shift(); }
   sink(f) { if (f.kg > 0.12 && !f.kind) { this.land(f.p, f.kg, f.s * 2.2, 'scrap'); return; } this.s.rot += f.kg; if (f.kind) this.s.fert += f.kg * 0.35; this.web.manure(f.p[0], f.p[2], f.kg * (f.kind ? 0.9 : 0.5)); }
   // what she passes while nobody is looking goes the same way
   waste_(kg) { if (!(kg > 0)) return; this.s.rot += kg * 0.6; this.s.fert += kg * 0.4 * 0.35; this.web.strew(kg); }
@@ -96,7 +97,7 @@ export class Eco {
   // k: how much faster than usual they move, for a week that goes by in seconds
   step(dt, k = 1) {
     this.time += dt; const S = this.sim, R = this.rock, { P, N, at, adj, len } = R, r = this.r, she = S.st.p, sp = S.sp.p, live = S.look !== false, quick = k > 1; if ((this.beat = (this.beat ?? 0) - dt) < 0) { this.beat = 0.8; this.crowd(); } for (const f of this.items) { f.t += dt; f.who = 0; if (!quick) this.bite(f, f.kg * 0.02 * RATE * dt); if (f.kg < 0.12 * f.kg0) f.bare = (f.bare ?? 0) + dt; }
-    for (let i = this.mk.length - 1; i >= 0; i--) { const c = this.mk[i], p = c.p, w = S.water(p[0], Math.min(p[1], 0), p[2], this.fo ??= [0, 0, 0]), g = Math.min(1, dt * 2.2); c.t += dt; for (let j = 0; j < 3; j++) { c.v[j] += (w[j] - (j === 1 ? 0.012 : 0) - c.v[j]) * g; p[j] += c.v[j] * dt; } p[1] = Math.min(p[1], -0.1); c.s += 0.020 * Math.pow(Math.max(c.s, 0.1), 1 / 3) * 1.3 * dt; c.b *= Math.exp(-dt / 30); if (c.t > 80 || c.s > 4) this.mk.splice(i, 1); }
+    for (let i = this.mk.length - 1; i >= 0; i--) { const c = this.mk[i], p = c.p, w = S.water(p[0], Math.min(p[1], 0), p[2], this.fo ??= [0, 0, 0]), g = Math.min(1, dt * 2.2); c.t += dt; for (let j = 0; j < 3; j++) { c.v[j] += (w[j] - (j === 1 ? 0.012 : 0) - c.v[j]) * g; p[j] += c.v[j] * dt; } p[1] = Math.min(p[1], -0.1); c.s += 0.020 * c.wide * Math.pow(Math.max(c.s, 0.1), 1 / 3) * 1.3 * dt; c.b *= Math.exp(-dt / 30); if (c.t > 80 || c.s > 4) this.mk.splice(i, 1); }
     // loose food
     for (let i = this.fl.length - 1; i >= 0; i--) { const f = this.fl[i], p = f.p, w = S.water(p[0], Math.min(p[1], 0), p[2], this.fo ??= [0, 0, 0]), g = Math.min(1, dt * 3); f.t += dt; f.a += dt * 0.7; f.v[0] += (w[0] + 0.02 * Math.sin(f.a * 1.7) - f.v[0]) * g; f.v[1] += (w[1] - f.w - f.v[1]) * g; f.v[2] += (w[2] + 0.02 * Math.cos(f.a * 1.3) - f.v[2]) * g; for (let j = 0; j < 3; j++) p[j] += f.v[j] * dt; if (f.gone || p[1] < -H + 0.05 || p[1] < -8 && R.d(p[0], p[1], p[2]) < 0.35 && R.over(p[0], p[1], p[2]) < 0.03 || f.t > 260) { if (!f.gone) this.sink(f); this.fl.splice(i, 1); } }
     // walkers

@@ -16,7 +16,7 @@ export class Games {
   constructor(c) { this.c = c; this.kind = ''; this.S = c.sim; this.rate = 1; this.pt = new Map(); this.key = {}; this.k = [0, 0]; this.mouse = null; let b = null; try { b = JSON.parse(get(KEY)); } catch { /* a page torn out: start a new book */ } this.best = { v: 1, race: {}, leap: null, dash: null, ...(b ?? {}) }; }
   get on() { return !!this.kind; } get pet() { return this.c.pet; } save() { keep(KEY, JSON.stringify(this.best)); }
   // whether she is up to it. Says why not
-  not() { const c = this.c, p = this.pet, { S, o } = c.w; if (!p || c.dead || c.lapse || c.sinking || c.leaving) return ' '; if (p.flesh < 0.93 && p.fat < 0.06) return `${c.name} is starving. Feed ${o} first.`; if (p.s.age > p.span) return `${c.name} is too old for that now.`; if (c.family.scene) return 'Not now.'; return S ? '' : ''; }
+  not() { const c = this.c, p = this.pet, { S, o } = c.w; if (!p || c.dead || c.lapse || c.sinking || c.leaving) return ' '; if (c.journey.away) return `${c.name} is out at sea.`; if (p.flesh < 0.93 && p.fat < 0.06) return `${c.name} is starving. Feed ${o} first.`; if (p.s.age > p.span) return `${c.name} is too old for that now.`; if (c.family.scene) return 'Not now.'; return S ? '' : ''; }
   // ---------------- on and off ----------------
   start(kind, now = false, film = null) {
     if (this.busy) return false; this.film = film; const why = this.not(), c = this.c; if (why) { if (why !== ' ') c.note(why, 3.4); return false; } this.busy = true; this.kind = kind; this.pt.clear(); this.key = {}; this.k = [0, 0]; this.mouse = null; this.push = false; const go = () => { this.place(kind); document.body.classList.remove('blink'); this.busy = false; };

@@ -5,10 +5,10 @@ import { DIM } from './dim.js';
 const { A } = DIM, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 export class Alive {
   constructor(care) { this.c = care; this.t = 0; this.next = 70 + 60 * Math.random(); this.v = 0; this.on = null; this.gale = null; this.told = new Set(); }
-  get free() { const c = this.c, S = c.sim; return c.on && !!c.pet && !c.dead && !c.lapse && !c.sinking && !c.games.on && !c.tour.on && !c.below.on && !c.hatch.act && !c.family.scene && !S.whale && !S.led && !c.board?.up && !c.seals && !c.firsts.act; }
+  get free() { const c = this.c, S = c.sim; return c.on && !!c.pet && !c.dead && !c.journey.away && !c.lapse && !c.sinking && !c.games.on && !c.tour.on && !c.below.on && !c.hatch.act && !c.family.scene && !S.whale && !S.led && !c.board?.up && !c.seals && !c.firsts.act; }
   say(k, t, n = 4) { if (this.told.has(k)) return; this.told.add(k); this.c.note(t, n); }
   step(dt) {
-    const c = this.c; if (!c.on || !c.eco || !c.life()) { this.clear(); return; } const S = c.sim, L = c.life(); S.shoals = L.runs ? [L.shoal, ...L.runs.list] : [L.shoal]; if ((this.t -= dt) < 0) { this.t = 2; const q = living(c.eco); this.v = q.v; this.L = q.L; } this.wind(dt); if (this.on) { this.go(dt); return; } if (!this.free) return;
+    const c = this.c; if (!c.on || !c.eco || !c.life()) { this.clear(); return; } const S = c.sim, L = c.life(); S.shoals = L.runs ? [L.shoal, ...L.runs.list] : [L.shoal]; S.game = L.prey; if ((this.t -= dt) < 0) { this.t = 2; const q = living(c.eco); this.v = q.v; this.L = q.L; } this.wind(dt); if (this.on) { this.go(dt); return; } if (!this.free) return;
     if ((this.next -= dt) > 0) return; this.next = 150 + 260 * Math.random() * (1.4 - this.v); const k = Math.random(), fish = c.eco.web.s.web.school; if (this.v > 0.12 && fish > 0.35 && k < 0.62) this.begin('ball'); else if (c.eco.s.kelp > 0.2 && k < 0.9 && !c.mind.toys.kelp) this.begin('raft'); else this.next = 60;
   }
   begin(k) {

@@ -24,8 +24,14 @@ export function fish(m, dt) {
   }
   m.g += dt; const h = hyp(f[0], f[2]) || 1; out.to = [p[0] + f[0] / h * 9, p[1] + clamp((Math.min(c[1] - 1.4 * TL, -1.3 * TL) - p[1]) / TL, -0.7, 0.5) * 7, p[2] + f[2] / h * 9]; out.e = 0.3; out.steep = 0.9; if (m.g > 2.4) { if (P.appetite < 0.06 || gap > 34) { m.long = null; m.idle(); return out; } m.ph = 'near'; m.g = 0; } return out;
 }
-function nab(m, s, i) {
-  const S = m.sim, P = m.pet, q = sort(s), j = i * 4, L = s.p[j + 3], kg = q.k * L ** 3, at = [s.p[j], s.p[j + 1], s.p[j + 2]]; s.take(i); m.full_ = true; m.nabbed++; P.eat(kg, q.e, q.food); P.by('tank', Math.min(0.5, 0.35 * kg / (0.03 * P.body))); P.thrill(0.05); P.s.own = (P.s.own ?? 0) + 1; P.place(at[0], at[2]); m.i = -1;
-  S.eco?.spill(at, 0.10 * kg, st3(S)); S.eco?.cloud(at, st3(S).map(v => v * 0.2), 0.12 + 0.10 * Math.cbrt(kg), 1.4e-5 * Math.cbrt(kg), 0); S.events.push({ k: 'nab', p: at, kg, kind: s.kind ?? 'mack', n: m.nabbed });
+function nab(m, s, i) { m.full_ = true; m.nabbed++; m.i = -1; out(m.sim, m.pet, s, i, m.nabbed); }
+// one of them is out of the school and in her
+function out(S, P, s, i, n) {
+  const q = sort(s), j = i * 4, L = s.p[j + 3], kg = q.k * L ** 3, at = [s.p[j], s.p[j + 1], s.p[j + 2]]; s.take(i); if (P) { P.eat(kg, q.e, q.food); P.by('tank', Math.min(0.5, 0.35 * kg / (0.03 * P.body))); P.thrill(0.05); P.s.own = (P.s.own ?? 0) + 1; P.place(at[0], at[2]); }
+  S.eco?.spill(at, 0.10 * kg, st3(S)); S.events.push({ k: 'nab', p: at, kg, kind: s.kind ?? 'mack', n });
+}
+// steered by hand: whatever of a school is within reach of her mouth. m: her mouth, R: how far that is
+export function grab(S, m, R) {
+  for (const s of S.shoals ?? []) { const q = sort(s); if (!q || S.P.TL < q.m[0] || hyp(s.c[0] - m[0], s.c[1] - m[1], s.c[2] - m[2]) > 16) continue; const f = S.st.f; for (let i = s.n - 1; i >= 0 && s.n > 4; i--) { const j = i * 4, e = [s.p[j] - m[0], s.p[j + 1] - m[1], s.p[j + 2] - m[2]], w = hyp(...e); if (w > R + 0.5 || e[0] * f[0] + e[1] * f[1] + e[2] * f[2] < 0) continue; if (!S.biteT) S.biteT = 1e-6; else if (w < R && S.biteT > 0.10 && S.biteT < 0.7) { out(S, S.pet, s, i, S.nabs = (S.nabs ?? 0) + 1); return true; } } } return false;
 }
 const st3 = S => [S.st.v[0], S.st.v[1], S.st.v[2]];

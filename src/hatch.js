@@ -2,6 +2,7 @@
 // a fish tied to it. What is behind it is the rest of the tank (below.js), and the way by which live prey comes in (runs.js).
 import { kit, lathe } from './life.js';
 import { RUN, DOOR } from './runs.js';
+import { GAME } from './prey.js';
 import { FOODS } from './food.js';
 const hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, TAU = Math.PI * 2, DAY = 86400e3, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, LONG = 3.3;
 // one line each, the first time that much of it shows
@@ -22,17 +23,17 @@ export class Hatch {
   }
   // it is open, and the sea is at the other end: every day or two something comes up
   tide(dt) {
-    const c = this.c, s = this.s, R = this.runs, now = Date.now(); if (!R || !c.pet && !c.dead) return; if ((this.beat = (this.beat ?? 1) - dt) > 0) return; this.beat = 1.2; const r = s.run; for (const q of R.list) if (q.kind === r?.k) r.n = q.n;
-    if (r && (now > r.until || r.n < (r.k === 'tuna' ? 2 : 8))) { R.away(r.k); s.run = null; s.next = now + DAY * (0.5 + 1.1 * Math.random()); c.redo(); return; } if (r && !R.of(r.k) && !c.lapse) R.let_in(r.k, r.n, false);
-    if (!r && now > (s.next ?? 0) && !this.act && !c.lapse && !c.tour.on && !c.games.on && !c.below?.on) { const L = c.pet?.s.L ?? 1.4, first = !s.runs, w = E_(c).season, K = Object.keys(RUN).filter(k => L >= (RUN[k].L ?? 0) && k !== s.last), k = first ? 'herr' : pick(K, q => RUN[q].when[w]); if (k) this.surge(k); }
+    const c = this.c, s = this.s, R = this.runs, now = Date.now(); if (!R || !c.pet && !c.dead || c.journey.away) return; if ((this.beat = (this.beat ?? 1) - dt) > 0) return; this.beat = 1.2; const r = s.run, Y = c.life().prey, big = !!r && !!GAME[r.k]; if (!Y) return; if (big) { if (this.in_) r.n = Y.count(r.k); } else for (const q of R.list) if (q.kind === r?.k) r.n = q.n;
+    if (r && (now > r.until || r.n < (big ? 1 : r.k === 'tuna' ? 2 : 8))) { (big ? Y : R).away(r.k); this.in_ = false; s.run = null; s.next = now + DAY * (0.5 + 1.1 * Math.random()); c.redo(); return; } if (r && !c.lapse) { if (big) { if (!this.in_) { this.in_ = true; c.life().deep().then(() => Y.let_in(r.k, r.n, false), () => { this.in_ = false; }); } } else if (!R.of(r.k)) R.let_in(r.k, r.n, false); }
+    if (!r && now > (s.next ?? 0) && !this.act && !c.lapse && !c.tour.on && !c.games.on && !c.below?.on) { const L = c.pet?.s.L ?? 1.4, first = !s.runs, w = E_(c).season, all = { ...RUN, ...GAME }, late = !!c.dark || new Date().getHours() >= 20 || new Date().getHours() < 5, K = Object.keys(all).filter(k => L >= (all[k].L ?? 0) && k !== s.last && (!all[k].night || late) && !(['ray', 'leop', 'turtle'].includes(k) && E_(c).n[k] >= 3)), k = first ? 'herr' : pick(K, q => all[q].when[w] * (all[q].night ? 2.5 : 1) * ((s.had ?? []).includes(q) ? 1 : 1.8)); if (k) this.surge(k); }
   }
-  surge(k) { const c = this.c, s = this.s, q = RUN[k], n = Math.round(q.n * (0.75 + 0.4 * Math.random())), sch = this.runs.let_in(k, n, true); s.runs++; s.last = k; s.run = { k, n, until: Date.now() + DAY * q.days * (0.7 + 0.6 * Math.random()) }; this.cry = 1; E_(c).say('run', k); c.sim.events.push({ k: 'bonk', v: 1.2, p: [...this.at] }); c.snd.happen({ k: 'creak', p: this.at, v: 1.2 }, c.sim); c.note(`${q.a} ${q.one === q.a.toLowerCase() ? 'are' : 'is'} coming up out of the hatch.`, 5); if (!c.firsts.has('run')) c.firsts.did('run'); c.redo(); void sch; }
+  surge(k) { const c = this.c, s = this.s, big = GAME[k], q = big ?? RUN[k], thin = k === 'squid' && c.life().runs.thin < 1 ? 0.65 : 1, n = Math.max(1, Math.round(q.n * thin * (0.75 + 0.4 * Math.random()))), Y = c.life().prey; if (big) { if (['ray', 'leop', 'turtle'].includes(k)) Y.let_in(k, n, true); else { this.in_ = true; c.life().deep().then(() => Y.let_in(k, n, true), () => { this.in_ = false; }); } } else this.runs.let_in(k, n, true); s.runs++; s.last = k; if (!(s.had ??= []).includes(k)) s.had.push(k); if (big && !Y_IN.has(k)) { s.run = null; s.next = Date.now() + DAY * (0.6 + 0.8 * Math.random()); } else s.run = { k, n, until: Date.now() + DAY * q.days * (0.7 + 0.6 * Math.random()) }; this.cry = 1; E_(c).say('run', k); c.sim.events.push({ k: 'bonk', v: 1.2, p: [...this.at] }); c.snd.happen({ k: 'creak', p: this.at, v: 1.2 }, c.sim); c.note(`${q.a} ${q.one === q.a.toLowerCase() ? 'are' : 'is'} coming up out of the hatch.`, 5); if (!c.firsts.has('run')) c.firsts.did('run'); c.redo(); }
   // ---------------- your hand on it ----------------
   who() { const s = this.s; return s.open ? ['The hatch', this.act ? 'opening' : 'open. It is dark in there'] : this.bare ? ['A hatch', 'shut. There is a wheel on it'] : s.dug > 0.42 ? ['Something round', 'under the sand, and made of iron'] : ['A bare patch', 'where the rays keep digging']; }
-  touch() { const c = this.c, { S, o } = c.w; if (!this.bare) return false; if (this.open) { if (!this.act) c.below?.go(); return true; } if (this.act) return true; const L = c.pet?.s.L ?? 0; if (!c.pet || c.dead) { c.note('It does not move.', 3); return true; } if (L < LONG) { c.note(`The wheel does not move. It would take somebody bigger than ${o}.`, 5); return true; } this.tie(); void S; return true; }
+  touch() { const c = this.c, { S, o } = c.w; if (!this.bare) return false; if (this.open) { if (!this.act) c.below?.go(); return true; } if (this.act) return true; const L = c.pet?.s.L ?? 0; if (!c.pet || c.dead || c.journey.away) { c.note('It does not move.', 3); return true; } if (L < LONG) { c.note(`The wheel does not move. It would take somebody bigger than ${o}.`, 5); return true; } this.tie(); void S; return true; }
   // buttons, in Play
-  acts() { const c = this.c, s = this.s; if (!s || !c.pet || c.dead) return []; if (this.bare && !this.open && c.pet.s.L >= LONG && !this.act) return [c.press('Tie a fish to the wheel', () => this.tie())]; if (this.open && c.below && !this.act) return [c.press('Look down the hatch', () => c.below.go())]; return []; }
-  get may() { const c = this.c, m = c.mind, S = c.sim; return c.on && !!c.pet && !c.dead && !c.lapse && !c.games.on && !c.tour.on && !c.family.scene && !S.whale && !S.led && !c.board?.up && !c.seals && !m.toys.line && !m.mouthful && S.mode === 'roam'; }
+  acts() { const c = this.c, s = this.s; if (!s || !c.pet || c.dead || c.journey.away) return []; if (this.bare && !this.open && c.pet.s.L >= LONG && !this.act) return [c.press('Tie a fish to the wheel', () => this.tie())]; if (this.open && c.below && !this.act) return [c.press('Look down the hatch', () => c.below.go())]; return []; }
+  get may() { const c = this.c, m = c.mind, S = c.sim; return c.on && !!c.pet && !c.dead && !c.journey.away && !c.lapse && !c.games.on && !c.tour.on && !c.family.scene && !S.whale && !S.led && !c.board?.up && !c.seals && !m.toys.line && !m.mouthful && S.mode === 'roam'; }
   // ---------------- the wheel ----------------
   // how hard it is for one of her size: less, the longer she is
   get need() { return clamp(0.42 - 0.30 * ((this.c.pet?.s.L ?? 3) - LONG), 0.06, 0.42); }
@@ -53,7 +54,7 @@ export class Hatch {
     const h = [p[0] - R, y + 0.17, p[2]], l = [h[0] + R * c, h[1] + R * z, h[2]], f = [c, z, 0], n = [-z + u[0] * (1 - o), c, u[2] * (1 - o)]; prop(M.lid, { uPos: l, uFd: f, uUd: n }); prop(M.wheel, { uPos: [l[0] + n[0] * 0.30, l[1] + n[1] * 0.30, l[2] + n[2] * 0.30], uFd: [Math.cos(this.turn_ ?? 0.4) * f[0], f[1], Math.sin(this.turn_ ?? 0.4)], uUd: n }); if (o > 0.02) prop(M.dark, { uPos: [p[0], y + 0.150, p[2]] });
   }
 }
-const E_ = c => c.eco.web, pick = (L, w) => { let S = L.reduce((a, k) => a + w(k), 0) * Math.random(); for (const k of L) if ((S -= w(k)) <= 0) return k; return L[0]; };
+const Y_IN = new Set(['squid', 'porp', 'peng']), E_ = c => c.eco.web, pick = (L, w) => { let S = L.reduce((a, k) => a + w(k), 0) * Math.random(); for (const k of L) if ((S -= w(k)) <= 0) return k; return L[0]; };
 // how she does it: down to the wheel, takes the fish that is tied to it, and pulls for as long as it does not come
 export function pull(m, dt) {
   const S = m.sim, st = S.st, p = st.p, f = st.f, TL = m.TL, out = m.out, H = m.o; if (!H?.act || m.t > 70) { S.n.shake = 0; m.idle(); return out; } const g = [H.at[0], DOOR.y + 0.55, H.at[2]], M = S.hunt.mouth(), d = hyp(M[0] - g[0], M[1] - g[1], M[2] - g[2]); if (!m.ph) { m.ph = 'come'; m.g = 0; } m.g += dt;

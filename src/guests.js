@@ -22,13 +22,16 @@ export const GATE = { at: [-1.80, -27.2, -22.62], f: [0.892, 0, 0.452], R: 2.6 }
 const SORT = {
   seven: { L: [2.0, 2.6], u: [0.60, 2.6], turn: 0.55, room: 1.7, beat: 0.42, shy: [3.2, 4], top: -3 }, ray: { L: [0.95, 1.35], u: [0.75, 2.4], turn: 0.9, room: 1.1, beat: 0.50, shy: [2.2, 3], top: -2 },
   leop: { L: [1.05, 1.45], u: [0.52, 2.3], turn: 0.85, room: 0.9, beat: 0.72, shy: [2.2, 3], top: -1.6 }, horn: { L: [0.68, 0.96], u: [0.30, 1.3], turn: 1.1, room: 0.55, beat: 0.80, shy: [0.8, 1.0], top: -4 },
-  mola: { L: [1.4, 1.9], u: [0.34, 0.9], turn: 0.28, room: 2.0, beat: 0.42, shy: [1.2, 2], top: -1.2 }, turtle: { L: [0.78, 0.96], u: [0.50, 1.6], turn: 0.55, room: 0.9, beat: 0.33, shy: [1.2, 2.5], top: -0.3 } };
-export const SWIMS = Object.keys(SORT);
+  mola: { L: [1.4, 1.9], u: [0.34, 0.9], turn: 0.28, room: 2.0, beat: 0.42, shy: [1.2, 2], top: -1.2 }, turtle: { L: [0.78, 0.96], u: [0.50, 1.6], turn: 0.55, room: 0.9, beat: 0.33, shy: [1.2, 2.5], top: -0.3 },
+  // and those of prey.js, which get about by the same rules
+  squid: { L: [0.55, 0.92], u: [0.9, 3.9], turn: 2.2, room: 1.1, beat: 0.85, shy: [2, 3], top: -0.9 }, porp: { L: [1.32, 1.62], u: [1.9, 6.2], turn: 1.5, room: 2.2, beat: 1.25, shy: [2.6, 4], top: -0.35 }, peng: { L: [0.60, 0.72], u: [2.2, 5.2], turn: 3.4, room: 0.9, beat: 2.2, shy: [1.8, 3], top: -0.35 } };
+export const SWIMS = ['seven', 'ray', 'leop', 'horn', 'mola', 'turtle'];
 const roll_ = (f, U) => { const r = nrm(cross(f, [0, 1, 0])), u = cross(r, f); return atan2(-dot(U, r), dot(U, u)); };      // the roll with which a body along f has its back toward U
 
 export class Guests {
   constructor(life, eco) { this.life = life; this.E = eco; this.W = eco.web; this.R = eco.rock; this.S = eco.sim; this.r = Math.random; this.list = []; this.jel = []; this.octo = []; this.crew = []; this.t = 0; this.beat = 0; this.fresh = true; this.news = []; this.lo = 1; eco.door = mad(GATE.at, GATE.f, 1.5); }
   // ---------------- coming and going ----------------
+  sort(k) { return SORT[k]; }
   // the camera, in the tank's frame, or nowhere
   get eye() { return this.E.lives.eye; }
   seen(p, far = 30) { const e = this.eye, w = this.E.lives.fw; if (!e) return false; const d = sub(p, e), l = hyp(...d); return l < far && (l < 3 || !w || dot(d, w) / l > 0.35); }
@@ -41,7 +44,7 @@ export class Guests {
       for (let i = mine.length; i > want; i--) { const a = mine.sort((a, b) => (this.seen(a.p) ? 1 : 0) - (this.seen(b.p) ? 1 : 0)).shift(); if (all || !this.seen(a.p, 45)) this.list.splice(this.list.indexOf(a), 1); else { a.leave = true; a.st = 'leave'; a.g = W.gate ? [...GATE.at] : [a.p[0] * 1.5, -30, a.p[2] * 1.5]; a.t = 0; } }
     }
     { const want = Math.round(W.many('jelly') * this.lo), J = this.jel; while (J.length < want) { const p = !all && J.length && r() < 0.7 ? mad(J[r() * J.length | 0].p, [r() - 0.5, r() - 0.5, r() - 0.5], 5) : this.open('jelly'); if (this.R.d(...p) < 1 || p[1] > -1) { p[1] = -4; if (this.R.d(...p) < 1) { p[0] = 20; p[2] = 20; } } J.push({ k: 'jelly', p, f: nrm([r() - 0.5, 1.2, r() - 0.5]), v: [0, 0, 0], L: 0.15 + 0.20 * r() * r(), own: r(), ph: r() * TAU, rate: 0.38 + 0.18 * r(), am: 0.75 + 0.25 * r(), st: 0.55 + 0.45 * r(), tx: 0, tz: 0, size: all ? 1 : 0.2 }); } while (J.length > want) J.splice(r() * J.length | 0, 1); }
-    { const want = W.many('octo'), O = this.octo; while (O.length < want) O.push(this.den(O.length)); while (O.length > want) O.pop(); }
+    { const want = W.many('octo'), O = this.octo, n = () => O.filter(o => !o.big).length; while (n() < want) O.push(this.den(O.length)); while (n() > want) O.splice(O.findLastIndex(o => !o.big), 1); }
     { const n = { pilo: W.many('pilot'), remo: W.many('remora') }; for (const k in n) { const mine = this.crew.filter(q => q.k === k); for (let i = mine.length; i < n[k]; i++) this.crew.push(this.join(k, i, all)); while (mine.length > n[k]) this.crew.splice(this.crew.indexOf(mine.pop()), 1); } }
   }
   // ---------------- her ----------------
@@ -172,7 +175,7 @@ export class Guests {
   // ---------------- the clock ----------------
   step(dt, k = 1) {
     if (dt <= 0) return; this.t += dt; if (this.fresh || k > 1.01 || (this.beat -= dt) < 0) { this.beat = 1.1; this.sync(this.fresh || k > 1.01); this.fresh = false; }
-    for (let i = this.list.length - 1; i >= 0; i--) { const a = this.list[i]; if (a.st === 'net') continue; if (a.st === 'enter' || a.st === 'leave') { const D = this.go(a, a.g, SORT[a.k].u[0] * 1.3, dt, { room: 0.7, quick: 1.5 }); this.stroke(a, dt, 0.85); a.t -= dt; if (a.st === 'enter' && (D < 4 || a.t < 0)) { a.st = 'cruise'; a.g = null; } if (a.st === 'leave' && (D < 2.6 || !this.seen(a.p, 45) || a.t < -120)) this.list.splice(i, 1); } else this[a.k](a, dt); }
+    for (let i = this.list.length - 1; i >= 0; i--) { const a = this.list[i]; if (a.st === 'net') continue; if (a.hold > 0) { a.hold -= dt; continue; } if (a.st === 'enter' || a.st === 'leave') { const D = this.go(a, a.g, SORT[a.k].u[0] * (a.up ? 1.8 : 1.3), dt, a.up ? { land: true, quick: 1.4, steep: 0.95, climb: 1 } : { room: 0.7, quick: 1.5 }); this.stroke(a, dt, 0.85); a.t -= dt; if (a.st === 'enter' && (D < 4 || a.t < 0)) { a.st = 'cruise'; a.g = null; a.up = false; } if (a.st === 'leave' && (D < 2.6 || !this.seen(a.p, 45) || a.t < -120)) this.list.splice(i, 1); } else this[a.k](a, dt); }
     this.nettles(dt); for (const o of this.octo) this.octopus(o, dt); this.company(dt); if (this.news.length > 20) this.news.splice(0, 10);
   }
   has(q) { return this.list.includes(q) || this.jel.includes(q) || this.octo.includes(q) || this.crew.includes(q); }
@@ -186,7 +189,7 @@ export class Guests {
   }
   // ---------------- handing over what is to be drawn ----------------
   put(B) {
-    for (const a of this.list) B.put(a.k, a.p[0], a.p[1], a.p[2], a.L, a.f[0], a.f[1], a.f[2], a.roll, a.own, a.bend, a.k === 'turtle' ? a.hy : a.k === 'ray' ? a.tw : 0, a.k === 'turtle' ? a.hp : 0, a.ph, a.am, 0, 0);
+    for (const a of this.list) if (!(a.hold > 0)) B.put(a.k, a.p[0], a.p[1], a.p[2], a.L, a.f[0], a.f[1], a.f[2], a.roll, a.own, a.bend, a.k === 'turtle' ? a.hy : a.k === 'ray' ? a.tw : 0, a.k === 'turtle' ? a.hp : 0, a.ph, a.am, 0, 0);
     for (const j of this.jel) { const L = j.L * j.size, e = [j.v[0], j.v[2]]; B.put('jelly', j.p[0], j.p[1], j.p[2], L, j.f[0], j.f[1], j.f[2], 0, j.own, 0, 0, j.st, j.ph, j.am, -e[0] * 2.2, -e[1] * 2.2); }
     for (const o of this.octo) { const u = o.n, f = o.f; B.crawl({ x: o.p[0] + u[0] * o.lift * o.L, y: o.p[1] + u[1] * o.lift * o.L, z: o.p[2] + u[2] * o.lift * o.L, L: o.L, f, roll: roll_(f, u), own: o.own, lean: o.lean, ph: o.ph, arm: o.arm, nor: o.nor, tone: o.tone }); }
   }

@@ -58,7 +58,7 @@ export class Family {
     const m = s.mate; if (m && !m.done) {
       const calm = p.s.dull > 0.75 || p.flesh < 0.93 ? 0 : 1 - 0.7 * ss(0.6, 1, p.appetite), was = m.met; m.left -= you / DAY; if (this.scene) { m.left = max(m.left, 0.6); return; } m.met = clamp(m.met + you / (seen ? 300 : 8 * 3600) * calm * (1 + 0.6 * min(1, m.fed)), 0, 1); if (!calm) m.sour = (m.sour ?? 0) + you / (seen ? 240 : 12 * 3600); if (m.sour > 1) return this.spurn(); if (was < 0.5 && m.met >= 0.5 && seen) this.c.note(`${THEY[m.sex].S} follows close behind ${this.c.name}.`, 4);
       if (m.met >= 1) m.left = max(m.left, 0.6); else if (m.left < 0) return this.off('gone'); return; }
-    if (m || c || this.resting || this.scene || p.s.age > 0.88 * p.span || this.needs().some(q => !q.ok)) return; s.hope += you / (seen ? 420 : 5 * 3600); if (s.hope >= s.want) { s.hope = 0; s.want = 0.6 + 0.8 * r(); this.arrive(seen); }
+    if (m || c || this.resting || this.scene || p.s.trip || p.s.age > 0.88 * p.span || this.needs().some(q => !q.ok)) return; s.hope += you / (seen ? 420 : 5 * 3600); if (s.hope >= s.want) { s.hope = 0; s.want = 0.6 + 0.8 * r(); this.arrive(seen); }
   }
   // those whose days here are over are out at sea now. A few of them are remembered, in case the line ever needs one
   lost() { const s = this.s, go = s.pups.filter(q => q.out <= 0 && this.gate); if (!go.length) return false; s.pups = s.pups.filter(q => !go.includes(q)); for (const q of go) s.wild.push({ id: q.id, sex: q.sex, L: q.L, g: q.g, is: q.is, taste: q.taste, t: q.t ?? s.t }); s.wild = s.wild.slice(-16); return true; }
