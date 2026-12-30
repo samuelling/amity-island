@@ -24,10 +24,10 @@ export function makeJaws(meta, P) {
   const L0 = Math.hypot(E[0] - S0[0], E[1] - S0[1]);
   const rot = (p, c, a) => { const dx = p[0] - c[0], dy = p[1] - c[1], cs = Math.cos(a), sn = Math.sin(a); return [c[0] + cs * dx - sn * dy, c[1] + sn * dx + cs * dy]; };
   const about = (a, from, to) => { const cs = Math.cos(a), sn = Math.sin(a); return [cs, sn, to[0] - (cs * from[0] - sn * from[1]), to[1] - (sn * from[0] + cs * from[1])]; };
-  const out = { L: [1, 0, 0, 0], U: [1, 0, 0, 0], H: [1, 0, 0, 0], hyo: [1, 0, 0, 0], hyd: [1, 0, 0, 0], ang: [0, 0, 0], gape: 0, lift: 0, protrude: 0, strain: 0, phase: -1, k: 1, grip: 0, prop: 0, up: 0.45, mid: [0, 0] };
+  const out = { L: [1, 0, 0, 0], U: [1, 0, 0, 0], H: [1, 0, 0, 0], hyo: [1, 0, 0, 0], hyd: [1, 0, 0, 0], ang: [0, 0, 0], gape: 0, lift: 0, protrude: 0, strain: 0, phase: -1, k: 1, kp: 1, yawn: 0, grip: 0, prop: 0, up: 0.45, mid: [0, 0] };
   // the tips of the front teeth, above and below, with the mouth shut
   const TIPS = [[0.3531, -0.0336], [0.3461, -0.0223]], turn = (m, p) => [m[0] * p[0] - m[1] * p[1] + m[2], m[1] * p[0] + m[0] * p[1] + m[3]];
-  // u runs 0 to 1 through one bite; rest is the slightly open cruising mouth
+  // u runs 0 to 1 through one bite; rest is the slightly open cruising mouth. k: how much of the lift she uses, kp: how much of the upper jaw's swing. yawn, 0 to 1: a slow gape with nothing in front of her
   // lower jaw: a flap in water, turned by an opener and the closing muscle
   const A = meta.adductor, REST = rad(4), lf = fibreLengthFit(meta, P);
   const dyn = { th: REST, om: 0, aO: 0, aC: 0, tOpen: null, tClose: null, t0: null, t1: null, force: 0 };
@@ -54,7 +54,7 @@ export function makeJaws(meta, P) {
   // advance the jaw muscles by dt at bite fraction u. prop is what she has between her teeth: how far, in degrees, it keeps them apart. While
   // there is anything, the upper jaw stays out and the snout up, by a share of its full lift
   out.step = (u, dt, TL, prop = 0, up = 0.45) => {
-    const prey = prop > 0; if (prey) out.up += (up - out.up) * Math.min(1, dt / 0.12); out.grip += ((prey ? 1 : 0) - out.grip) * Math.min(1, dt / (prey ? 0.05 : 0.16)); if (prey) out.prop += (prop - out.prop) * Math.min(1, dt / 0.06); else out.prop *= 1 - Math.min(1, dt / 0.16); const floor = out.prop > 0.05 ? rad(out.prop) - out.ang[1] : 0;
+    const prey = prop > 0; if (prey) out.up += (up - out.up) * Math.min(1, dt / 0.12); out.grip += ((prey ? 1 : 0) - out.grip) * Math.min(1, dt / (prey ? 0.05 : 0.16)); if (prey) out.prop += (prop - out.prop) * Math.min(1, dt / 0.06); else out.prop *= 1 - Math.min(1, dt / 0.16); const floor = Math.max(out.prop > 0.05 ? rad(out.prop) - out.ang[1] : 0, out.yawn > 0.01 ? REST + rad(P.gapeMax) * 0.8 * out.yawn : 0);
     const key = [P.gapeMax, P.muscleStress, P.fibreSpeed].join(); if (key !== keyFit) { keyFit = key; openK = fitOpener(); }
     const open = u > BITE_U.drop[0] && u < BITE_U.elevate[0] ? 1 : 0, close = u >= BITE_U.elevate[0] && u < 1 ? 1 : 0;
     if (open && dyn.t0 === null) { dyn.t0 = 0; dyn.tOpen = null; dyn.tClose = null; dyn.t1 = null; }
@@ -69,9 +69,9 @@ export function makeJaws(meta, P) {
   // down while the lower jaw comes up, and they meet: that part is a guess
   const EMPTY = [0.32, 0.60].map(t => t / FILM.total);
   out.set = (u, prey = true) => {
-    const B = prey ? BITE_U : { ...BITE_U, snoutDrop: EMPTY }, lift = Math.max(rad(P.snoutLift) * out.k * (ss(B.lift[0], B.lift[1], u) - ss(B.snoutDrop[0], B.snoutDrop[1], u)), out.grip * rad(P.snoutLift) * out.up);
+    const B = prey ? BITE_U : { ...BITE_U, snoutDrop: EMPTY }, lift = Math.max(rad(P.snoutLift) * out.k * (ss(B.lift[0], B.lift[1], u) - ss(B.snoutDrop[0], B.snoutDrop[1], u)), out.grip * rad(P.snoutLift) * out.up, rad(11) * out.yawn);
     const drop = dyn.th;
-    const pro = Math.max(ss(B.protrude[0], B.protrude[1], u) - ss(B.snoutDrop[0], B.snoutDrop[1], u), out.grip);       // retracts as the snout drops
+    const pro = Math.max((ss(B.protrude[0], B.protrude[1], u) - ss(B.snoutDrop[0], B.snoutDrop[1], u)) * out.kp, out.grip, 0.3 * out.yawn);       // retracts as the snout drops
     // swing the suspension forward and tip the upper jaw, as far as the ligament allows
     const Lmax = L0 * P.ligSlack, at = k => { const J = rot(J0, H0, rad(18) * k), S = rot(S0, J0, -rad(16) * k); return [J, [S[0] + J[0] - J0[0], S[1] + J[1] - J0[1]]]; };
     let k = pro; { const [, S] = at(k); if (Math.hypot(S[0] - E[0], S[1] - E[1]) > Lmax) { let lo = 0, hi = k; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2, [, Sm] = at(m); if (Math.hypot(Sm[0] - E[0], Sm[1] - E[1]) > Lmax) hi = m; else lo = m; } k = lo; } }
