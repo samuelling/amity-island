@@ -96,14 +96,14 @@ vec3 hallLight(vec3 p,vec3 n){ // light arriving at a surface in the hall
   vec3 q=transpose(uTR)*(p-uTP); vec2 g=max(abs(q.xz)-A,0.); float dr=length(g); vec3 to=normalize(vec3(-q.x,-H*.45-q.y,-q.z)*step(vec3(0),vec3(1))); vec3 nt=transpose(uTR)*n; float ff=n.y>.5?.5*(1.-dr/sqrt(dr*dr+H*H)):max(dot(nt,to),0.)*min(.5,2.*A*H/(PI*dot(q,q))); E+=uGlow*PI*ff*1.8;
   return E+uAirE; }
 // with the lights out: stars, and a moon where the sun would stand
-vec3 stars(vec3 d,float pxk){ float dk=smoothstep(.06,.015,uSkyE.g); if(dk<=0.) return vec3(0); vec2 q=d.xz/(1.+max(d.y,0.))*84., g=floor(q); float h=hash(g+3.1), s=dot(d,uSunR), r=max(.030,pxk*84.*.62), m=0.; if(h>.72){ float k=pow(fract(h*57.3),6.), l=length(fract(q)-.2-.6*vec2(hash(g+17.3),hash(g+41.7))); m=(.10+1.5*k)*min(1.,.0011/(r*r))*smoothstep(r,r*.25,l); }
-  float e=pxk*.9, a=acos(clamp(s,-1.,1.)), disc=smoothstep(.0062+e,.0062-e,a)*min(1.,.00005/(e*e)); return dk*(vec3(.92,.96,1.)*m+vec3(1.,.96,.88)*(disc*(.62+.55*textureLod(tN,(d.xz-uSunR.xz)*21.,0.).r)+.016*exp(-a*26.))); }
+vec3 stars(vec3 d,float pxk,float cloud){ float dk=smoothstep(.06,.015,uSkyE.g); if(dk<=0.) return vec3(0); vec2 q=d.xz/(1.+max(d.y,0.))*84., g=floor(q); float h=hash(g+3.1), s=dot(d,uSunR), r=max(.030,pxk*84.*.62), m=0.; if(h>.72){ float k=pow(fract(h*57.3),6.), l=length(fract(q)-.2-.6*vec2(hash(g+17.3),hash(g+41.7))); m=(.10+1.5*k)*min(1.,.0011/(r*r))*smoothstep(r,r*.25,l); }
+  float e=pxk*.9, a=acos(clamp(s,-1.,1.)), disc=smoothstep(.0062+e,.0062-e,a)*min(1.,.00005/(e*e)); return dk*(1.-.92*smoothstep(.16,.42,cloud))*(vec3(.92,.96,1.)*m+vec3(1.,.96,.88)*(disc*(.62+.55*textureLod(tN,(d.xz-uSunR.xz)*21.,0.).r)+.016*exp(-a*26.))); }
 vec3 hall(vec3 o,vec3 d,float pxk,out float tH){
   vec3 i=1./d; float ty=(d.y<0.?-o.y:HC-o.y)*i.y, tx=((d.x>0.?HW:-HW)-o.x)*i.x, tz=((d.z>0.?HW:-HW)-o.z)*i.z, t=min(ty,min(tx,tz)); tH=t; vec3 p=o+d*t, n=t==ty?vec3(0,-sign(d.y),0):t==tx?vec3(-sign(d.x),0,0):vec3(0,0,-sign(d.z)); float px=pxk*t, rg; vec3 c;
-  if(t==ty&&d.y>0.&&all(lessThan(abs(p.xz-uApC),vec2(AP)))){ float s=dot(d,uSunR); vec2 q=AP-abs(p.xz-uApC); c=dot(uSkyE,vec3(.3,.45,.25))*1.75*skyPic(d); c=mix(uSkyE*.95+uSunE*.05,c,smoothstep(.7,2.6,min(q.x,q.y)+px*.5));      // the thickness of the roof round the opening
-    c+=uSunE*1.9*smoothstep(.99985,.99994,s)*60.+uSunE*.5*pow(max(s,0.),90.)+stars(d,pxk); return c; }
+  if(t==ty&&d.y>0.&&all(lessThan(abs(p.xz-uApC),vec2(AP)))){ float s=dot(d,uSunR); vec2 q=AP-abs(p.xz-uApC); vec3 pic=skyPic(d); c=dot(uSkyE,vec3(.3,.45,.25))*1.75*pic; c=mix(uSkyE*.95+uSunE*.05,c,smoothstep(.7,2.6,min(q.x,q.y)+px*.5));      // the thickness of the roof round the opening
+    c+=uSunE*1.9*smoothstep(.99985,.99994,s)*60.+uSunE*.5*pow(max(s,0.),90.)+stars(d,pxk,pic.r); return c; }
   if(t==ty&&d.y>0.){ vec2 pa=px*(1.+abs(d.xz)/max(d.y,.03))+vb*t*abs(d.xz)/max(d.y,.1); float F=p5(1.-d.y), pane=hash(floor(p.xz/vec2(10.5,14.)+.5)+.31), s=dot(d,uSunR);
-    vec3 sky=dot(uSkyE,vec3(.3,.45,.25))*1.75*skyPic(d)*(1.-F)*(.60+.14*pane+.45*(nz(p.xz*vec2(1.,.6),.019,px).r-.5)); sky+=uSunE*(.5*pow(max(s,0.),90.)+40.*smoothstep(.99985,.99994,s))*.5*(1.-F)+stars(d,pxk)*.7;
+    vec3 pic=skyPic(d), sky=dot(uSkyE,vec3(.3,.45,.25))*1.75*pic*(1.-F)*(.60+.14*pane+.45*(nz(p.xz*vec2(1.,.6),.019,px).r-.5)); sky+=uSunE*(.5*pow(max(s,0.),90.)+40.*smoothstep(.99985,.99994,s))*.5*(1.-F)+stars(d,pxk,pic.r)*.7;
     vec2 w2=p.xz-d.xz/d.y*11.; float k=roofLet(p.xz,pa)*(1.-max(bar(w2.x,42.,.5,pa.x),bar(w2.y,42.,.5,pa.y)));      // the tie rods hang lower, so they slide across the rest as you move
     vec3 steel=vec3(.21,.215,.22)*(hallLight(p,n)+uSkyE*.16)/PI; c=mix(steel,sky,k); }
   else { vec3 al=concrete(p,n,d,px,rg); float sun=0.; sun=(n.y>.5?skylight(p,9.)*.26:skylight(p))*max(dot(n,uSunR),0.);
