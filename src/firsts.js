@@ -76,6 +76,7 @@ const his = (t, w) => w.s === 'he' ? t.replace(/\bher head\b/, 'his head').repla
 export const NO = Object.fromEntries(Object.entries(SAID).filter(([k]) => k.startsWith('no_')).map(([k, L]) => [k.slice(3), L.join(' ')]));
 
 import { fish, pickSchool } from './catch.js';
+import { warn, snap } from './temper.js';
 // ---------------- what is seen of it ----------------
 const beat = (c, a, at, f) => { if (a.t > at && !(a.done ??= new Set()).has(at)) { a.done.add(at); f(); } };
 export const ACT = {
@@ -99,7 +100,7 @@ export const ACT = {
 // ---------------- and how she does it ----------------
 // ways of her own that pet.js hands over to: each says where she wants to go next, and leaves by idle()
 export const WAYS = {
-  fish,
+  fish, warn, snap,
   // round the bell, close by, waiting to see whether that has done anything
   plead(m, dt) { const T = m.toys, b = T.bell; if (!b || m.t > 34) { m.idle(); return m.out; } m.round([b.at[0], b.at[1]], 1.5 * m.TL, b.p[1] - 0.2 * m.TL, 0.11, m.side ??= m.r() < 0.5 ? -1 : 1); return m.out; },
   // to a place before the eye that looks on, wherever the finger points

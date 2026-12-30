@@ -201,6 +201,17 @@ pup lands between its parents in each, give or take, and what it is shows in wha
 deep swims deep. The family tree draws how each trait has moved from one generation to the next. That sharks differ in such ways is known. How any of it is handed down in
 white sharks is not, so this is invented.
 
+**Growing into it.** Nobody can tell what a newborn will be like, and the Traits page does not pretend to. What a pup has from its parents comes out as it grows, and the page fills in: nerve and
+play first, how it hunts when it is half grown, its temper last, at three to four meters. Young lemon sharks already differ steadily in how they explore (Dhellemmes 2020, abstract read) and in how social
+they are (Finger 2017, abstract read), grown bull sharks run from placid to aggressive (Vignaud 2023, abstract read), and the teeth, jaw and diet of white sharks change at 2.6 to 3 m (Hunt 2026). The lengths
+at which each trait settles are guesses. Of 15 white sharks from California about a third climbed the food chain all their lives, a third did until they were about five, and a third stayed where they were
+(Kim 2012): each pup is dealt one of the three. What happens to a shark bends its traits a little, either way.
+
+A bad-tempered shark says so before she does anything about it: side fins stiffly down, snout up, mouth open. That is the threat of the gray reef shark (Johnson & Nelson 1973). For white sharks it is a guess.
+Whoever sees it and leaves her alone has seen the last of it.
+
+There is more in here than this page tells. The code is open, so whoever wants to know can look it up. Whoever would rather be surprised should not.
+
 **Old age, and the sea.** A white shark lives for decades: bomb carbon in their backbones gave ages up to 73 (Hamady 2014). Here it is about thirty years, more or less by her
 traits, so that you can see a whole life: some four years of yours, or thirty turns with the keepers. She slows down, eats less, carries scars, and dies when you are
 there. If a pup of hers stayed, it is yours next. You can also make the pup yours early and send its mother out through the gate. Out there she keeps her name and all she has

@@ -197,7 +197,7 @@ $('#label').addEventListener('click', () => { if (handy && sec !== 'adopt') $('#
 // the screen stays lit while she is being watched, until five minutes after the last touch
 async function keepOn() { awake = performance.now() + 3e5; if (host) { if (!lock) lit(lock = true); return; } if (lock || !touch || test || !navigator.wakeLock) return; lock = true; try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch { lock = null; } } setInterval(() => { if (performance.now() < awake + (sights.on ? 33e5 : 0)) return; if (host && lock) lit(lock = false); else if (lock?.release) lock.release(); }, 2e4);
 // in the app, a knock in the hand to go with what happens on the screen
-const FEEL = { tap: 'knock', bite: 'bite', strike: 'heavy', landed: 'heavy', ring: 'tick', bonk: 'soft', got: 'bite', latch: 'bite', tore: 'heavy', crash: 'heavy', snatched: 'bite', petted: 'soft', ice: 'bite', snap: 'bite', clack: 'soft', trial: 'tick', through: 'tick' };
+const FEEL = { tap: 'knock', lunge: 'heavy', warn: 'soft', bite: 'bite', strike: 'heavy', landed: 'heavy', ring: 'tick', bonk: 'soft', got: 'bite', latch: 'bite', tore: 'heavy', crash: 'heavy', snatched: 'bite', petted: 'soft', ice: 'bite', snap: 'bite', clack: 'soft', trial: 'tick', through: 'tick' };
 
 // ---------------- what all this is ----------------
 function about(on) {

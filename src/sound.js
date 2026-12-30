@@ -76,6 +76,7 @@ export class Sound {
       case 'plop': { const m = Math.cbrt(max(0.02, e.kg ?? 0.3)), w = clamp(Math.abs(e.v ?? 2) / 4, 0.3, 1.4); if ((e.kg ?? 0) > 12) both('splash', { far: 34, v: clamp(0.35 + 0.12 * m, 0.4, 1) * w, rate: clamp(3.2 / m, 0.8, 1.25) }); else both('plop', { far: 14, v: clamp(0.30 + 0.28 * m, 0.25, 1) * w, rate: clamp(1.18 - 0.16 * m, 0.7, 1.3) }); if ((e.kg ?? 0) > 0.2) S('bubbles', { far: 8, v: 0.45, sea: true, at: 0.08 }); this.fz += 5 * m; break; }
       case 'pour': both('splash', { far: 22, v: 0.55, rate: 0.95 }); break;
       case 'crack': S('crack', { far: 5, v: 0.8, sea: true }); break;
+      case 'lunge': this.shot('tap', { v: 1, rate: 0.62 }); S('bite', { far: 30, v: 1, sea: true, take: 2 }); S('boom', { far: 34, v: 0.5, sea: true, rate: 1.7 }); S('bubbles', { far: 20, v: 0.7, sea: true }); this.fz += 30; break;
       case 'thump': S('thump', { far: 2.2, v: 0.5, sea: true, rate: 0.95 + 0.1 * Math.random() }); break;
       case 'gull': S(e.sharp ? 'kek' : e.long ? 'mew' : 'yelp', { far: 26, v: 0.55 * (e.v ?? 1), rate: 0.94 + 0.13 * (e.seed ?? 0.5) }); break;
       case 'flap': S('flap', { far: 5, v: 0.5 * (e.v ?? 1), rate: 0.95 + 0.12 * Math.random() }); break;

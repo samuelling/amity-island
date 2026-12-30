@@ -196,7 +196,7 @@ export class Family {
   // how full of pups she looks
   get bear() { return this.scene?.k === 'birth' ? this.scene.bear ?? 1 : this.s.carry?.here ? ss(0.05, 1, this.due) : 0; }
   // the smaller of two makes way for the bigger, unless they are courting
-  yield() { const h = this.her, b = this.mate ?? this.mum ?? this.kin.filter(b => b.L > h.L).sort((a, b) => dist(a.p, h.p) - dist(b.p, h.p))[0]; if (!b || this.courting || this.scene || b.L < h.L) return null; const d = dist(b.p, h.p), avg = (b.L + h.L) / 2; if (d > 1.3 * avg + 1.5) return null; const e = sub(h.p, b.p), l = hyp(e[0], e[2]) || 1; return [h.p[0] + e[0] / l * 12, h.p[1] - 1.2, h.p[2] + e[2] / l * 12]; }
+  yield() { const h = this.her, b = this.near_ = this.mate ?? this.mum ?? this.kin.filter(b => b.L > h.L).sort((a, b) => dist(a.p, h.p) - dist(b.p, h.p))[0]; if (!b || this.courting || this.scene || b.L < h.L) return null; const d = dist(b.p, h.p), avg = (b.L + h.L) / 2; if (d > 1.3 * avg + 1.5) return null; const e = sub(h.p, b.p), l = hyp(e[0], e[2]) || 1; return [h.p[0] + e[0] / l * 12, h.p[1] - 1.2, h.p[2] + e[2] / l * 12]; }
   // where she goes while there is company, or a birth: slow rounds through open water by the reef
   walk() {
     if (!(this.courting || this.scene?.k === 'birth')) return null; const r = this.r, h = this.her, L = h.L, p = h.p, m = A - 3.2 * L, y = this.scene ? -max(9, 2.2 * L) : -(1.8 + 0.9 * r()) * L, room = min(6.2, 1.9 * L), C = [BOWL.at[0] + 20, BOWL.at[1] + 20]; let best = null, bs = -1e9;
