@@ -1,6 +1,7 @@
 // What nobody told you she could do. One place that knows what each shark has done, what she is ready for, and when the last time was that she surprised you.
 // She does a thing first, in front of you, and only then is there a button for it, or a line about it anywhere. READY asks her books and the tank's, nothing on the page,
 // so that whole lives can be run through it in a test (test/firsts.mjs). ACT is what is seen of it.
+import { SAID } from './lines2.js';
 const DAY = 86400, WEEK = 7, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, any = L => L[Math.random() * L.length | 0];
 // how long after one the next may come, in seconds of yours
 export const GAP = 20 * 3600;
@@ -72,9 +73,7 @@ export class Firsts {
 }
 const his = (t, w) => w.s === 'he' ? t.replace(/\bher head\b/, 'his head').replace(/\bShe\b/g, 'He').replace(/\bshe\b/g, 'he').replace(/\bher\b/g, 'him') : t;
 // what Miss Herring has to say about each
-export const NO = {
-  ring: 'Sharks do not ring bells. That was the current.', hours: 'A shark cannot tell the time. Where would it wear the watch?', fisher: 'It was in the way of its mouth. That is not hunting. That is traffic.', glass: 'It was not looking at you. It was looking at your lunch.', spy: 'It was only stretching. Upward. With its eyes open.',
-  alone: 'Nobody plays school for fun. I have asked around.', self: 'I came to feed the shark, and there was nothing for me to do. I have never been so insulted.' };
+export const NO = Object.fromEntries(Object.entries(SAID).filter(([k]) => k.startsWith('no_')).map(([k, L]) => [k.slice(3), L.join(' ')]));
 
 import { fish, pickSchool } from './catch.js';
 // ---------------- what is seen of it ----------------
