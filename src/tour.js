@@ -4,7 +4,9 @@
 // generator, further down: what it yields is what it waits for, and step() goes on with it when that is so.
 import { STAYS, free, until } from './sitter.js';
 import { Herring, GLOVE } from './herring.js';
-import { CUE } from './lines.js';
+import { CUE as FILM } from './lines.js';
+import { MORE } from './lines2.js';
+import { TIMES } from './times2.js';
 import { GATE } from './guests.js';
 import { get, keep, give, feel, nudge } from './host.js';
 import { mulT } from './view.js';
@@ -20,14 +22,15 @@ const PLAY = { hello: ['wave happy', 'point calm', 'show happy', 'point calm'], 
 // something else has the screen
 const c_busy = () => document.body.classList.contains('posting') || document.body.classList.contains('game') || !!document.querySelector('#about.open,#log.open,#shop.open');
 // ---------------- what is heard ----------------
+const CUE = { ...FILM, ...MORE }, VOICES = ['tour.mp3', 'tour-music.mp3', ...(Object.keys(TIMES).length ? ['more.mp3'] : [])];
 class Reel {
   constructor(snd) { this.snd = snd; this.buf = null; this.raw = null; this.C = null; this.src = new Set(); this.low = 1; }
-  fetch() { return this.raw ??= Promise.all(['tour.mp3', 'tour-music.mp3'].map(f => fetch(`${this.snd.base}/${f}`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }))).catch(e => { console.warn('no voices', e); this.raw = null; }); }
+  fetch() { return this.raw ??= Promise.all(VOICES.map(f => fetch(`${this.snd.base}/${f}`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }))).catch(e => { console.warn('no voices', e); this.raw = null; }); }
   async load() { const C = this.snd.cx; if (this.buf || !C) return; const got = await this.fetch(); if (!got) return; try { this.buf = await Promise.all(got.map(b => new Promise((ok, no) => { const p = C.decodeAudioData(b.slice(0), ok, no); p?.catch?.(no); }))); } catch (e) { console.warn('no voices', e); } }
   get live() { const s = this.snd; return !!(this.buf && s.on && s.cx?.state === 'running'); } get now() { const C = this.snd.cx; return C.currentTime - (C.outputLatency || 0); }
   // an iPhone may take the whole of the sound away and give it back new
   wire() { const C = this.snd.cx; if (this.C === C) return; this.C = C; const G = v => { const g = C.createGain(); g.gain.value = v; g.connect(this.snd.out); return g; }; this.voice = G(1.25); this.tune = G(0.5); this.src.clear(); this.snd.duck(this.low); }
-  play(k, { music = false, v = 1, at = 0, loop = false, skip = 0 } = {}) { if (!this.live) return null; this.wire(); const C = this.C, q = CUE[k], s = C.createBufferSource(), g = C.createGain(); s.buffer = this.buf[music ? 1 : 0]; g.gain.value = v; s.connect(g); g.connect(music ? this.tune : this.voice); if (loop) { s.loop = true; s.loopStart = q.a; s.loopEnd = q.a + q.d; } const t = C.currentTime + 0.03 + at; if (loop) s.start(t, q.a + skip); else s.start(t, max(0, q.a - 0.01) + skip, q.d + 0.04 - skip); s.g = g; s.k = k; s.t0 = t; this.src.add(s); s.onended = () => { this.src.delete(s); g.disconnect(); }; return s; }
+  play(k, { music = false, v = 1, at = 0, loop = false, skip = 0 } = {}) { if (!this.live || CUE[k].a === undefined) return null; this.wire(); const C = this.C, q = CUE[k], s = C.createBufferSource(), g = C.createGain(); s.buffer = this.buf[music ? 1 : q.f ? 2 : 0]; g.gain.value = v; s.connect(g); g.connect(music ? this.tune : this.voice); if (loop) { s.loop = true; s.loopStart = q.a; s.loopEnd = q.a + q.d; } const t = C.currentTime + 0.03 + at; if (loop) s.start(t, q.a + skip); else s.start(t, max(0, q.a - 0.01) + skip, q.d + 0.04 - skip); s.g = g; s.k = k; s.t0 = t; this.src.add(s); s.onended = () => { this.src.delete(s); g.disconnect(); }; return s; }
   cut(s, T = 0.05) { if (!s || !this.src.has(s)) return; const t = this.C.currentTime; s.g.gain.setTargetAtTime(0, t, T / 3); try { s.stop(t + T * 1.5); } catch { /* it had ended */ } }
   music(v, T = 0.3) { if (this.C && this.C === this.snd.cx) this.tune.gain.setTargetAtTime(v, this.C.currentTime, T); }
   tank(k) { this.low = k; if (this.snd.cx) this.snd.duck(k); }
@@ -64,12 +67,14 @@ export class Tour {
   minds() { const c = this.c, q = c.pet?.s.sit; if (!(q?.left > 0)) return; this.pop('minds', [['I’ll take over', () => c.relieve(), 1], [`Stay until ${until(q.left)}`, () => this.away()]]); }
   // her time is up, or you have taken over: what she has to tell
   report() {
-    const c = this.c, p = c.pet, q = p?.s.sit; if (!q?.end || this.on) return; const thanks = [['Thank you!', () => { this.q.rep?.remove(); c.paid(); this.pop('bye', [], () => this.away()); }, 1]]; this.pop('report', thanks, () => this.pop('chat', thanks)); this.color(CORAL);
+    const c = this.c, p = c.pet, q = p?.s.sit; if (!q?.end || this.on) return; const thanks = [['Thank you!', () => { this.q.rep?.remove(); c.paid(); this.pop('bye', [], () => this.away()); }, 1]]; { const idle_ = (p.s.fun ?? 0) > 0.55 && (q.fed || 0) < 2; if (idle_) this.pop('idle', thanks); else this.pop('report', thanks, () => this.pop('chat', thanks)); } this.color(CORAL);
     const { el } = c, a = q.was, b = q.end, days = Math.max(1, Math.round((q.d * 86400 - (q.early ?? 0)) / 86400)), num = (v, u, d) => `${v.toFixed(v < 100 ? d : 0)} ${u}`, more = (x, u, d) => abs(x) < 10 ** -d / 2 ? '' : `, ${x > 0 ? 'up' : 'down'} ${abs(x).toFixed(d)} ${u}`, did = [q.scrub ? `slime off, ${q.scrub} ${q.scrub > 1 ? 'patches' : 'patch'}` : '', q.cull ? `${q.cull} urchins out` : '', q.jelly ? `${q.jelly} nettles out` : '', q.plant ? 'kelp planted' : ''].filter(Boolean).join(', ');
-    const row = (t, v) => el('div', {}, el('dt', { textContent: t }), el('dd', { textContent: v })), R = this.q.rep = el('section', { className: 'rep' }, el('header', { innerHTML: '<svg viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20V10q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V20z"/></svg>' }), el('dl', {}, row('Meals', `${q.fed || 'None'}${q.fed ? `. No herring.` : '. Not hungry.'}`), row('Length', `${b.L.toFixed(2)} m${more((b.L - a.L) * 100, 'cm', 0)}`), row('Weight', `${num(b.M, 'kg', 1)}${more(b.M - a.M, 'kg', 1)}`), row('Tank', did ? did[0].toUpperCase() + did.slice(1) : 'Spotless. I looked.'), row('New here', b.came?.length ? c.keeper.folk(b.came) : 'Nobody'), row('Asked about you', 'No'), row('Personality', 'Still looking')));
+    const row = (t, v) => el('div', {}, el('dt', { textContent: t }), el('dd', { textContent: v })), R = this.q.rep = el('section', { className: 'rep' }, el('header', { innerHTML: '<svg viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20V10q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V20z"/></svg>' }), el('dl', {}, row('Meals', `${q.fed || 'None'}${q.fed ? `. No herring.` : (p.s.fun ?? 0) > 0.55 ? '. It had eaten.' : '. Not hungry.'}`), row('Length', `${b.L.toFixed(2)} m${more((b.L - a.L) * 100, 'cm', 0)}`), row('Weight', `${num(b.M, 'kg', 1)}${more(b.M - a.M, 'kg', 1)}`), row('Tank', did ? did[0].toUpperCase() + did.slice(1) : 'Spotless. I looked.'), row('New here', b.came?.length ? c.keeper.folk(b.came) : 'Nobody'), row('Asked about you', 'No'), row('Personality', 'Still looking')));
     R.firstChild.prepend(el('h2', { textContent: 'Miss Herring’s report' }), el('p', { textContent: `${days} ${days > 1 ? 'days' : 'day'} with ${c.name}, ${days > 1 ? `${days} weeks` : 'a week'} for ${c.w.o}` })); this.root.insertBefore(R, this.q.say);
   }
   // what training has come to
+  // she has heard what the shark did, and sets the record straight. After the first few she only does it now and then
+  deny(k) { const k_ = 'no_' + k; if (!CUE[k_] || this.on || this.root) return; this.pop(k_, [[this.c.w.S === 'He' ? 'But he did' : 'But she did', () => this.away(), 1]], () => this.away()); this.color(TEAL); this.herring.mood = 'calm'; }
   praise(k) { this.pop(k, [[k === 'fit' ? 'Good work, me' : 'I’m not sorry', () => this.away(), 1]]); this.color(k === 'fit' ? SUN : BLUE); }
   // ---------------- on and off ----------------
   start() {

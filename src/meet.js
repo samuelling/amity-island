@@ -17,7 +17,7 @@ export function open(code) {
   try {
     const B = Uint8Array.from(atob(String(code).trim().replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); if (B[0] !== 1 || B.length > 220 || [...B.slice(0, -1)].reduce((a, b) => (a * 31 + b) % 251, 7) !== B.at(-1)) return null; let i = 4; const L = (B[2] * 256 + B[3]) / 100; if (!(L > 1 && L < 6.6)) return null;
     const o = { kind: B[1] & 1 ? 'pup' : 'shark', sex: B[1] & 2 ? 'm' : 'f', L, g: {}, is: {}, taste: {} }; for (const k of GENES) o.g[k] = +back(B[i++], ...range(k)).toFixed(3); for (const k of MIND) o.is[k] = +back(B[i++], ...range(k)).toFixed(4); for (const k of TASTE) o.taste[k] = +(FOODS[k].like + back(B[i++], -0.5, 0.5)).toFixed(2);
-    for (const k of ['name', 'from', 'mum', 'dad']) { const n = B[i++]; if (!(i + n < B.length)) return null; o[k] = new TextDecoder().decode(B.slice(i, i += n)).replace(/[^\p{L}\p{N} .'’\-]/gu, '').trim().slice(0, 18); } if (i + LATER.length < B.length) for (const k of LATER) o.g[k] = +back(B[i++], ...range(k)).toFixed(3); o.g = whole(o.g); return o;
+    for (const k of ['name', 'from', 'mum', 'dad']) { const n = B[i++]; if (!(i + n < B.length)) return null; o[k] = new TextDecoder().decode(B.slice(i, i += n)).replace(/[^\p{L}\p{N} .'’\-]/gu, '').trim().slice(0, 18); } for (const k of LATER) if (i + 1 < B.length) o.g[k] = +back(B[i++], ...range(k)).toFixed(3); o.g = whole(o.g); return o;
   } catch { return null; }
 }
 

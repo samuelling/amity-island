@@ -11,6 +11,7 @@ import { BOWL } from './rock.js';
 import { Lives, WHO } from './shoal.js';
 import { Web, URCHINS, MEAT, WATER, GUESTS } from './web.js';
 import { FACTS } from './pet.js';
+import { living } from './firsts.js';
 import { massOf } from './body.js';
 const { A, H } = DIM, DAY = 86400, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const CLOCK = 7;
@@ -66,7 +67,7 @@ export class Eco {
   }
   // ---------------- she and the tank, together ----------------
   // what the map has to know of her: her length, and how much of a presence she is. One that is starving drifts about, a bored one swims the same small lap, a fat one is lazy
-  know(p) { const h = this.web.her, s = p?.s; this.web.who = s?.name ?? ''; h.carrion = 0; if (!s || s.dead) { h.alive = false; h.act = h.hungry = 0; return h; } h.alive = true; h.L = s.L; h.body = p.body; h.act = ss(0.010, 0.065, p.fat) * (1 - 0.5 * ss(0.4, 0.95, s.dull)) * (1 - 0.3 * ss(0.17, 0.23, p.fat)); h.carrion = s.whale ? 0.55 * (1 + p.body / 60) ** 0.9 * ss(1, 3.2, s.whale.day ?? 0) * ss(20, 600, s.whale.kg) : 0; h.hungry = s.keep || s.whale ? 0 : ss(0.22, 0.02, p.full) * ss(0.20, 0.11, p.fat) * (1 - 0.6 * ss(0.6, 0.95, s.dull)); h.eat = (kg, k) => { const room = Math.max(0, FACTS.stomach * massOf(s.L) * 0.9 - s.gut); p.eat(Math.min(kg, room), MEAT[k][2]); }; return h; }
+  know(p) { const h = this.web.her, s = p?.s; this.web.who = s?.name ?? ''; h.carrion = 0; if (!s || s.dead) { h.alive = false; h.act = h.hungry = 0; return h; } h.alive = true; h.fun = living(this).v * p.fend; s.fun = Math.round(h.fun * 100) / 100; h.L = s.L; h.body = p.body; h.act = ss(0.010, 0.065, p.fat) * (1 - 0.5 * ss(0.4, 0.95, s.dull)) * (1 - 0.3 * ss(0.17, 0.23, p.fat)); h.carrion = s.whale ? 0.55 * (1 + p.body / 60) ** 0.9 * ss(1, 3.2, s.whale.day ?? 0) * ss(20, 600, s.whale.kg) : 0; h.hungry = s.keep || s.whale ? 0 : ss(0.22, 0.02, p.full) * ss(0.20, 0.11, p.fat) * (1 - 0.6 * ss(0.6, 0.95, s.dull)); h.eat = (kg, k) => { const room = Math.max(0, FACTS.stomach * massOf(s.L) * 0.9 - s.gut); p.eat(Math.min(kg, room), MEAT[k][2]); p.by('tank', 0.3); }; return h; }
   // both live on while nobody looks, a day of theirs at a time, so that what one does reaches the other. If she dies it stops there. Says how long it went on
   side(p, you) { let t = 0; while (t < you - 1e-6) { const dt = Math.min(you - t, DAY / CLOCK); this.know(p); p.live(dt); if (p.passed) { this.waste_(p.passed); p.passed = 0; } if (p.s.sit) round(this, p, dt); const lived = p.s.dead ? clamp(p.s.dead.you, 0, dt) : dt; this.live(lived); t += lived; if (p.s.dead) { p.s.dead.you = t; this.know(p); break; } } return t; }
   // somebody eats some of it. A good part goes back into the water, there and then
