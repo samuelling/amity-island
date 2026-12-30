@@ -414,3 +414,5 @@ The size of everything is set in `src/dim.js`. The first, open-sea version is in
 A [MEGAzine](https://megazine.org/) production.
 
 Typefaces, all under the SIL Open Font License: Ranchers by Pablo Impallari and Brenda Gallo for names and titles (`assets/ranchers-LICENSE.txt`), Jost by indestructible type* for everything else (`assets/jost-LICENSE.txt`), Oleo Script by Soytutype in the film and on the postcard (`assets/oleo-script-LICENSE.txt`), and for the MEGAzine mark a few letters each of Bowlby One SC by Vernon Adams (`assets/bowlby-one-sc-LICENSE.txt`) and Spline Sans by the Spline Sans Project Authors (`assets/spline-sans-LICENSE.txt`).
+
+The shapes and joints of human bodies in `assets/men.mesh.txt` come from MakeHuman (makehumancommunity.org, CC0), by way of `tools/man.py`.
