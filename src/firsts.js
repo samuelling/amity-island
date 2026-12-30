@@ -20,8 +20,9 @@ export const LIST = [
   { k: 'camera', t: 'Swallowed the camera', day: 48, after: 'glass', ready: (p, q) => q.d > 46 && p.s.L > 2.5 && p.appetite > 0.3 && p.lean < 0.6 },
   { k: 'hoard', t: 'Collected things', day: 35, ready: (p, q) => q.d > 34 && p.s.L > 2.1 && p.appetite < 0.7 && p.fat > 0.05 },
   { k: 'rocks', t: 'Took one off the rocks', day: 32, ready: (p, q) => q.d > 30 && p.s.L > 3.9 && p.skill > 0.35 && p.appetite > 0.42 && q.seals > 1 && q.gate },
+  { k: 'rest', t: 'Rested where her mother lies', day: 14, ready: (p, q) => q.d > 5 && q.grave && p.s.L > 1.4 && p.fat > 0.04 && p.appetite < 0.75 },
   // and what comes about in other ways: each says for itself when it has happened
-  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', leave: 'Went out by the gate, by herself', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', night: 'Had company at night', dream: 'Had a dream', gotone: 'Got the one that got away', tail: 'Hit a seal with her tail', rest: 'Rested where her mother lies' }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
+  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', leave: 'Went out by the gate, by herself', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', night: 'Had company at night', dream: 'Had a dream', gotone: 'Got the one that got away', tail: 'Hit a seal with her tail', }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
 ];
 // may it happen now? s: what she has done (pet.s.did). Never two within a day of each other, and some only after others
 export const may = (e, s, p, q, now = Date.now()) => !p.s.dead && !s.at[e.k] && now - s.last > GAP * 1000 && (!e.after || !!s.at[e.after]) && !!e.ready(p, q);
@@ -45,7 +46,7 @@ export class Firsts {
   constructor(care) { this.c = care; this.act = null; this.t = 0; this.calm = 0; this.due = null; this.say = null; }
   get s() { return this.c.pet ? this.c.pet.s.did ??= { v: 1, at: {}, last: 0 } : null; }
   has(k) { return !!this.s?.at[k]; } get n() { return this.s ? Object.keys(this.s.at).length : 0; }
-  facts(extra) { const c = this.c, p = c.pet; return { d: (p.s.age - p.s.start) / DAY / 7, bell: !c.dead, usual: usual(this.s), left: !!p.s.left, gone: 0, rounds: 0, idle: this.idle, dark: !!c.dark, school: c.eco?.web.s.web.school ?? 0, alive: living(c.eco).v, L: p.s.L, gate: !!c.eco?.web.gate, seals: c.eco?.web.n.seal ?? 0, ...extra }; }
+  facts(extra) { const c = this.c, p = c.pet; return { d: (p.s.age - p.s.start) / DAY / 7, bell: !c.dead, usual: usual(this.s), left: !!p.s.left, gone: 0, rounds: 0, idle: this.idle, dark: !!c.dark, school: c.eco?.web.s.web.school ?? 0, alive: living(c.eco).v, L: p.s.L, gate: !!c.eco?.web.gate, grave: !!c.rest?.mine?.some(v => v.s > 0.6), seals: c.eco?.web.n.seal ?? 0, ...extra }; }
   // your days since you last fed her or played with her
   get idle() { const p = this.c.pet; return p ? (Date.now() - (p.s.hand ?? p.s.born)) / 864e5 : 0; }
   may(k, q = this.facts()) { const p = this.c.pet; return !!p && may(BY[k], this.s, p, q); }
@@ -92,6 +93,7 @@ import { warn, snap } from './temper.js';
 import { pull } from './hatch.js';
 import { out } from './journey.js';
 import { FEEL, feel } from './sense.js';
+import { REST, rest } from './rest.js';
 // ---------------- what is seen of it ----------------
 const beat = (c, a, at, f) => { if (a.t > at && !(a.done ??= new Set()).has(at)) { a.done.add(at); f(); } };
 export const ACT = {
@@ -108,14 +110,14 @@ export const ACT = {
   glass: { start(c, a) { a.max = a.long ? 240 : 46; c.still(); c.mind.go('glass'); a.t0 = 0; },
     run(c, a, dt) { const m = c.mind; if (m.st !== 'glass') return a.met ? 'done' : 'no'; if (!a.met && m.d < 1.3 * c.sim.P.TL) { a.met = a.t; } if (a.met) { beat(c, a, a.met + 2.5, () => c.note(`${c.w.S} is looking at you.`, 3.2)); beat(c, a, a.met + 7, () => c.note(c.touch ? 'Move a finger over the glass.' : 'Move the pointer.', 4)); } return a.met && a.t > a.met + 28 && !a.long ? 'done' : false; },
     end(c) { if (c.mind.st === 'glass') c.mind.idle(); c.beside(); } },
-  sense: FEEL, get rocks() { return ROCKS; }, get hoard() { return HOARD; }, get camera() { return LENS; },
+  sense: FEEL, get rocks() { return ROCKS; }, get hoard() { return HOARD; }, get camera() { return LENS; }, get rest() { return REST; },
   // straight up, until her eyes are out, and a good look round
   spy: { start(c, a) { a.max = 44; c.beside({ fly: 2.5, mul: 0.8 }); c.mind.go('spy'); }, run(c, a) { if (c.mind.st !== 'spy') return c.mind.spied ? 'done' : 'no'; return false; }, end(c) { if (c.mind.st === 'spy') c.mind.idle(); } },
 };
 
 // ---------------- and how she does it ----------------
 // ways of her own that pet.js hands over to: each says where she wants to go next, and leaves by idle()
-export const WAYS = { prey: single, hide, lurk, cloud, stash, nab_,
+export const WAYS = { prey: single, hide, lurk, cloud, stash, nab_, rest,
   fish, warn, snap, pull, out, feel,
   // round the bell, close by, waiting to see whether that has done anything
   plead(m, dt) { const T = m.toys, b = T.bell; if (!b || m.t > 34) { m.idle(); return m.out; } m.round([b.at[0], b.at[1]], 1.5 * m.TL, b.p[1] - 0.2 * m.TL, 0.11, m.side ??= m.r() < 0.5 ? -1 : 1); return m.out; },

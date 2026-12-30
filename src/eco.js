@@ -74,7 +74,7 @@ export class Eco {
   // somebody eats some of it. A good part goes back into the water, there and then
   bite(f, kg) { kg = Math.min(kg, f.kg); f.kg -= kg; if (f.body) { f.body.kg = f.kg; } this.s.rot += kg * 0.22; if (kg > 0) this.web.manure(f.p[0], f.p[2], kg * 0.25); return kg; }
   // flesh first, then the soft skeleton: a shark's is cartilage, and goes too. The jaws, hard with mineral, and the teeth stay
-  waste(b, d) { if (b.kg < 0.02 * b.kg0) { b.kg = 0; b.bare = (b.bare ?? 0) + d; if (b.bare > 21) { const j = b.pose; this.s.jaws.push({ name: b.name, L: b.L, p: j.p.slice(0, 3), f: j.f, u: j.u, t: this.s.t }); if (this.s.jaws.length > 5) this.s.jaws.shift(); this.s.body = null; this.items = this.items.filter(f => f.body !== b); this.sim.events.push({ k: 'jaws', name: b.name }); } } }
+  waste(b, d) { if (b.kg < 0.02 * b.kg0) { b.kg = 0; b.bare = (b.bare ?? 0) + d; if (b.bare > 21) { const j = b.pose; this.s.jaws.push({ name: b.name, ...(b.id ? { id: b.id } : {}), L: b.L, p: j.p.slice(0, 3), f: j.f, u: j.u, t: this.s.t }); if (this.s.jaws.length > 5) this.s.jaws.shift(); this.s.body = null; this.items = this.items.filter(f => f.body !== b); this.sim.events.push({ k: 'jaws', name: b.name }); } } }
   // about how many of your days until only the jaws are left: a steady appetite, and rot that takes a share of what there is
   eats(b) { return 5.9 * Math.log(1 + 0.17 * b.kg / 3) + 3; }
   // ---------------- things that come down to it ----------------

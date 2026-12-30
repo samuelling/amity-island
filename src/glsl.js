@@ -429,7 +429,15 @@ vec3 goods(int q,vec3 p,float ao,inout float ro,inout float gl){
   else { float r=length(p.yz), a=atan(p.z,p.y); c=vec3(.64,.60,.48); float h=abs(fract(a/6.28318*12.+.5)-.5)/12.*6.28318*r; c=mix(c,vec3(.03),smoothstep(.014,.008,h)*step(.31,r)*step(r,.38)); vec2 v=vec2(p.z,p.y); vec2 d1=vec2(sin(4.0),cos(4.0)), d2=vec2(sin(5.24),cos(5.24)); float e1=abs(v.x*d1.y-v.y*d1.x)+9.*max(0.,-dot(v,d1))+9.*max(0.,dot(v,d1)-.22), e2=abs(v.x*d2.y-v.y*d2.x)+9.*max(0.,-dot(v,d2))+9.*max(0.,dot(v,d2)-.33); c=mix(c,vec3(.02),smoothstep(.022,.012,min(e1,e2))); ro=.12; gl=.10; }
   c=mix(c,c*vec3(.46,.50,.34),.62*smoothstep(.46,.68,N.r*.6+M.g*.4)); return c*(.45+.55*ao);
 }
+// what has grown where somebody lies (rest.js): rounded heads set with polyps, pale at the ends that are still growing, and darker above than below
+vec3 h33(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+vec3 coral(vec3 p,vec4 a,inout float ro,inout float gl){
+  float t=clamp(a.a/.45,0.,1.), f=mix(88.,140.,t), w=(fwidth(p.x)+fwidth(p.y)+fwidth(p.z))*f, b=9., e=0.; vec3 q=p*f, i=floor(q), u=fract(q); if(w<1.6) for(int x=-1;x<2;x++) for(int y=-1;y<2;y++) for(int z=-1;z<2;z++){ vec3 o=vec3(x,y,z), h=h33(i+o+40.); float d=length(o+.2+.6*h-u); if(d<b){ b=d; e=h.x; } } float v=1.-smoothstep(.45,1.5,w);
+  vec4 N=texture(tN,p.xz*1.3+p.y*.9+uAge), M=texture(tN,p.xy*3.1+p.z*2.3+uAge*3.); vec3 A=mix(vec3(.60,.135,.070),vec3(.52,.120,.165),smoothstep(.35,.65,fract(uAge*3.7)+.3*(N.r-.5))), B=mix(vec3(.66,.33,.085),vec3(.62,.42,.25),N.b), c=mix(B,A,smoothstep(.02,.16,p.y+.10*(N.g-.5)))*(.72+.5*M.g); c=mix(c,vec3(.86,.72,.52),.80*t*t);
+  float cup=smoothstep(.30,.14,b), ring=smoothstep(.24,.34,b)*smoothstep(.54,.42,b); c*=mix(1.,.80+.5*ring-.45*cup+.25*(e-.5),v); c=mix(c,vec3(.055,.065,.035),.55*smoothstep(.56,.72,M.r*.55+N.g*.45)*(1.-t)*smoothstep(.12,.0,p.y)); ro=.72; gl=.05+.05*t; return c*(.30+.70*a.b);
+}
 vec3 wash(int k,vec3 p,vec4 a,inout float ro,inout float gl){
+ if(k==7&&a.g>.70&&a.g<.77) return coral(p,a,ro,gl);
  if(k==7) return goods(int(a.g*15.+.5),p,a.b,ro,gl);
  if(k==6) return works(int(a.g*15.+.5),p,a.b,ro,gl); if(k==10){ ro=1.; return vec3(.020)*a.b*a.b; }
  if(k==0){ float w=atan(p.z,p.y)/6.28318, r=length(p.yz); bool lid=abs(p.x)>1.42&&r<.945; vec2 q=lid?p.yz*.21+uAge*3.:vec2(p.x*.17+uAge*3.,w*2.); float n1=texture(tN,q).r, n2=texture(tN,lid?p.yz*.47+.3:q*vec2(2.7,3.)+.3).g, fi=texture(tN,lid?p.yz*1.6+uAge:vec2(p.x*1.3+uAge,w*11.)).b, st=texture(tN,lid?p.yz*vec2(.9,.3)+.4:vec2(p.x*.9,w*3.+.4)).r, up=smoothstep(1.0,1.04,r)*step(abs(p.x),1.5)+.7*smoothstep(1.46,1.56,abs(p.x)); float we=smoothstep(.60,.70,n1*.50+fi*.34+.17*up+.05); vec3 c=vec3(.86,.45,.012)*(.80+.30*n2); c=mix(c,c*vec3(.60,.62,.62),.75*smoothstep(.50,.72,st)); c=mix(c,vec3(.80,.52,.16),.35*smoothstep(.55,.8,n2)); c=mix(c,mix(vec3(.13,.040,.016),vec3(.30,.115,.040),fi),we*.9); if(a.g>.8) c=vec3(.10,.095,.09); ro=mix(.42,.8,we); gl=.06*(1.-we); return c*(.55+.45*a.b); }
