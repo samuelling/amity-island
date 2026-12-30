@@ -41,6 +41,14 @@ const LAST = [
   { id: 'eat', ok: (p, c) => !!c.pet && !c.dead, t: (p, c) => `Is ${c.name} eating?` }, { id: 'gate', ok: () => true, t: () => 'I may come by. Leave the gate open.' }, { id: 'back', ok: () => true, t: () => 'You could write back. I would not know how to open it.' }, { id: 'scar', ok: p => p.s.L > 3, t: () => 'Do not worry about the scars.' }, { id: 'well', ok: () => true, t: () => 'I am well.' }];
 // whoever had the tank before you
 export const BEFORE = [
+  // some of it was left out of the papers, and only comes when there is something to it
+  { id: 'b-more', ok: c => c.hatch.s?.dug > 0.05, t: ['There is more of this tank than you can see from where you are.', 'I left that out of the papers.'] },
+  { id: 'b-rays', ok: c => c.hatch.s?.dug > 0.22, t: ['If the rays keep going back to the same place, leave them to it.', 'I would not go and look. That is not advice. I just would not.'] },
+  { id: 'b-boxes', ok: c => c.hatch.s?.dug > 0.55, t: ['They said she had outgrown the tank. There were two boxes on the form. One said Sea. I did not like the other one.', 'I ticked Sea.'] },
+  { id: 'b-asked', ok: c => c.hatch.s?.dug > 0.985, t: ['People from the office kept asking what she was like. I told them sharks have no personality.', 'It was the only way to make them stop asking.'] },
+  { id: 'b-wheel', ok: c => c.hatch.s?.dug > 0.985 && !c.hatch.open, t: ['The wheel is stiff. I saw to that. It takes somebody strong who does as she is asked.', 'I only ever knew one.'] },
+  { id: 'b-found', ok: c => c.hatch.s?.old?.fed > 2 && c.hatch.s.old.days.length > 1, t: ['So you have found her. She does not care for the light. She likes mackerel, and being talked to. Her name is Marjorie. It is not on any form.', 'The key is for the grille. The sea is at the other end of it. I never had the heart, and then I never had the time.', 'I still look in when I can. Do not tell anyone I said so.'] },
+  { id: 'b-gone', ok: c => c.hatch.s?.old?.back > 0, t: ['She went by the glass this morning. She was in no hurry.', 'I have run out of things to warn you about.'] },
   { id: 'b-night', t: ['Put the lights out one evening and swim her through the hoops. Everything that moves in that water lights up.', 'I had her for two years before I tried it.'] },
   { id: 'b-board', t: ['Hold on to the board for longer than feels right. She goes deeper all the time, and the deeper she is, the higher she comes.', 'Somewhere past fourteen seconds she sees that it is a board.'] },
   { id: 'b-race', t: ['Do not sprint into a bend. Point her at the next hoop first, then let her go.', 'Every hoop gives her some of her wind back.'] },
@@ -97,15 +105,15 @@ export class Drift {
     const c = this.c, s = this.s; if (!s) return; if (e.k === 'burst') { if (!s.has.includes('ducks')) s.has.push('ducks'); s.here = null; if (c.pet) c.pet.s.toys.ducks = [0, 0]; c.note(`${DUCKS} bath ducks.`, 4.5); c.eco.web.say('ducks'); this.save(); c.redo(); }
     if (e.k === 'letgo' && e.deep > 0.4 && (this.told ??= 0) < 2) { this.told++; c.note(`${c.w.S} had it ${e.deep.toFixed(1)} m under.`, 2.8); }
   }
-  open() { const c = this.c, D = this.D, s = this.s; if (!D?.bottle) return; D.bottle = null; s.here = null; const l = this.letter(); s.mail.push(l); if (s.mail.length > 40) s.mail.shift(); c.snd.happen({ k: 'uncork' }, c.sim); c.eco.web.say('letter', l.from || undefined); this.save(); if (c.chosen?.k === 'bottle') { c.chosen = null; c.beside(); } c.redo(); c.keeper.log(true, `mail:${s.mail.length - 1}`); }
+  open() { const c = this.c, D = this.D, s = this.s; if (!D?.bottle) return; D.bottle = null; s.here = null; const l = this.letter(); if (l.id === 'b-found') c.hatch.s.old.key = Date.now(); s.mail.push(l); if (s.mail.length > 40) s.mail.shift(); c.snd.happen({ k: 'uncork' }, c.sim); c.eco.web.say('letter', l.from || undefined); this.save(); if (c.chosen?.k === 'bottle') { c.chosen = null; c.beside(); } c.redo(); c.keeper.log(true, `mail:${s.mail.length - 1}`); }
   // toys that have come this way, put in and taken out like the others
   put(k) { const c = this.c, D = this.D, q = c.ahead(3.2); if (k === 'barrel') D.roll([q[0], 1.2, q[1]]); else D.flock(DUCKS, q[0], q[1], 2 + 1.2 * c.sim.P.TL); }
   take(k) { const D = this.D; if (k === 'barrel') { D.loose(); D.barrel = null; } else D.ducks = []; }
   // ---------------- the letters ----------------
   letter(when = new Date()) {
     const c = this.c, F = c.family, had = new Set(this.mail.flatMap(m => m.ids ?? [m.id])), fresh = L => L.filter(q => !had.has(q.id)), date = when.getTime(), as = q => ({ d: date, id: q.id, from: q.from ?? '', at: q.at ?? '', t: q.t }); if (!had.has('toys')) return as(TOYS);
-    const sea = [...F.far.map(p => ({ p })), ...F.s.wild.slice(-5).map(q => ({ q }))], tip = fresh(BEFORE), odd = fresh(OTHERS); if (sea.length && (Math.random() < 0.65 || !tip.length && !odd.length)) return this.write(any(sea), had, when);
-    if (tip.length && (Math.random() < 0.65 || !odd.length)) { const q = tip[0]; return { ...as(q), from: 'Whoever had the tank before you', at: '' }; } if (odd.length) return as(any(odd)); const old = any([...BEFORE, ...OTHERS]); return { ...as(old), from: old.from ?? 'Whoever had the tank before you' };
+    const sea = [...F.far.map(p => ({ p })), ...F.s.wild.slice(-5).map(q => ({ q }))], told = fresh(BEFORE.filter(q => q.ok?.(c))), tip = fresh(BEFORE.filter(q => !q.ok)), odd = fresh(OTHERS); if (told.length) return { ...as(told[0]), from: 'Whoever had the tank before you', at: '' }; if (sea.length && (Math.random() < 0.65 || !tip.length && !odd.length)) return this.write(any(sea), had, when);
+    if (tip.length && (Math.random() < 0.65 || !odd.length)) { const q = tip[0]; return { ...as(q), from: 'Whoever had the tank before you', at: '' }; } if (odd.length) return as(any(odd)); const old = any([...BEFORE.filter(q => !q.ok), ...OTHERS]); return { ...as(old), from: old.from ?? 'Whoever had the tank before you' };
   }
   // from one of yours. Where it says it is, is where one of its size is at this time of the year
   write(w, had, when) {

@@ -25,7 +25,7 @@ export class Camera {
   lost(sim) { this.sh = this.focus = this.rig = null; this.was = null; this.lift = this.liftTo = this.duck = this.shake = this.auto = this.chase = 0; this.arm = 1; this.fresh = true; if (!Number.isFinite(this.fov * this.k)) this.k = 1; const D = 3 * sim.P.TL + 4; Object.assign(this, { az: 0.72, el: 0.07, dist: D }); this.want = { az: 0.72, el: 0.07, dist: D }; this.orbit(1e-3, sim); }
   dark(on) { this.shut = on ? 0.17 : 0; this.veil?.(on); }
   // how far a place is from the rock as it is drawn. Outside the glass there is none, nor up in the air; and an eye that would be under the tank's floor is put on it
-  free(p, sim) { const R = sim.rock, T = sim.tank; if (!R) return 9; const q = mulT(T.R, p.map((v, i) => v - T.p[i])); return q[1] < 9 && Math.max(Math.abs(q[0]), Math.abs(q[2])) < A ? R.eye(q[0], Math.max(q[1], 0.7 - H), q[2]) : 9; }
+  free(p, sim) { if (this.loose) return 9; const R = sim.rock, T = sim.tank; if (!R) return 9; const q = mulT(T.R, p.map((v, i) => v - T.p[i])); return q[1] < 9 && Math.max(Math.abs(q[0]), Math.abs(q[2])) < A ? R.eye(q[0], Math.max(q[1], 0.7 - H), q[2]) : 9; }
   // whatever view it is, and whoever holds the picture: the eye is never in the rock. One that would be is put at the nearest place out of it
   outOf(p, sim, m = 0.27) { if (this.free(p, sim) >= m) return p; const R = sim.rock, T = sim.tank, q = mulT(T.R, p.map((v, i) => v - T.p[i])); q[1] = Math.max(q[1], 0.7 - H); for (let n = 0; n < 24 && Math.max(Math.abs(q[0]), Math.abs(q[2])) < A; n++) { const d = R.eye(q[0], q[1], q[2]); if (d >= m) break; const g = R.grad(q[0], q[1], q[2]), s = Math.max(0.05, m - d); for (let i = 0; i < 3; i++) q[i] += g[i] * s; } return mulR(T.R, q).map((v, i) => v + T.p[i]); }
   orbit(dt, sim) {

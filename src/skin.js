@@ -58,15 +58,16 @@ void eye(vec2 e,vec3 n){ float r=length(e), R=1.24; vec3 d=vec3(e,sqrt(max(R*R-r
   // the wet front of it gives back a little of the bright water overhead
   vec3 rf=reflect(-V,b); float win=smoothstep(.84,.93,rf.y+.05*(texture(tN,rf.xz*.7+uTime*.02).r-.5)), up=smoothstep(.10,.98,rf.y), f=.024+.60*p5(1.-max(dot(b,V),0.)); vec3 W=skyAt(min(vX.y,0.)); c+=((W*(up*.55+win*2.6)+uDeep)*f+uSunE*fade(max(-vX.y,0.))*(pow(max(dot(rf,uSunW),0.),380.)*.75+pow(max(dot(rf,uSunW),0.),40.)*.02)+uLampE*pow(max(dot(b,V),0.),900.)*.035/(1.+vD*vD*.1))*(1.-smoothstep(.84,1.,r)); put(c,1.); }
 
+int WD=0; float MK=0.;      // which old wounds she carries, and the number that sets her markings apart
 float hs(float i){ return fract(sin(i*12.9898)*43758.5453); }
 // one nick to every w of the edge, at most h deep
 float nick(float t,float w,float h){ float i=floor(t/w), d=hs(i+3.)*h*hs(i+3.), b=d*(.45+.5*hs(i+9.)); return d*pow(max(1.-abs(t-(i+.3+.4*hs(i))*w)/max(b,1e-5),0.),.8); }
-void main(){ cut(); if(uFilm<0.){ vec3 V=toEye(); float r=pow(1.-abs(dot(normalize(vN),V)),1.7); put(vec3(.05,.46,.66)*(.16+1.9*r),clamp((.10+.80*r)*-uFilm,0.,.95)); return; }        // somebody who swam here before: an outline of light
+void main(){ cut(); WD=int(floor((uOwn.w+5.)/10.)); MK=uOwn.w-float(WD)*10.; if(uFilm<0.){ vec3 V=toEye(); float r=pow(1.-abs(dot(normalize(vN),V)),1.7); put(vec3(.05,.46,.66)*(.16+1.9*r),clamp((.10+.80*r)*-uFilm,0.,.95)); return; }        // somebody who swam here before: an outline of light
   float s=.42-vR.x, y=vR.y, az=abs(vR.z), raw=0.;
   if(uGone>0.){ float w=texture(tN,vR.xy*1.9+vR.z*1.3).r*.62+texture(tN,vR.xy*8.+vR.z*5.).g*.38, soft=.17*smoothstep(.0,-.07,y)+.16*exp(-pow((s-.20)/.07,2.))+.12*exp(-pow((s-.06)/.05,2.))-.12*smoothstep(.75,.95,s)-.10*smoothstep(.06,.10,az), k=w-soft+.06-uGone*1.55; if(k<0.||vA.g>.9&&uGone>.06) discard; raw=smoothstep(.075,.0,k); }
   if(uPeel>0.){ float e=s-(s<.56?.85*max(abs(vR.z)-.085,0.):0.)-uPeel*1.08+.04*(texture(tN,vR.xy*3.).r-.5); if(e<0.) discard; if(e<.010) { oC=vec4(vec3(.55,.9,1.)*(uSunE.g*.03+.03)*(1.-e/.010)*3.,1.); oG=vec4(vD-uD0,1,0,0); return; } }
   vec3 n=normalize(vN), V=toEye(); bool cap=vA.g>.9; vec2 ce=(vA.ra*2.-1.)/uEye; if(cap&&length(ce)<1.){ eye(ce,n); return; }
-  vec3 Rn=normalize(vRN); W=pow(abs(Rn),vec3(4.)); W/=W.x+W.y+W.z; OFF=(vR.z>0.?0.:.47)+uOwn.w*3.7;
+  vec3 Rn=normalize(vRN); W=pow(abs(Rn),vec3(4.)); W/=W.x+W.y+W.z; OFF=(vR.z>0.?0.:.47)+MK*3.7;
   vec2 dsx=vec2(-dFdx(vR.x),dFdx(y)), dsy=vec2(-dFdy(vR.x),dFdy(y)); float px=.7*max(length(dsx),length(dsy)), fine=smoothstep(.0030,.0008,px);      // px: body lengths to a pixel
   // ---- the painted map, and the same a texel over for the slope of scars and creases ----
   vec2 mk=vec2(1.,-.5/.328), uv=vec2(s,(.168-y)/.328*.5+(vR.z>0.?0.:.5)); vec4 k=textureGrad(tK,uv,dsx*mk,dsy*mk); float te=.00045, side=smoothstep(.75,.35,abs(Rn.y)); vec2 km=(vec2(textureGrad(tK,uv+vec2(te,0.),dsx*mk,dsy*mk).b,textureGrad(tK,uv+vec2(0.,te*mk.y),dsx*mk,dsy*mk).b)-k.b)/te*side;
@@ -76,7 +77,7 @@ void main(){ cut(); if(uFilm<0.){ vec3 V=toEye(); float r=pow(1.-abs(dot(normali
   float n1=tri(tN,vR,5.3).r-.5, n2=tri(tN,vR,19.).g-.5, n3=tri(tN,vR,67.).g-.5;
   // the trailing edges of old fins are nicked and frayed: V-shaped nicks, most of them small, a few up to 4 cm deep in a grown one, and a fine fray. How deep the edge is cut depends only
   // on how far out along the fin one is, so that every nick is open to the edge and goes through both sides; the inner margin of the pectoral fin, which runs along the body, is left whole. ed is 1 two hundredths of a body length in from the edge
-  if(tr>.3&&ed<.6){ float t=length(vR.yz)+(y<0.?1.7:0.)+(s>.62?3.1:0.)+(az<.02?0.:vR.z>0.?5.3:7.9)+uOwn.w*13., c=max(max(nick(t,.030,.0095),nick(t+.7,.0115,.0038)),.0016*smoothstep(.40,.75,texture(tN,vec2(t*19.,.61)).r)); if(az>.02&&s<.56) c*=smoothstep(.115,.150,az); if(ed*.02<uWear*c) discard; }
+  if(tr>.3&&ed<.6){ float t=length(vR.yz)+(y<0.?1.7:0.)+(s>.62?3.1:0.)+(az<.02?0.:vR.z>0.?5.3:7.9)+MK*13., c=max(max(nick(t,.030,.0095),nick(t+.7,.0115,.0038)),.0016*smoothstep(.40,.75,texture(tN,vec2(t*19.,.61)).r)); if(az>.02&&s<.56) c*=smoothstep(.115,.150,az); if(ed*.02<uWear*c) discard; }
   // ---- grey above, white below ----
   // the line wanders in long lobes that lie along her, frays here and there, and keeps calm for long stretches between. Whatever depends on the station
   // alone is read from a coarse level of the noise: its fine grain would cut the line into towers
@@ -91,6 +92,8 @@ void main(){ cut(); if(uFilm<0.){ vec3 V=toEye(); float r=pow(1.-abs(dot(normali
   // ---- specks, scars and creases ----
   { vec3 p=vR+vec3(n3,n2,-n3)*.0016; float sp=max(balls(p,.0125,.03,.10,px),.8*balls(mat3(.8,.6,0.,-.6,.8,0.,0.,0.,1.)*p+.21,.0085,.03,.085,px)); al*=1.-.42*sp*smoothstep(-.16,.10,n1+.5*n2)*(1.-.6*wh); }
   al=mix(al,mix(vec3(.34,.33,.31),vec3(.74,.71,.67),wh),min(pale*.85,.80)); al*=1.-.62*min(crease*1.2,1.); vec3 g=vec3(-km.x,km.y,0.)*.00030*mix(.3,1.,uWear);
+  // ---- one old wound, on the only shark that has it: from over the eye back across the gills, on both sides differently ----
+  if((WD&1)>0&&!cap&&s<.30){ float up=vR.z>0.?0.:.030; vec2 a=vec2(.032,.030-up*.4), b=vec2(.232-up*2.,-.010+up), d_=b-a, e_=vec2(s,y+.0022*sin(s*120.)+.0012*n2)-a; float h=clamp(dot(e_,d_)/dot(d_,d_),0.,1.), w=length(e_-d_*h), wd=.0052*(.35+.65*sin(3.14*min(1.,h*1.15+.08))), k_=smoothstep(wd,wd*.45,w); float st=smoothstep(.30,.12,abs(fract(h*17.)-.5))*smoothstep(wd*2.2,wd*1.2,w)*.5; al=mix(al,vec3(.60,.52,.48)*(.85+.4*n1),max(k_,st*.6)*.92); al*=1.-.35*smoothstep(wd*1.7,wd,w)*(1.-k_); g.y+=(w<wd?1.:0.)*sign(e_.y-d_.y*h)*.35*k_; }
   // ---- pores of the electric sense: over the snout, thickest below and beside the nostril, thinning toward the eye and the jaw ----
   float pm=smoothstep(.088,.066,s)*(1.-.75*smoothstep(.004,.020,y))*smoothstep(-.42,-.12,n1+.6*texture(tN,vR.xy*9.+OFF).r-.30)+.55*smoothstep(.060,.075,s)*smoothstep(.150,.110,s)*smoothstep(-.030,-.036,y)*step(.05,n1+.12);
   if(pm>.01&&!cap&&mouth<.0008){ float po=max(balls(vR,.0027,.14,.25,px),balls(mat3(.8,0.,.6,0.,1.,0.,-.6,0.,.8)*vR+.37,.0031,.12,.23,px))*pm*smoothstep(.0011,.0003,px); al*=1.-.80*po; }

@@ -1,0 +1,123 @@
+// What is under the hatch: the rest of the tank. A round room of concrete with one window, a grille to the sea, and somebody who has been in it for a long time. The only light is the lamp that you
+// let down with you, and it goes where you point it. Nothing here is on any form of the Bureau's.
+import { White } from './white.js';
+import { kit, lathe } from './life.js';
+import { FOODS } from './food.js';
+import { plain } from './genes.js';
+import { GATE } from './guests.js';
+const { sin, cos, min, max, exp, PI } = Math, hyp = Math.hypot, TAU = PI * 2, DAY = 86400e3, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, any = L => L[Math.random() * L.length | 0];
+// the room: the middle of its floor, how wide and how high. Where on the wall things are, as an angle: she who looks stands on the side of +z
+export const CELL = { at: [50, -62, -50], R: 8.6, H: 9.4 }, NAME = -PI / 2 - 0.46, PANE = -PI / 2 + 0.06, BARS = -PI / 2 + 0.66, GR = 1.75, GY = 2.55, PY = 6.15;
+const C = CELL, on = (a, r, y) => [C.at[0] + cos(a) * r, C.at[1] + y, C.at[2] + sin(a) * r];
+// how far she lets you come: goes up with every fish and every word
+const trust = o => clamp(0.12 * o.fed + 0.05 * o.said, 0, 1);
+
+export class Below {
+  constructor(care) { this.c = care; this.on = false; this.old = null; this.t = 0; this.fish = []; this.bar = null; }
+  // what is on file about her
+  get s() { const s = this.c.hatch.s; return s ? s.old ??= { met: 0, fed: 0, said: 0, days: [], key: 0, free: 0, back: 0 } : null; }
+  get here() { return !!this.s && !this.s.free; }
+  get name() { return this.s?.key || this.s?.named ? 'Marjorie' : 'The old one'; }
+  // ---------------- down and up again ----------------
+  go() {
+    const c = this.c, S = c.sim, L = c.life(); if (this.on || this.way || !this.s || c.games.on || c.tour.on || c.lapse) return; c.firsts.stop(); c.endFilm(); if (c.lit) c.light(false); c.mind?.toys.dangle(null); if (c.board?.up) c.desk(null); this.way = { t: 0, down: true }; this.veil(true); c.snd.happen({ k: 'creak', p: S.st.p, v: 1 }, S); this.mesh ??= build(L.G); void L.deep?.();
+  }
+  up() { if (!this.on || this.way) return; this.way = { t: 0, down: false }; this.veil(true); }
+  veil(v) { document.body.classList.toggle('sunk', v); }
+  start() {
+    const c = this.c, S = c.sim, L = c.life(), s = this.s; this.on = true; this.t = 0; this.fish.length = 0; this.shown = { ...L.show }; Object.assign(L.show, { reef: false, fish: false, people: false, plankton: false }); this.hadShark = c.look.shark; c.look.shark = false; c.follow.stop(); c.chosen = null; c.cam.focus = null; c.cam.loose = true; this.eye = [...on(PI / 2, 0.4, C.H - 1.4)]; this.look_ = on(-PI / 2, 2, 1.5); c.cam.rig = { p: this.eye, q: this.look_ }; this.aim = [0.5, 0.42]; c.aimed = null; this.beam = on(-PI / 2, 4, 0.2); L.cast.add(this);
+    this.late = [22, 23, 0, 1, 2, 3, 4].includes(new Date().getHours()); this.old = null; if (this.here) { const a = NAME - 0.5, q = on(a, 5.6, 3.2), o = this.old = new White(S, { L: 6.1, sex: 'f', g: COAT(), p: q, f: [-sin(a), 0, cos(a)], u: 0.6, girth: 1.14 }); o.old = 2.2; o.J = o.jaws(); o.st = 'round'; o.a = a; o.wait = s.met ? 2 : 6; L.only = [o]; } else L.only = [];
+    document.body.classList.add('below'); this.panel(true); if (!s.met && this.here) this.plan = [[7, () => c.snd.happen({ k: 'groan', p: on(NAME, 6, 3), v: 0.8 }, S)], [15.5, () => { s.met = Date.now(); c.note('Somebody lives down here.', 5); c.save(); }]]; else this.plan = [[3, () => c.note(this.here ? s.fed > 3 ? `${this.name} has seen the light.` : 'She is somewhere in there.' : this.s.back ? 'Nobody. The grille stands open.' : 'It is very quiet without her.', 4)]];
+  }
+  stop() {
+    if (!this.on) return; const c = this.c, L = c.life(); this.on = false; this.way = null; Object.assign(L.show, this.shown); c.look.shark = !c.sim.parked && this.hadShark !== false; L.only = null; L.cast.delete(this); c.cam.loose = false; c.cam.rig = null; c.look.torch = null; this.old = null; document.body.classList.remove('below'); this.panel(false); this.veil(false); if (c.on) { c.visit(); c.cam.cut({}); if (this.s.met && !c.firsts.has('below')) c.firsts.did('below'); } c.save(); c.redo();
+  }
+  // ---------------- every frame ----------------
+  step(dt) {
+    const w = this.way, c = this.c; if (this.kept) { Object.assign(c.look, this.kept); this.kept = null; } if (w) { w.t += dt; if (w.t > 1.15) { this.way = null; if (w.down) { this.start(); this.veil(false); } else this.stop(); } else if (!this.on) return; } if (!this.on) return; if (!c.on || c.lapse) return this.stop(); this.t += dt; const s = this.s, S = c.sim; for (const p of this.plan) if (!p.done && this.t > p[0]) { p.done = true; p[1](); }
+    // the lamp: where you point it, and when nobody does, it wanders along the wall by itself
+    if (c.aimed && c.moved) { this.aim = [...c.aimed]; this.idle = 0; } c.moved = false; this.idle = (this.idle ?? 9) + dt; const r = c.cam.ray(clamp(this.aim[0], 0.03, 0.97), clamp(this.aim[1], 0.03, 0.97), S); let to = this.hit(r.o, r.d); if (this.idle > 5) { const t = this.t, a = t < 9 ? mix(NAME + 0.05, PANE, ss(3, 8, t)) : -PI / 2 + 0.75 * sin(t * 0.11 + 1.2) + 0.12 * sin(t * 0.31), y = t < 9 ? 3.4 : 2.9 + 1.7 * sin(t * 0.17); to = on(a, C.R, y); const o = this.old; if (o && o.near > 0) to = o.frame(0.1).c; }
+    const k = min(1, dt * (this.idle > 5 ? 1.3 : 7)); for (let i = 0; i < 3; i++) this.beam[i] += (to[i] - this.beam[i]) * k;
+    // you hang under the hatch at first, then somewhat back from the middle, and turn a little after the light
+    const g = ss(1.2, 6.5, this.t), sway = [0.10 * sin(this.t * 0.31), 0.07 * sin(this.t * 0.43 + 1), 0.05 * sin(this.t * 0.27 + 2)], p = on(PI / 2, mix(0.4, 6.35, g), mix(C.H - 1.4, 3.7, g)), mid = on(-PI / 2, 3.2, 3.0), pan = c.cam.aspect < 1 ? 0.62 : 0.30; for (let i = 0; i < 3; i++) { this.eye[i] += (p[i] + sway[i] - this.eye[i]) * min(1, dt * 1.6); const q = mid[i] + (this.beam[i] - mid[i]) * pan; this.look_[i] += (q - this.look_[i]) * min(1, dt * 1.4); }
+    this.lies(dt); if (this.old) this.hers(this.old, dt); void s; void exp;
+  }
+  // where a line of sight meets the wall, the floor or the ceiling
+  hit(o, d) { const x = o[0] - C.at[0], z = o[2] - C.at[2], a = d[0] * d[0] + d[2] * d[2], b = x * d[0] + z * d[2], q = x * x + z * z - C.R * C.R; let t = a > 1e-6 ? (-b + Math.sqrt(max(0, b * b - a * q))) / a : 1e3; if (d[1] < 0) t = min(t, (C.at[1] - o[1]) / d[1]); if (d[1] > 0) t = min(t, (C.at[1] + C.H - o[1]) / d[1]); return o.map((v, i) => v + d[i] * t); }
+  // what the picture is lit by, set last of all, after the page has worked out its day. The day goes on up there
+  shade(look) { if (!this.on) return; this.kept = { day: look.day, abs: look.abs, murk: look.murk, exp: look.exp }; look.day = 0; look.night = look.shine = 0; look.lamp = 1.6; look.abs = [0.080, 0.038, 0.024]; look.murk = 0.0052; look.exp *= 1.45; const e = this.eye, r = this.c.cam.right, o = [e[0] + r[0] * 0.75, e[1] - 0.55, e[2] + r[2] * 0.75], d = this.beam.map((v, i) => v - o[i]), l = hyp(...d) || 1; look.torch = { o, d: d.map(v => v / l), k: min(1, this.t / 1.5) * (1 - 0.05 * (sin(this.t * 23) > 0.96)) }; }
+  // ---------------- fish for her, and words ----------------
+  drop() { const c = this.c; if (this.fish.length > 2 || !this.on) return; const q = on(any([0.3, 1.2, 2.4]) + PI, 0.6 + 0.8 * Math.random(), C.H - 0.5); this.fish.push({ p: q, v: [0, -1.2, 0], L: 0.42, a: Math.random() * TAU, t: 0 }); c.snd.happen({ k: 'plip', p: q, v: 1.2 }, c.sim); this.idle = this.old ? this.idle : 0; }
+  lies(dt) { for (let i = this.fish.length - 1; i >= 0; i--) { const f = this.fish[i]; f.t += dt; const floor = C.at[1] + 0.07; f.v[1] += (-0.42 - f.v[1]) * min(1, dt * 1.4); f.v[0] = 0.12 * sin(f.t * 1.1 + f.a); f.v[2] = 0.12 * cos(f.t * 0.9 + f.a); if (f.p[1] > floor) for (let k = 0; k < 3; k++) f.p[k] += f.v[k] * dt; else { f.p[1] = floor; f.still = (f.still ?? 0) + dt; } if (f.still > 60) this.fish.splice(i, 1); } }
+  // you say something. She has heard worse
+  talk() { const c = this.c, s = this.s, n = c.pet ? c.name : 'the tank'; if (!this.old || this.hush > this.t) return; this.hush = this.t + 5; s.said++; this.old.wait = 0; this.old.st = 'come'; this.old.near = 0; this.old.t = 0; c.note(any([`You tell her about ${n}.`, `You tell her what day it is.`, `You tell her there are mackerel again.`, `You tell her the tide was high this morning.`, `You tell her you will be back.`, `You ask her how long. She does not say.`]), 4.5); c.save(); this.panel(true); }
+  click() { if (this.t > 5) this.drop(); }
+  // ---------------- her ----------------
+  hers(o, dt) {
+    const c = this.c, s = this.s, S = c.sim, k = trust(s), m = o.frame(0).c, f = this.fish.filter(q => q.p[1] < C.at[1] + C.H - 1.6).sort((a, b) => hyp(...a.p.map((v, i) => v - m[i])) - hyp(...b.p.map((v, i) => v - m[i])))[0]; o.t += dt; o.wait -= dt; o.near = 0; o.bite = max(0, (o.bite ?? 0) - dt * 1.4);
+    if (o.st === 'go') return this.leaves(o, dt); if (f && o.st !== 'take' && f.t > mix(3.5, 0.8, k)) { o.st = 'take'; o.meal = f; o.t = 0; } let to, sp = 0.62, n = 1;
+    if (o.st === 'take') { const q = o.meal; if (!this.fish.includes(q)) { o.st = 'round'; } else { const d = hyp(...q.p.map((v, i) => v - m[i])); to = [q.p[0], max(q.p[1], C.at[1] + 0.75), q.p[2]]; sp = d < 2 ? 0.42 : 0.85; n = 0.5; o.near = d < 5 ? 1 : 0; if (d < 1.3) o.bite = min(0.55, o.bite + dt * 3); if (d < 0.75 || d < 1.1 && o.t > 14) { this.fish.splice(this.fish.indexOf(q), 1); o.st = 'round'; o.wait = 4; s.fed++; const y = new Date().toDateString(); if (!s.days.includes(y)) s.days.push(y); c.snd.shot('bite', { p: m, far: 12, v: 0.4, sea: true, take: 0, rate: 0.7 }); if (s.fed === 1) c.note('She takes it as if it might break.', 4.5); else if (s.fed === 6) c.note('She comes a little closer every time.', 4.5); c.save(); this.panel(true); } else if (o.t > 26) { this.fish.splice(this.fish.indexOf(q), 1); o.st = 'round'; } } }
+    // now and then she comes to see who it is: right along in front of you, and the eye with her
+    if (o.st === 'round' && o.wait < 0 && o.t > 9) { o.st = 'come'; o.t = 0; o.leg = 0; } if (o.st === 'come') { const y = 3.5, z = mix(1.7, 3.0, k), P = [on(PI - 0.35, 5.4, y), [C.at[0], C.at[1] + y, C.at[2] + z], on(0.25, 5.3, y - 0.3)]; o.leg ??= 0; to = P[o.leg]; const d = hyp(...to.map((v, i) => v - o.p[i])); if (d < 1.5 || o.leg === 1 && o.p[0] > C.at[0] + 0.3) o.leg++; if (o.leg > 2 || o.t > 40) { o.st = 'round'; o.t = 0; o.leg = 0; o.wait = 12 + 16 * Math.random(); } sp = o.leg === 1 ? mix(0.66, 0.42, k) : 0.72; o.near = o.leg === 1 && o.p[0] > C.at[0] - 4 ? 1 : 0; n = 0.42; }
+    if (!to) { const x = o.p[0] - C.at[0], z = o.p[2] - C.at[2] + 1.5, a = Math.atan2(z / 4.6, x / 5.2) + 0.62; to = [C.at[0] + cos(a) * 5.2, C.at[1] + 2.7 + 0.9 * sin(this.t * 0.13), C.at[2] - 1.5 + sin(a) * 4.6]; n = 0.42; }
+    o.go(to, sp, dt, { raw: true, tight: n, steep: 0.5, roll: o.near ? -0.16 : 0 }); { const x = o.p[0] - C.at[0], z = o.p[2] - C.at[2], l = hyp(x, z), m_ = C.R - 1.7; if (l > m_) { o.p[0] = C.at[0] + x / l * m_; o.p[2] = C.at[2] + z / l * m_; } o.p[1] = clamp(o.p[1], C.at[1] + 1.1, C.at[1] + C.H - 1.5); } void S;
+  }
+  // the grille is open. She looks it over, and goes
+  free() { const c = this.c, s = this.s, o = this.old; if (!o || !s.key || this.open) return; this.open = { t: 0 }; o.st = 'go'; o.leg = 0; o.t = 0; c.snd.happen({ k: 'groan', p: on(BARS, C.R, GY), v: 1.1 }, c.sim); c.snd.happen({ k: 'clink', p: on(BARS, C.R, GY) }, c.sim); this.panel(true); }
+  leaves(o, dt) { const c = this.c, w = this.open; w.t += dt; const a = BARS, P = [on(a, 4.6, GY + 0.3), on(a + 1.5, 4.8, 3), on(a + 3.2, 4.4, 3.2), on(a, 4.0, GY + 0.1), on(a, C.R + 9, GY)]; const to = w.t < 3 ? P[1] : P[o.leg], d = hyp(...to.map((v, i) => v - o.p[i])); if (w.t > 3 && o.leg < 4 && d < 1.5) { o.leg++; if (o.leg === 3) c.note('She has been round it twice.', 4); if (o.leg === 4) c.note('The sea is at the other end.', 5); } o.near = 1; o.go(to, o.leg === 4 ? 0.75 : 0.6, dt, { raw: true, tight: o.leg === 4 ? 0.6 : 0.38, steep: 0.5 }); if (o.leg === 4 && hyp(o.p[0] - C.at[0], o.p[2] - C.at[2]) > C.R + 4.4 || w.t > 90) { this.old = null; c.life().only = []; const s = this.s; s.free = Date.now(); c.eco.web.say('freed'); c.note('She did not look back. Sharks have no necks.', 6); c.save(); this.panel(true); } }
+  // ---------------- some days later ----------------
+  // she comes by once, by the big gate, goes round with whoever lives here now, and leaves again
+  tide(dt) {
+    const c = this.c, s = c.hatch.s?.old, L = c.life(); if (this.guest) return this.visit(dt); if (!s?.free || s.back || !c.eco.web.gate || Date.now() < s.free + 3.2 * DAY || !c.firsts.free || document.hidden) return; if ((this.calm = (this.calm ?? 25) - dt) > 0) return; this.calm = 25;
+    const f = GATE.f, o = this.guest = new White(c.sim, { L: 6.1, sex: 'f', g: COAT(), p: GATE.at.map((v, i) => v - f[i] * 5), f: [...f], u: 0.8, girth: 1.14 }); o.old = 2.2; o.st = 'in'; o.who = () => [this.name, o.st === 'out' ? 'on her way out' : 'having a look round']; (L.extra ??= []).push(o); s.back = Date.now(); c.note('Somebody very old has come in by the gate.', 6); c.eco.web.say('again_'); c.save();
+  }
+  visit(dt) {
+    const c = this.c, o = this.guest, S = c.sim, h = S.st, f = GATE.f, at = k => GATE.at.map((v, i) => v + f[i] * k), L = c.life(); o.t += dt; if (!c.on || c.lapse) o.st = 'gone'; if (o.st === 'in') { if (o.go(at(15), 0.9, dt, { room: 1.1 }) < 3 || o.t > 40) { o.st = 'with'; o.t = 0; } }
+    else if (o.st === 'with') { const l = hyp(h.f[0], h.f[2]) || 1, d = hyp(...o.p.map((v, i) => v - h.p[i])), w = 1.2 + 0.75 * (S.P.TL + 6.1) * 0.5; const to = [h.p[0] + h.f[0] / l * 5 - h.f[2] / l * w, clamp(h.p[1], -30, -3), h.p[2] + h.f[2] / l * 5 + h.f[0] / l * w]; o.go(to, clamp(h.U * 1.05 + 0.08 * (d - 5), 0.7, 2.6), dt, { off: [[h.p, 0.6 * w]] }); if (d < 9 && !o.met) { o.met = true; c.note(`${this.name} swims beside ${c.name}. Neither of them says anything.`, 6); } if (o.t > 110) { o.st = 'out'; o.t = 0; } }
+    else if (o.st === 'out') { const D = o.go(o.leg ? at(-9) : at(9), 0.95, dt, o.leg ? { raw: true, tight: 0.6 } : { room: 1.2 }); if (!o.leg && D < 4) o.leg = 1; if (o.leg && D < 4 || o.t > 160) o.st = 'gone'; }
+    if (o.st === 'gone') { L.extra = (L.extra ?? []).filter(q => q !== o); this.guest = null; }
+  }
+  // ---------------- the line of buttons ----------------
+  panel(show) {
+    const c = this.c, { el } = c; if (!this.bar) { this.bar = el('div', { id: 'down' }); document.body.append(this.bar); } const B = this.bar; B.classList.toggle('show', !!show); if (!show) return; const b = (t, f, k = '') => el('button', { className: `b ${k}`, textContent: t, onclick: f }), s = this.s; B.replaceChildren(...[this.here && !this.open ? b('Drop a mackerel', () => this.drop()) : null, this.here && s.fed > 1 && !this.open ? b('Talk to her', () => this.talk()) : null, this.here && s.key && !this.open ? b('Unlock the grille', () => this.free()) : null, b('Back up', () => this.up(), 'q')].filter(Boolean));
+  }
+  // ---------------- what there is to draw ----------------
+  put() {}
+  fishes(F) { for (const f of this.fish) F.put('mack', f.p[0], f.p[1], f.p[2], f.L, cos(f.a), -0.25, sin(f.a), f.still ? 1.4 : 0.6 * sin(f.t * 0.8), 0.3, 0.1, 0.4, 0.4, f.t * 4, f.still ? 0 : 0.1, 0, 0.1); }
+  solid(prop, G) {
+    const M = this.mesh; if (!M || !this.on) return; const at = C.at, o = { uPos: at, uAge: this.late ? 1 : 0 }; for (const k of ['shell', 'iron', 'name']) prop(M[k], o); prop(M.pane, { uPos: on(PANE, C.R - 0.10, PY), uFd: [-cos(PANE), 0, -sin(PANE)], uAge: this.late ? 1 : 0 }); const f = [-cos(BARS), 0, -sin(BARS)], q = on(BARS, C.R - 0.42, GY); prop(M.mouth, { uPos: q, uFd: f }); const a = ss(0.5, 3, this.open?.t ?? (this.s.free ? 9 : 0)) * 1.9, r = [-f[2], 0, f[0]], h = q.map((v, i) => v + r[i] * GR + f[i] * 0.10); prop(M.door, { uPos: h, uFd: [f[0] * cos(a) - r[0] * sin(a), 0, f[2] * cos(a) - r[2] * sin(a)] }); void G;
+  }
+}
+const COAT = () => ({ ...plain(), dark: -0.32, warm: 0.35, mark: 10.7 });                      // the tens in mark say which old wounds a skin carries (skin.js)
+void FOODS;
+// ---------------- the room ----------------
+const co = (k, ao = 1) => [0.6, k / 15, ao, 0];
+function build(G) { const put = m => G.mesh([{ data: m.p, size: 3 }, { data: m.n, size: 3 }, { data: m.c, size: 4 }], m.i); return Object.fromEntries(Object.entries({ shell: shell(), iron: iron(), name: letters(), pane: pane(), mouth: mouth(), door: door() }).map(([k, m]) => [k, put(m)])); }
+const grid = (K, nu, nv, f) => { const o = K.p.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const [p, n, c] = f(i / nu, j / nv); K.p.push(...p); K.n.push(...n); K.c.push(...c); if (i < nu && j < nv) { const a = o + j * (nu + 1) + i, b = a + nu + 1; K.i.push(a, b, a + 1, a + 1, b, b + 1); } } };
+function shell() {
+  const K = kit(), { R, H } = C; grid(K, 112, 14, (u, v) => { const a = u * TAU, y = v * H; return [[cos(a) * R, y, sin(a) * R], [-cos(a), 0, -sin(a)], co(0, 0.35 + 0.65 * ss(0, 0.10, v) * ss(1, 0.90, v))]; });
+  grid(K, 72, 14, (u, v) => { const a = u * TAU, r = R * v; return [[cos(a) * r, 0.05 * sin(r * 1.1) * cos(a * 3 + r) + 0.02, sin(a) * r], [0, 1, 0], co(1, 0.45 + 0.55 * ss(1, 0.86, v))]; }); grid(K, 72, 12, (u, v) => { const a = u * TAU, r = mix(R, 1.05, v); return [[cos(a) * r, H, sin(a) * r], [0, -1, 0], co(0, 0.4 + 0.6 * ss(0, 0.12, v))]; });
+  grid(K, 40, 8, (u, v) => { const a = u * TAU; return [[cos(a) * 1.05, H + 3 * v, sin(a) * 1.05], [-cos(a), 0, -sin(a)], co(12, 0.9)]; }); grid(K, 24, 2, (u, v) => { const a = u * TAU, r = 1.05 * v; return [[cos(a) * r, H + 3, sin(a) * r], [0, -1, 0], co(4)]; }); return K.done();
+}
+// a round bar from a to b
+function rod(K, a, b, r, k, S = 8, parts = 1) { const d = [0, 1, 2].map(j => b[j] - a[j]), l = hyp(...d) || 1, t = d.map(q => q / l), u = Math.abs(t[1]) < 0.9 ? [t[2], 0, -t[0]] : [1, 0, 0], m = hyp(...u) || 1, e = u.map(q => q / m), f = [t[1] * e[2] - t[2] * e[1], t[2] * e[0] - t[0] * e[2], t[0] * e[1] - t[1] * e[0]]; grid(K, S, parts, (x, y) => { const g = -x * TAU, w = e.map((q, j) => q * cos(g) + f[j] * sin(g)); return [a.map((q, j) => q + d[j] * y + w[j] * r), w, co(k)]; }); }
+// rungs down from the hatch, a pipe along the ceiling with a valve that somebody shut, a bucket, and a ball that has lost its air
+function iron() {
+  const K = kit(), { R, H } = C, P = (a, r, y) => [cos(a) * r, y, sin(a) * r]; for (let y = H + 2.6; y > H - 0.2; y -= 0.34) { rod(K, [-0.24, y, 0.93], [0.24, y, 0.93], 0.018, 12); for (const x of [-0.24, 0.24]) rod(K, [x, y, 0.93], [x, y, 1.05], 0.018, 12); }
+  for (let i = 0; i < 40; i++) { const a = -PI * 0.98 + i / 40 * PI * 0.96, b = -PI * 0.98 + (i + 1) / 40 * PI * 0.96; rod(K, P(a, R - 0.24, 8.35), P(b, R - 0.24, 8.35), 0.13, 11, 12); if (i % 8 === 4) { rod(K, P(a, R - 0.24, 8.35), P(a, R, 8.35), 0.05, 12); rod(K, P(a, R - 0.24, 8.20), P(a, R - 0.24, 8.50), 0.17, 12, 12); } } { const a = PANE + 0.62; rod(K, P(a, R - 0.24, 8.3), P(a, R - 0.24, 6.4), 0.09, 11, 12, 4); rod(K, P(a, R - 0.24, 7.2), P(a, R - 0.62, 7.2), 0.03, 12); for (let i = 0; i < 16; i++) { const q = t => { const e = [-sin(a), 0, cos(a)], c = P(a, R - 0.62, 7.2); return c.map((v, j) => v + (e[j] * cos(t) + (j === 1 ? sin(t) : 0)) * 0.20); }; rod(K, q(i / 16 * TAU), q((i + 1) / 16 * TAU), 0.018, 12, 6); } }
+  { const p = P(BARS - 0.55, R - 1.5, 0.05), o = K.p.length / 3; lathe(K, [[0, 0.02], [0.0, 0.125], [0.30, 0.165], [0.305, 0.172], [0.30, 0.158], [0.02, 0.118], [0.02, 0]], co(11), 'y', 26); for (let i = o; i < K.p.length / 3; i++) { const [x, y, z] = K.p.slice(i * 3, i * 3 + 3), [a, b, c] = K.n.slice(i * 3, i * 3 + 3); K.p[i * 3] = p[0] + y * 0.95 - x * 0.31; K.p[i * 3 + 1] = p[1] + 0.13 + x * 0.95 + y * 0.31; K.p[i * 3 + 2] = p[2] + z; K.n[i * 3] = b * 0.95 - a * 0.31; K.n[i * 3 + 1] = a * 0.95 + b * 0.31; K.n[i * 3 + 2] = c; } }
+  { const p = P(NAME + 0.18, R - 1.9, 0.05), r = 0.34; grid(K, 28, 18, (u, v) => { const a = u * TAU, b = v * PI, s = sin(b), y = cos(b), d = 0.62 + 0.10 * s * cos(a * 2 + 1); const q = [s * cos(a), (y > 0.1 ? 0.1 + (y - 0.1) * 0.35 - 0.22 * exp(-((s * cos(a) - 0.1) ** 2 + (s * sin(a)) ** 2) * 9) : y) * d, s * sin(a)]; return [[p[0] + q[0] * r, p[1] + 0.2 + q[1] * r, p[2] + q[2] * r], [s * cos(a), y, s * sin(a)], co(7)]; }); } return K.done();
+}
+// a name, painted on the wall by hand, letter by letter out of straight strokes
+function letters() {
+  const K = kit(), W = 0.40, hgt = 0.62, A = { M: [[0, 0, 0, 1], [0, 1, 0.5, 0.35], [0.5, 0.35, 1, 1], [1, 1, 1, 0]], A: [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.22, 0.38, 0.78, 0.38]], R: [[0, 0, 0, 1], [0, 1, 0.75, 0.96], [0.75, 0.96, 0.92, 0.74], [0.92, 0.74, 0.7, 0.52], [0.7, 0.52, 0, 0.48], [0.42, 0.48, 0.96, 0]], J: [[0.35, 1, 1, 1], [0.76, 1, 0.76, 0.22], [0.76, 0.22, 0.5, 0], [0.5, 0, 0.12, 0.10], [0.12, 0.10, 0.04, 0.32]], O: [[0.5, 1, 0.08, 0.74], [0.08, 0.74, 0.08, 0.26], [0.08, 0.26, 0.5, 0], [0.5, 0, 0.92, 0.26], [0.92, 0.26, 0.92, 0.74], [0.92, 0.74, 0.5, 1]], I: [[0.5, 0, 0.5, 1]], E: [[0.06, 0, 0.06, 1], [0.06, 1, 0.9, 1], [0.06, 0.52, 0.72, 0.52], [0.06, 0, 0.92, 0]] }; let x = 0; const T = 'MARJORIE', total = [...T].reduce((s, c) => s + (c === 'I' ? 0.22 : W) + 0.15, -0.15), wob = i => 0.03 * sin(i * 12.9898) , r = C.R - 0.014;
+  // from where one stands, a line written from left to right runs against the angle... so x goes up with it
+  const at = (u, y) => { const a = NAME + (u - total / 2) / C.R; return [cos(a) * r, y, sin(a) * r]; }; let n = 0; for (const c of T) { const w = c === 'I' ? 0.22 : W; for (const [x0, y0, x1, y1] of A[c]) { n++; const a = [x + x0 * w, 4.75 + y0 * hgt + wob(n)], b = [x + x1 * w, 4.75 + y1 * hgt + wob(n + 5)], d = [b[0] - a[0], b[1] - a[1]], l = hyp(...d), q = [-d[1] / l * 0.040, d[0] / l * 0.040], e = [d[0] / l * 0.02, d[1] / l * 0.02]; const V = [[a[0] - e[0] + q[0], a[1] - e[1] + q[1]], [b[0] + e[0] + q[0], b[1] + e[1] + q[1]], [b[0] + e[0] - q[0], b[1] + e[1] - q[1]], [a[0] - e[0] - q[0], a[1] - e[1] - q[1]]].map(v => at(...v)), m = K.p.length / 3, N = at((a[0] + b[0]) / 2, 0); for (const v of V) { K.p.push(...v); K.n.push(-N[0] / r, 0, -N[2] / r); K.c.push(...co(5)); } K.i.push(m, m + 1, m + 2, m, m + 2, m + 3); } x += w + 0.15; } return K.done();
+}
+// the window, a disk that looks along +x, in a ring with bolts. What is seen in it is painted by the shader, in its own measure
+const ringX = (K, R, r, k, N = 48, x = 0) => grid(K, N, 8, (u, v) => { const a = u * TAU, b = v * TAU, q = [sin(b), cos(b)]; return [[x + r * q[0], (R + r * q[1]) * sin(a), (R + r * q[1]) * cos(a)], [q[0], q[1] * sin(a), q[1] * cos(a)], co(k)]; });
+function pane() { const K = kit(); grid(K, 40, 5, (u, v) => { const a = u * TAU, r = 0.95 * v; return [[0.02, r * sin(a), r * cos(a)], [1, 0, 0], co(3)]; }); ringX(K, 1.02, 0.09, 11); for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * TAU; rod(K, [0.02, 1.02 * sin(a), 1.02 * cos(a)], [0.13, 1.02 * sin(a), 1.02 * cos(a)], 0.032, 12, 6); } return K.done(); }
+function mouth() { const K = kit(); grid(K, 48, 6, (u, v) => { const a = u * TAU, r = GR * v; return [[0, r * sin(a), r * cos(a)], [1, 0, 0], [1, 1, 0.04 + 0.5 * v ** 6, 0]]; }); grid(K, 48, 3, (u, v) => { const a = u * TAU; return [[-0.42 + 0.5 * v, (GR + 0.16) * sin(a), (GR + 0.16) * cos(a)], [0, sin(a), cos(a)], co(11)]; }); grid(K, 48, 2, (u, v) => { const a = u * TAU, r = GR + 0.16 * (1 - v); return [[0.08, r * sin(a), r * cos(a)], [1, 0, 0], co(11)]; }); return K.done(); }
+// the grille: hangs on its left side, and is locked on the right with a lock as big as a hand
+function door() { const K = kit(), z = q => q - GR; ringSide(K); for (let k = -3; k <= 3; k++) { const x = k * 0.46, h = Math.sqrt(GR * GR - x * x) - 0.03; rod(K, [0, -h, z(x)], [0, h, z(x)], 0.036, 2, 10, 6); } for (const y of [-0.75, 0.75]) { const h = Math.sqrt(GR * GR - y * y) - 0.03; rod(K, [0.02, y, z(-h)], [0.02, y, z(h)], 0.026, 2, 8, 6); } const L = [0.10, 0.02, z(-GR + 0.10)]; K.box ? K.box(L[0] - 0.05, L[1] - 0.13, L[2] - 0.10, L[0] + 0.05, L[1] + 0.07, L[2] + 0.10, co(6)) : 0; for (let i = 0; i < 8; i++) { const q = t => [L[0], L[1] + 0.07 + 0.09 * sin(t), L[2] + 0.06 * cos(t)]; rod(K, q(i / 8 * PI), q((i + 1) / 8 * PI), 0.014, 12, 6); } return K.done(); }
+function ringSide(K) { const o = K.p.length / 3; ringX(K, GR - 0.05, 0.055, 2); for (let i = o; i < K.p.length / 3; i++) K.p[i * 3 + 2] -= GR; }

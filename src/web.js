@@ -156,6 +156,8 @@ export class Web {
     // seals: where there is fish. With a big white shark about they come less readily, and not at all for some days after she has caught one
     { const risk = h.alive ? clamp(h.act, 0, 1) * ss(2.9, 3.7, h.L) : 0, fish = ss(45, 120, s.n.fish); if (g && day > (w.shy ?? -9) + 3) come('seal', 0.24 * fish * (1 - 0.5 * risk) * ss(0.45, 0.7, q.air), 70); go('seal', ss(60, 25, s.n.fish) * 0.15 + ss(0.6, 0.3, q.air) * 0.3); }
     { const well = h.alive ? h.act * ss(1.5, 2.6, h.L) : 0, want = Math.round(9 * well); if (g && n.pilot < want && hit(20, 0.35)) { n.pilot += Math.min(want - n.pilot, 1 + (3 * p(21) | 0)); if (!w.seen.pilot) this.say('pilot'); w.seen.pilot ??= day; } if (n.pilot > want && hit(22, 0.4)) n.pilot--; const rm = h.alive ? Math.round(3 * ss(2.4, 4.2, h.L) * clamp(h.act + 0.3, 0, 1)) : 0; if (g && n.remora < rm && hit(23, 0.12)) { n.remora++; if (n.remora === 1) this.say('remora'); } if (n.remora > rm && hit(24, 0.2)) n.remora--; }
+    // the rays keep digging in the same place in the hollow (hatch.js)
+    if (n.ray >= 0.6) { const q = s.hatch ??= { v: 1, dug: 0, open: 0, told: 0, runs: 0 }; if (q.dug < 1) q.dug = Math.min(1, q.dug + 0.0036 * Math.min(2, Math.round(n.ray))); }
     // hungry, and nobody feeding her: she takes what lives here
     if (h.alive && h.hungry > 0.5 - 0.3 * (h.fun ?? 0) && hit(40, (0.30 + 0.55 * (h.fun ?? 0)) * h.hungry)) { const k = this.quarry(p(41)); if (k) this.take(k); }
   }
