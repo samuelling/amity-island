@@ -104,6 +104,7 @@ export class Sound {
       case 'rammed': both('boom', { far: 45, v: 0.55 * e.v, rate: 1.8 }); S('bonk', { far: 30, v: 0.8 * e.v, sea: true, rate: 0.55 }); break;
       case 'clank': S('clack', { far: 26, v: 1, sea: true, rate: 0.62 }); S('bonk', { far: 22, v: 0.7, sea: true, rate: 0.7 }); break;
       case 'kill': S('bite', { far: 26, v: 1, sea: true, take: 2 }); S('squelch', { far: 18, v: clamp(0.25 + 0.12 * Math.cbrt(e.kg), 0.3, 0.8), sea: true }); if (p[1] > -1) both('splash', { far: 30, v: 0.7 }); break;
+      case 'maul': S('bite', { far: 40, v: 1, sea: true, take: 2 }); both('squelch', { far: 26, v: 0.9, rate: 0.85 }); break;
       case 'gash': S('bite', { far: 22, v: 0.9, sea: true, take: 1 }); break;
       case 'whip': S('boom', { far: 26, v: 0.35, sea: true, rate: 2.2 }); break;
       case 'tail': S('bonk', { far: 34, v: 1, sea: true, rate: 0.75 }); S('boom', { far: 40, v: 0.9, sea: true, rate: 1.3 }); break;

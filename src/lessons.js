@@ -5,8 +5,9 @@
 //
 // Nothing here is scripted. She starts with no idea and a lean to one side. Each choice is a draw: what her eyes make of the panels, through noise, and
 // what the panels have been worth so far. Each fish, or none, moves that worth by a part of the surprise (Rescorla & Wagner).
+import { Taste } from './taste.js';
 export const TRIALS = 10, LAW = 7, RUN = 3;                                     // ten trials to a session; learned when seven or more are right three sessions running, the rule the laboratories use
-export const LESSONS = { shape: 'Shapes', more: 'Dots', faint: 'Bars', turn: 'Switch' }, ORDER = ['shape', 'more', 'faint', 'turn'];
+export const LESSONS = { shape: 'Shapes', more: 'Dots', faint: 'Bars', turn: 'Switch', folk: 'People' }, ORDER = ['shape', 'more', 'faint', 'turn'];
 export const FORMS = ['square', 'triangle', 'circle', 'diamond', 'cross'], PAIRS = [[4, 1], [5, 2], [7, 4], [5, 3], [5, 4]], FAINT = [1, 2, 4, 8, 16, 32], BARS = { wide: 0.14, medium: 0.5, fine: 1.7 };          // bars in cycles to the degree, from where she makes up her mind
 const { exp, log, sqrt, min, max, abs, floor, PI } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x, sig = x => 1 / (1 + exp(-x)), sum = a => a.reduce((p, q) => p + q, 0);
 // the normal curve added up, to four figures
@@ -14,37 +15,40 @@ export const phi = z => { const t = 1 / (1 + 0.2316419 * abs(z)), d = 0.3989423 
 const blank = () => ({ ses: [], done: 0, n: 0, k: 0 });
 
 export class Lessons {
-  constructor(pet, r = Math.random) { this.pet = pet; this.r = r; const s = pet.s; s.learn ??= Lessons.start(r); }
+  constructor(pet, r = Math.random) { this.pet = pet; this.r = r; const s = pet.s; s.learn ??= Lessons.start(r); s.learn.L.folk ??= { ...blank(), men: [] }; s.learn.prize ??= 'fish'; }
+  // people or fish: what she makes of that is not kept here but in taste.js, and it goes with her when she leaves the panels
+  get men() { return this.men_?.pet === this.pet ? this.men_ : this.men_ = new Taste(this.pet); } get alike() { return Taste.alike(Taste.sight(this.s.is)) * (this.s.L.faint.done ? 0.42 : 1); }
   get s() { return this.pet.s.learn; }
   // what kind of pupil she is, settled the day she was born: how fast a surprise teaches her, how sharp she is with numbers, how little contrast she needs, how easily she lets go of a rule
   static start(r) { const u = (a, b) => a + (b - a) * r(), g = () => (r() + r() + r() - 1.5) * 1.2; return { v: 1, is: { a: 0.017 * 2.2 ** r(), w: u(0.26, 0.42), c: 1.3 * (2.9 / 1.3) ** r(), f: u(0.35, 0.65), flex: u(-0.04, 0.55), side: g() }, V: { shape: [0.5, 0.5], more: [0.5, 0.5], faint: [0.5, 0.5] }, good: 'square', bad: 'triangle', L: { shape: blank(), more: { ...blank(), tab: {} }, faint: { ...blank(), tab: {} }, turn: { ...blank(), runs: [] } }, now: null, bars: 'medium', log: [], met: 0 }; }
   // ---------------- what she can see ----------------
   // how likely she is to tell two panels apart at all, if she knew what to look for
-  sees(q) { const m = this.s.is; if (q.les === 'shape' || q.les === 'turn') return 0.995; if (q.les === 'more') return phi(abs(log(q.hi / q.lo)) / (sqrt(2) * m.w)); return 0.5 + 0.5 * (1 - 2 ** -((q.c / Lessons.need(m, q.f)) ** 2.4)); }
+  sees(q) { const m = this.s.is; if (q.les === 'shape' || q.les === 'turn' || q.les === 'folk') return 0.995; if (q.les === 'more') return phi(abs(log(q.hi / q.lo)) / (sqrt(2) * m.w)); return 0.5 + 0.5 * (1 - 2 ** -((q.c / Lessons.need(m, q.f)) ** 2.4)); }
   // the least contrast, in percent, that she gets right three times in four, for bars that fine
   static need(m, f) { const x = Math.log10(f / m.f), w = x < 0 ? 1.1 : 0.75; return min(100, m.c * 10 ** ((x / w) ** 2)); }
   // ---------------- one trial ----------------
   // which lesson comes next in line, and which are open
-  open(k) { const L = this.s.L; return k === 'shape' || (k === 'turn' ? !!L.shape.done : !!L[ORDER[ORDER.indexOf(k) - 1]].done); }
+  open(k) { const L = this.s.L; if (k === 'folk') return (this.pet.s.men?.n ?? 0) > 0; return k === 'shape' || (k === 'turn' ? !!L.shape.done : !!L[ORDER[ORDER.indexOf(k) - 1]].done); }
   get next() { return ORDER.find(k => !this.s.L[k].done && this.open(k)) ?? 'turn'; }
   // the fish is behind the left panel or the right one, by chance, but never the same four times over
   deal(les) {
     const S = this.s, r = this.r, h = this.sides ??= []; let side = r() < 0.5 ? 0 : 1; if (h.length > 2 && h.at(-1) === side && h.at(-2) === side && h.at(-3) === side) side ^= 1; h.push(side); if (h.length > 6) h.shift(); const q = { les, side, seed: floor(r() * 1e6) }, L = S.L[les];
-    if (les === 'shape' || les === 'turn') { q.good = S.good; q.bad = S.bad; if (les === 'shape' && L.done) { const o = FORMS.filter(f => f !== S.good); q.bad = o[floor(r() * o.length)]; } }
+    if (les === 'folk') { q.good = S.prize; q.bad = S.prize === 'fish' ? 'person' : 'fish'; } else if (les === 'shape' || les === 'turn') { q.good = S.good; q.bad = S.bad; if (les === 'shape' && L.done) { const o = FORMS.filter(f => f !== S.good); q.bad = o[floor(r() * o.length)]; } }
     else if (les === 'more') { const p = L.done ? PAIRS[floor(r() * PAIRS.length)] : L.ses.length < 2 || r() < 0.6 ? PAIRS[0] : PAIRS[1];[q.hi, q.lo] = p; q.even = r() < 0.5; }          // even: the same amount of black on both sides, so that only the number helps
     else { q.bars = S.bars; q.f = BARS[S.bars]; q.c = L.done ? FAINT[floor(r() * FAINT.length)] : [60, 45][floor(r() * 2)]; if (q.bars === 'fine' && !L.done) q.c = 80; } return this.q = q;
   }
   // she looks from one to the other and goes for one. care: how much she wants the fish, 0 to 1
   pick(q, care = 1) {
+    if (q.les === 'folk') { const T = this.men, r = this.r; q.name = r() < 0.03 + 0.05 * (1 - care) ? r() < 0.5 ? 'person' : 'fish' : T.choose(r, 0.8 + 0.4 * care); q.took = q.name === q.good ? q.side : 1 - q.side; q.ok = true; q.right = q.took === q.side; q.sure = clamp(abs(T.picks() - 0.5) * 2, 0, 1); return q.took; }
     const S = this.s, m = S.is, r = this.r, V = S.V[q.les === 'turn' ? 'shape' : q.les], ok = r() < this.sees(q), slip = 0.015 + 0.10 * (1 - care), lean = m.side * exp(-S.met / 60), d = (V[0] - V[1]) * (ok ? 1 : -1), z = 6 * d * (q.side ? -1 : 1) - lean; let left = r() < sig(z); if (r() < slip) left = r() < 0.5; const side = left ? 0 : 1; q.ok = ok; q.took = side; q.right = side === q.side; q.sure = clamp(abs(z) / 6, 0, 1); return side;
   }
   // and learns from what was behind it
   mark(q) {
-    const S = this.s, L = S.L[q.les], V = S.V[q.les === 'turn' ? 'shape' : q.les], m = S.is, a = m.a * (q.les === 'more' ? 0.80 : q.les === 'faint' ? 1.5 : 1) * (1 + (q.les === 'turn' ? m.flex * L.runs.length : 0)), i = q.right === q.ok ? 0 : 1; V[i] += a * ((q.right ? 1 : 0) - V[i]); S.met++; L.n++; if (q.right) L.k++; const lev = q.les === 'more' ? `${q.hi}:${q.lo}` : q.les === 'faint' ? `${q.bars}:${q.c}` : q.les === 'turn' ? `${q.good}` : q.bad; if (L.tab && L.done) { const t = L.tab[lev] ??= [0, 0]; t[0]++; if (q.right) t[1]++; }
-    S.log.push([+(this.pet.s.age / 86400).toFixed(1), q.les, lev, q.side, q.took, q.right ? 1 : 0]); if (S.log.length > 4000) S.log.splice(0, 500); const N = S.now && S.now.les === q.les ? S.now : S.now = { les: q.les, t: [] }; N.t.push(q.right ? 1 : 0); const out = { right: q.right, end: false }; if (N.t.length >= TRIALS) { out.end = true; out.got = sum(N.t); L.ses.push(out.got); if (L.ses.length > 400) L.ses.shift(); S.now = null; out.done = this.judge(q.les); } return out;
+    const S = this.s, L = S.L[q.les], V = S.V[q.les === 'turn' ? 'shape' : q.les], m = S.is, a = m.a * (q.les === 'more' ? 0.80 : q.les === 'faint' ? 1.5 : 1) * (1 + (q.les === 'turn' ? m.flex * L.runs.length : 0)), i = q.right === q.ok ? 0 : 1; if (q.les === 'folk') { this.men.round(q.name, q.good, this.alike); L.k_ = (L.k_ ?? 0) + (q.name === 'person' ? 1 : 0); } else V[i] += a * ((q.right ? 1 : 0) - V[i]); S.met++; L.n++; if (q.right) L.k++; const lev = q.les === 'folk' ? q.good : q.les === 'more' ? `${q.hi}:${q.lo}` : q.les === 'faint' ? `${q.bars}:${q.c}` : q.les === 'turn' ? `${q.good}` : q.bad; if (L.tab && L.done) { const t = L.tab[lev] ??= [0, 0]; t[0]++; if (q.right) t[1]++; }
+    S.log.push([+(this.pet.s.age / 86400).toFixed(1), q.les, lev, q.side, q.took, q.right ? 1 : 0]); if (S.log.length > 4000) S.log.splice(0, 500); const N = S.now && S.now.les === q.les ? S.now : S.now = { les: q.les, t: [] }; N.t.push(q.right ? 1 : 0); const out = { right: q.right, end: false }; if (N.t.length >= TRIALS) { out.end = true; out.got = sum(N.t); L.ses.push(out.got); if (L.ses.length > 400) L.ses.shift(); if (q.les === 'folk') { L.men.push(Math.min(TRIALS, L.k_ ?? 0)); L.k_ = 0; if (L.men.length > 400) L.men.shift(); } S.now = null; out.done = this.judge(q.les); } return out;
   }
   // has she learned it? Seven of ten, three sessions running
-  judge(les) { const L = this.s.L[les], from = les === 'turn' ? L.from ?? 0 : 0, e = L.ses.slice(max(from, L.ses.length - RUN)); if (les !== 'turn' && L.done || e.length < RUN || e.some(x => x < LAW)) return false; if (les === 'turn') { L.runs.push(L.ses.length - from); L.from = L.ses.length; this.flip(); } L.done = L.ses.length; return true; }
+  judge(les) { if (les === 'folk') { const L = this.s.L.folk, e = L.men.slice(-RUN); if (L.done || this.s.prize !== 'fish' || e.length < RUN || e.some(v => v > 1)) return false; L.done = L.ses.length; return true; } const L = this.s.L[les], from = les === 'turn' ? L.from ?? 0 : 0, e = L.ses.slice(max(from, L.ses.length - RUN)); if (les !== 'turn' && L.done || e.length < RUN || e.some(x => x < LAW)) return false; if (les === 'turn') { L.runs.push(L.ses.length - from); L.from = L.ses.length; this.flip(); } L.done = L.ses.length; return true; }
   // the rule turns round
   flip() { const S = this.s;[S.good, S.bad] = [S.bad, S.good]; S.V.shape.reverse(); }
   begin(les) { if (les === 'turn' && this.s.L.turn.from === undefined) { this.s.L.turn.from = 0; this.flip(); } }
@@ -74,16 +78,21 @@ function curve(R, les, w, h) {
 }
 const wrap = (b, w, h) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`, since = L => (L.from ?? 0) < L.ses.length ? L.from ?? 0 : L.ses.length - (L.runs.at(-1) ?? 0);
 export const curved = (school, les) => { const L = school.s.L[les]; return L.done && L.tab ? school.result(les) : null; };
-export function slate(school, les, w = 272, h = 112, her = 'her') { const L = school.s.L[les], R = curved(school, les); return wrap(R ? curve(R, les, w, h).replaceAll('her limit', `${her} limit`) : steps(L, w, h, les !== 'turn' ? 0 : since(L)), w, h); }
+// how often she went for the person, round by round. That is all it says, and it says where
+function folks(L, w, h) {
+  const all = L.men, S = all.slice(-24), n = max(S.length, 8), x1 = w - 60, x = i => 21 + (x1 - 21) * (i + 0.5) / n, y = v => h - 19 - (h - 27) * v / TRIALS, off = all.length - S.length; let t = `<path class="g" d="M21 ${y(5)}H${x1}"/><path class="g" d="M21 ${y(10)}V${y(0)}H${x1}"/>` + text(16, y(10) + 4, 10, 'end') + text(16, y(5) + 4, 5, 'end') + text(16, y(0) + 4, 0, 'end') + text(x1 + 5, y(10) + 5, 'the person', 'start') + text(x1 + 5, y(0) + 1, 'the fish', 'start', 'coat'); if (S.length) t += `<path class="l" d="M${S.map((v, i) => `${N(x(i), 1)} ${N(y(v), 1)}`).join('L')}"/>` + S.map((v, i) => `<circle class="${v <= 1 ? 'on' : ''}" cx="${N(x(i), 1)}" cy="${N(y(v), 1)}" r="3.4"/>`).join(''); return t + text((21 + x1) / 2, h - 3, off ? `rounds ${off + 1} to ${all.length}` : 'rounds');
+}
+export function slate(school, les, w = 272, h = 112, her = 'her') { if (les === 'folk') return wrap(folks(school.s.L.folk, w, h), w, h); const L = school.s.L[les], R = curved(school, les); return wrap(R ? curve(R, les, w, h).replaceAll('her limit', `${her} limit`) : steps(L, w, h, les !== 'turn' ? 0 : since(L)), w, h); }
 // before the first round there is nothing to draw yet but the game itself: her, the two panels, and what is behind them
-const FIG = { square: '<path d="M-9-9H9V9H-9Z"/>', triangle: '<path d="M0-11 11 9H-11Z"/>', circle: '<circle r="10"/>', diamond: '<path d="M0-12 12 0 0 12-12 0Z"/>', cross: '<path d="M-4-11H4V-4H11V4H4V11H-4V4H-11V-4H-4Z"/>' }, dots = a => a.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+const FIG = { square: '<path d="M-9-9H9V9H-9Z"/>', triangle: '<path d="M0-11 11 9H-11Z"/>', circle: '<circle r="10"/>', diamond: '<path d="M0-12 12 0 0 12-12 0Z"/>', cross: '<path d="M-4-11H4V-4H11V4H4V11H-4V4H-11V-4H-4Z"/>', person: '<circle cy="-9.500" r="3.300"/><path d="M0-4.500V3M0-4.500-7 0M0-4.500 7 0M0 3-4 13M0 3 4 13" stroke-width="3.400" stroke-linecap="round"/>', fish: '<path d="M-14 0C-8-8 3-8 8-1L14-6V6L8 1C3 8-8 8-14 0Z"/>' }, dots = a => a.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
 export function plan(school, les, her, w = 206, h = 96) {
-  const S = school.s, sw = les === 'turn' && S.L.turn.from === undefined, good = sw ? S.bad : S.good, bad = sw ? S.good : S.bad, pic = { more: [dots([[-9, -8, 3.6], [6, -10, 4.4], [0, 1, 3.4], [-8, 10, 4.2], [10, 7, 3.8]]), dots([[-5, -6, 5], [7, 6, 4.4]])], faint: ['<path d="M-14-16V16M-6-16V16M2-16V16M10-16V16" stroke-width="4"/>', ''] }[les] ?? [FIG[good], FIG[bad]], m = h / 2, at = [m - 24, m + 24], X = 104;
+  const S = school.s, sw = les === 'turn' && S.L.turn.from === undefined, good = les === 'folk' ? S.prize : sw ? S.bad : S.good, bad = les === 'folk' ? S.prize === 'fish' ? 'person' : 'fish' : sw ? S.good : S.bad, pic = { more: [dots([[-9, -8, 3.6], [6, -10, 4.4], [0, 1, 3.4], [-8, 10, 4.2], [10, 7, 3.8]]), dots([[-5, -6, 5], [7, 6, 4.4]])], faint: ['<path d="M-14-16V16M-6-16V16M2-16V16M10-16V16" stroke-width="4"/>', ''] }[les] ?? [FIG[good], FIG[bad]], m = h / 2, at = [m - 24, m + 24], X = 104;
   return wrap(`<path class="her" transform="translate(2,${m - 13.5}) scale(.6)" d="${her}"/><path class="way" d="M66 ${m - 2}C76 ${m - 2} 72 ${at[0]} 82 ${at[0]}"/><path class="way no" d="M66 ${m + 2}C76 ${m + 2} 72 ${at[1]} 82 ${at[1]}"/>` + at.map((y, i) => `<g transform="translate(${X},${y})"><rect class="pan${les === 'faint' && i ? ' gray' : ''}" x="-19" y="-19" width="38" height="38"/><g class="fig">${pic[i]}</g></g>`).join('') + `<g transform="translate(${X + 27},${at[0]})"><path class="cod" d="M0 0C6-7 17-7 23-1L30-6V6L23 1C17 7 6 7 0 0Z"/></g>` + text(X + 62, at[0] + 4, 'fish', 'start', 'coat') + text(X + 27, at[1] + 4, 'nothing', 'start'), w, h);
 }
 // what the drawing says. w: how she is spoken of. Returns its title and a sentence or three
 const NO = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export function reads(school, les, { S, s, limit }) {
+  if (les === 'folk') { const m = school.s.L.folk.men, v = m.at(-1), n = m.length > 1 ? m.at(-2) : null; return [`How often ${s} went for the person`, `At the panels, out of ten tries. Last round ${v === 0 ? 'not once' : v === 1 ? 'once' : v === 10 ? 'every time' : `${NO[v]} times`}${n === null || n === v ? '' : `, the one before ${n === 0 ? 'not once' : n === 1 ? 'once' : `${NO[n]}`}`}.`]; }
   const L = school.s.L[les], R = curved(school, les);
   if (R) return les === 'faint' ? ['Right answers, faint bars to strong', `Strong bars, to the right, are easy. Faint ones make ${s === 'he' ? 'him' : 'her'} guess. ${s === 'he' ? 'His' : 'Her'} limit: ${limit(R)} contrast.`] : ['Right answers, easy pairs to hard', `Easy pairs first. The closer the numbers, the more ${s} guesses. ${s === 'he' ? 'His' : 'Her'} limit: ${limit(R)}.`];
   const title = les === 'turn' && L.runs.length ? 'Right out of ten, since the last switch' : 'Right out of ten, round by round', all = L.ses.slice(les === 'turn' ? since(L) : 0), last = all.at(-1); let n = 0; for (const v of all.toReversed()) { if (v < LAW) break; n++; }

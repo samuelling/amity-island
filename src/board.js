@@ -27,7 +27,7 @@ export class Board {
   get ready() { return this.up && this.k > 0.98 && !(this.rest > 0); }
   // what is on each panel for a trial
   pictures(q) {
-    const r = seeded(q.seed), out = [null, null]; for (let i = 0; i < 2; i++) { const good = i === q.side; if (q.les === 'shape' || q.les === 'turn') out[i] = { kind: 1, arg: [FORMS.indexOf(good ? q.good : q.bad), 0, 0, 0] }; else if (q.les === 'more') { const n = good ? q.hi : q.lo, b = 0.24 * (q.even ? Math.sqrt(q.lo / n) * 1.12 : 0.80 + 0.45 * r()); out[i] = { kind: 2, arg: [n, 0, 0, 0], dots: scatter(n, clamp(b, 0.10, 0.40), r) }; } else out[i] = good ? { kind: 3, arg: [q.c / 100, this.across(q.f), r() * 6.283, 0] } : { kind: 4, arg: [0, 0, 0, 0] }; } return out;
+    const r = seeded(q.seed), out = [null, null]; for (let i = 0; i < 2; i++) { const good = i === q.side; if (q.les === 'folk') out[i] = { kind: (good ? q.good : q.bad) === 'person' ? 5 : 6, arg: [0, r(), 0, 0] }; else if (q.les === 'shape' || q.les === 'turn') out[i] = { kind: 1, arg: [FORMS.indexOf(good ? q.good : q.bad), 0, 0, 0] }; else if (q.les === 'more') { const n = good ? q.hi : q.lo, b = 0.24 * (q.even ? Math.sqrt(q.lo / n) * 1.12 : 0.80 + 0.45 * r()); out[i] = { kind: 2, arg: [n, 0, 0, 0], dots: scatter(n, clamp(b, 0.10, 0.40), r) }; } else out[i] = good ? { kind: 3, arg: [q.c / 100, this.across(q.f), r() * 6.283, 0] } : { kind: 4, arg: [0, 0, 0, 0] }; } return out;
   }
   // bars across the panel, for bars that fine from where she makes up her mind
   across(cpd) { return cpd * 2 * Math.atan(this.W * 0.47 / (this.D2)) * 57.296; } get D2() { return 2.1 * this.sim.P.TL; }

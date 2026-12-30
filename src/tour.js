@@ -52,7 +52,7 @@ export class Tour {
     this.write(again && L ? `Back so soon? The film is three minutes long.` : `${again || this.knows ? 'Hello, keeper!' : 'New here?'} The Shark Bureau has a film for you: how to keep ${n} happy, and yourself in one piece.`);
     this.choose([['Start the film', () => { this.away(true); this.start(); }, 1], ...(again && L ? [['My license', () => { this.away(true); this.frame(); }]] : []), [again ? 'Close' : 'Not now', () => { no(); if (!again) c.note('The film is in the menu, if you want it.', 3.4); }]]);
   }
-  away(now) { const r = this.root; if (!r) return; if (this.chat) { this.chat = false; this.then = null; this.popped++; this.shush(); this.reel.end(); } document.body.classList.remove('offered'); this.root = null; if (now) { r.remove(); return; } this.q.say.classList.add('off'); this.seat('off'); setTimeout(() => r.remove(), 600); }
+  away(now) { const r = this.root; if (!r) return; document.body.classList.remove('grave'); if (this.chat) { this.chat = false; this.then = null; this.popped++; this.shush(); this.reel.end(); } document.body.classList.remove('offered'); this.root = null; if (now) { r.remove(); return; } this.q.say.classList.add('off'); this.seat('off'); setTimeout(() => r.remove(), 600); }
   // ---------------- while you are away ----------------
   // her card over the tank, without the film: she says something, and there are buttons. then: what comes when she has said it
   popped = 0;
@@ -75,6 +75,10 @@ export class Tour {
   // what training has come to
   // she has heard what the shark did, and sets the record straight. After the first few she only does it now and then
   deny(k) { const k_ = 'no_' + k; if (!CUE[k_] || this.on || this.root) return; this.pop(k_, [[this.c.w.S === 'He' ? 'But he did' : 'But she did', () => this.away(), 1]], () => this.away()); this.color(TEAL); this.herring.mood = 'calm'; }
+  // something has gone wrong, and she has to say something about it. n: how grave it is, 1 a nervous smile to 5 hat in hand. L: the buttons, or one that says yes to it
+  grave(k, n = 1, L = null, then = null) {
+    if (this.on || !CUE[k]) return false; if (this.root) this.away(true); const say = { hit1: 'He looked like a seal', hit2: 'Of course', hit3: 'Might we?', hit4: 'Right', hit5: '…' }[k] ?? 'I see', done = () => { this.away(); then?.(); }; this.pop(k, L ?? [[say, done, 1]], L ? null : done); this.color(n < 2 ? TEAL : n < 3 ? SUN : n < 4 ? BLUE : n < 5 ? '#4a5878' : '#1c2338', n >= 4); this.herring.mood = n >= 5 ? 'grave' : n >= 2 ? 'nervous' : 'calm'; this.herring.pose = n >= 4 ? 'clutch' : n >= 3 ? 'show' : 'wave'; document.body.classList.toggle('grave', n >= 5); return true;
+  }
   praise(k) { this.pop(k, [[k === 'fit' ? 'Good work, me' : 'I’m not sorry', () => this.away(), 1]]); this.color(k === 'fit' ? SUN : BLUE); }
   // ---------------- on and off ----------------
   start() {

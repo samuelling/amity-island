@@ -15,6 +15,8 @@ export const GAME = {
   turtle: { L: 2.8, m: 3.4, kg: 100, e: 5.0, food: null, n: 2, days: 3, need: 2, a: 'Sea turtles', one: 'a sea turtle', when: { spring: 2, summer: 5, fall: 3, winter: 0 }, stays: 26 }, squid: { L: 1.7, m: 1.7, kg: 14, e: 4.0, food: 'squid', n: 20, days: 0.9, need: 1, night: true, a: 'Squid', one: 'a jumbo squid', when: { spring: 3, summer: 4, fall: 5, winter: 3 } },
   porp: { L: 3.0, m: 3.1, kg: 15.5, e: 11, food: 'blubber', n: 3, days: 1.3, need: 2, a: 'Porpoises', one: 'a harbor porpoise', when: { spring: 4, summer: 2, fall: 3, winter: 4 } }, peng: { L: 2.1, m: 2.1, kg: 14, e: 6, food: null, n: 7, days: 1.4, need: 9, a: 'Penguins', one: 'a penguin', when: { spring: 1, summer: 2, fall: 2, winter: 4 } } };
 // and one who comes by the gate (orca.js): the bull. It takes more than one bite, and he bites back
+// somebody with an air tank on his back (bathers.js). Mostly rubber
+GAME.man = { L: 99, m: 2.3, kg: 13.5, e: 3, food: null, need: 1, one: 'a diver', when: {} };
 GAME.bull = { L: 99, m: 4.2, kg: 26, e: 14, food: 'blubber', need: 5, one: 'the bull', when: {} };
 const HERE = ['ray', 'leop', 'turtle'];                                                   // those that settle in
 // the rock under something long: the height in its middle, how it rises along it (u) and across it (v), and how far from level ground it is. x, z: its middle, a: which way it points
@@ -27,7 +29,7 @@ export class Prey {
   get G() { return this.life.guests; } get isle() { return this.S.hunt.wild?.K; }
   count(k) { return HERE.includes(k) ? 0 : this.list.filter(a => a.k === k && !a.off).length; }
   // is it still there to be hunted
-  about(a) { return !!a && !a.off && !a.gone && (this.list.includes(a) || !!this.G?.list.includes(a)); }
+  about(a) { if (a?.k === 'man') return a.of.has(a) && !a.bitten; return !!a && !a.off && !a.gone && (this.list.includes(a) || !!this.G?.list.includes(a)); }
   vel(a) { return a.v ?? a.f.map(x => x * a.u); }
   // open: out of the hatch before your eyes. Otherwise they are about already
   let_in(k, n, open) {
@@ -110,6 +112,7 @@ export class Prey {
   pick(P, far = 70) { const S = this.S, TL = S.P.TL, p = S.st.p; let b = null, bv = 1e9; for (const a of [...this.list, ...(this.G?.list ?? [])]) { const q = GAME[a.k]; if (!q || TL < q.m || a.off || a.leave || a.hold > 0 || a.st === 'stand' || a.st === 'cork' || a.st === 'fly' || a.st === 'enter' || a.st === 'net') continue; if (a.k === 'peng' && P?.s.pens > 0 && this.r() > 0.06) continue; if (a.k === 'bull' && (a.st !== 'swim' || TL < 4.3 || (P?.might ?? 0) < 0.42 || (P?.appetite ?? 0) < 0.45)) continue; if (a.k === 'turtle' && this.shell(TL, P?.might ?? 0.5) > 0.9 && this.r() > 0.2) continue; const d = dist(a.p, p); if (d > far) continue; const v = d / Math.cbrt(q.kg * a.L ** 3 * q.e / 5) * (a.hurt ? 0.3 : 1); if (v < bv) { bv = v; b = a; } } return b; }
   // her teeth are in it, or on it. Says what came of that
   bitten(a, P) {
+    if (a.k === 'man') { a.of.taken(a); return 'ate'; }
     const S = this.S, q = GAME[a.k], TL = S.P.TL, r = this.r, kg = q.kg * a.L ** 3, v = [...S.st.v], at = [...a.p], W = this.G.W; S.biteT = max(S.biteT || 0, 0.24); const h = this.G.her;
     if (a.k === 'turtle' && r() < this.shell(TL, P?.might ?? 0.5) - 0.12 * (a.bites ?? 0)) { a.turned = (a.turned ?? 0) + 1; a.st = 'cruise'; a.g = null; a.roll += (r() < 0.5 ? -1 : 1) * 1.1; a.f = nrm(mad(a.f, v, 0.12)); a.u = 1.6; S.events.push({ k: 'clank', p: at, n: a.turned }); return 'turned'; }
     if (a.k === 'peng') { S.events.push({ k: 'gash', p: at, kg: 0.25, v }); a.held = 0.9; if (P) { P.s.pens = (P.s.pens ?? 0) + 1; } S.events.push({ k: 'pengbite', p: at, n: P?.s.pens ?? 1 }); return 'let go'; }

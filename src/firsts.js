@@ -22,7 +22,7 @@ export const LIST = [
   { k: 'rocks', t: 'Took one off the rocks', day: 32, ready: (p, q) => q.d > 30 && p.s.L > 3.9 && p.skill > 0.35 && p.appetite > 0.42 && q.seals > 1 && q.gate },
   { k: 'rest', t: 'Rested where her mother lies', day: 14, ready: (p, q) => q.d > 5 && q.grave && p.s.L > 1.4 && p.fat > 0.04 && p.appetite < 0.75 },
   // and what comes about in other ways: each says for itself when it has happened
-  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', leave: 'Went out by the gate, by herself', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', night: 'Had company at night', dream: 'Had a dream', gotone: 'Got the one that got away', tail: 'Hit a seal with her tail', }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
+  ...Object.entries({ hatch: 'Opened a hatch that is not there', below: 'Was not the first one here', run: 'Hunted what came up through the floor', style: 'Found her own way of hunting', leave: 'Went out by the gate, by herself', trick: 'Taught her pups a trick', rival: 'Let one go', orca: 'Hid', tooth: 'Kept quiet about a tooth', night: 'Had company at night', dream: 'Had a dream', gotone: 'Got the one that got away', tail: 'Hit a seal with her tail', surfer: 'Took a surfer for a seal', }).map(([k, t]) => ({ k, t, day: 999, own: true, ready: () => false })),
 ];
 // may it happen now? s: what she has done (pet.s.did). Never two within a day of each other, and some only after others
 export const may = (e, s, p, q, now = Date.now()) => !p.s.dead && !s.at[e.k] && now - s.last > GAP * 1000 && (!e.after || !!s.at[e.after]) && !!e.ready(p, q);
@@ -53,7 +53,7 @@ export class Firsts {
   // it has happened. Written down with the day, and Miss Herring hears of it
   did(k, quiet) { const s = this.s; if (!s || s.at[k]) return; s.at[k] = Date.now(); s.last = Date.now(); this.c.save(); this.c.redo(); if (!quiet) this.say = { k, t: 7 }; }
   // ---------------- every frame ----------------
-  get free() { const c = this.c, m = c.mind, S = c.sim; return c.on && !!c.pet && !c.dead && !c.journey.away && !c.lapse && !c.sinking && !c.leaving && !c.parting && !c.games.on && !c.tour.on && !c.tour.root && !c.below.on && !c.hatch.act && !c.family.scene && !S.whale && !S.led && !c.board?.up && !c.lit && !c.seals && !m.toys.line && !m.toys.fish.some(f => !f.gone && !f.floor) && !m.mouthful && S.mode === 'roam' && !S.kin?.busy && !S.kin?.courting && !document.querySelector('#about.open,#log.open,#shop.open'); }
+  get free() { const c = this.c, m = c.mind, S = c.sim; return c.on && !!c.pet && !c.dead && !c.journey.away && !c.lapse && !c.sinking && !c.leaving && !c.parting && !c.games.on && !c.tour.on && !c.tour.root && !c.below.on && !c.hatch.act && !(c.bathers.scene && c.bathers.scene.k !== 'watch') && !c.family.scene && !S.whale && !S.led && !c.board?.up && !c.lit && !c.seals && !m.toys.line && !m.toys.fish.some(f => !f.gone && !f.floor) && !m.mouthful && S.mode === 'roam' && !S.kin?.busy && !S.kin?.courting && !document.querySelector('#about.open,#log.open,#shop.open'); }
   step(dt) {
     const c = this.c, p = c.pet; if (!p || !c.on || p.s.dead) { this.stop(); return; } if (this.mind !== c.mind) { this.mind = c.mind; this.act = null; this.calm = 0; }
     if (this.say && !this.act && (this.say.t -= dt) < 0) { const { k } = this.say; if ((this.free || c.journey.on && !c.tour.root) && !c.sights?.on) { this.say = null; c.tour.deny?.(k); } else this.say.t = 2; }
@@ -80,7 +80,7 @@ export class Firsts {
 }
 const his = (t, w) => w.s === 'he' ? t.replace(/\bher head\b/, 'his head').replace(/\bShe\b/g, 'He').replace(/\bshe\b/g, 'he').replace(/\bher\b/g, 'him') : t;
 // what Miss Herring has to say about each
-export const NO = Object.fromEntries(Object.entries(SAID).filter(([k]) => k.startsWith('no_')).map(([k, L]) => [k.slice(3), L.join(' ')]));
+export const NO = { ...Object.fromEntries(Object.entries(SAID).filter(([k]) => k.startsWith('no_')).map(([k, L]) => [k.slice(3), L.join(' ')])), surfer: SAID.hit1.join(' ') };
 
 import { fish, pickSchool } from './catch.js';
 import { single } from './prey.js';
@@ -95,6 +95,7 @@ import { out } from './journey.js';
 import { FEEL, feel } from './sense.js';
 import { REST, rest } from './rest.js';
 import { TRICK } from './tricks.js';
+import { size } from './bathers.js';
 // ---------------- what is seen of it ----------------
 const beat = (c, a, at, f) => { if (a.t > at && !(a.done ??= new Set()).has(at)) { a.done.add(at); f(); } };
 export const ACT = {
@@ -118,7 +119,7 @@ export const ACT = {
 
 // ---------------- and how she does it ----------------
 // ways of her own that pet.js hands over to: each says where she wants to go next, and leaves by idle()
-export const WAYS = { prey: single, hide, lurk, cloud, stash, nab_, rest,
+export const WAYS = { prey: single, hide, lurk, cloud, stash, nab_, rest, size,
   fish, warn, snap, pull, out, feel,
   // round the bell, close by, waiting to see whether that has done anything
   plead(m, dt) { const T = m.toys, b = T.bell; if (!b || m.t > 34) { m.idle(); return m.out; } m.round([b.at[0], b.at[1]], 1.5 * m.TL, b.p[1] - 0.2 * m.TL, 0.11, m.side ??= m.r() < 0.5 ? -1 : 1); return m.out; },
