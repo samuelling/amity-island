@@ -24,11 +24,12 @@ export function readMesh(buf) {
 
 // A coarser version for when she is small on screen: every vertex moves to one chosen vertex of its little cube, front and
 // back sides kept apart so thin fins stay two-sided. It reuses the same vertices, so it is only a shorter list of triangles.
-export function coarser({ pos, nor, idx }, h) {
+// apart(i), 0 to 15, keeps parts from melting together that will move apart, such as the upper and the lower jaw.
+export function coarser({ pos, nor, idx }, h, apart) {
   const n = pos.length / 3, map = new Uint32Array(n), pick = new Map(), q = 1 / h;
   for (let i = 0; i < n; i++) {
-    const j = i * 3, k = (((pos[j] * q + 2048) | 0) * 4096 + ((pos[j + 1] * q + 2048) | 0)) * 32768 + ((pos[j + 2] * q + 2048) | 0) * 8 + (nor[j] > 0 ? 1 : 0) + (nor[j + 1] > 0 ? 2 : 0) + (nor[j + 2] > 0 ? 4 : 0);
-    const g = pick.get(k); if (g === undefined) { pick.set(k, i); map[i] = i; } else map[i] = g;
+    const j = i * 3, k = (((pos[j] * q + 2048) | 0) * 4096 + ((pos[j + 1] * q + 2048) | 0)) * 32768 + ((pos[j + 2] * q + 2048) | 0) * 8 + (nor[j] > 0 ? 1 : 0) + (nor[j + 1] > 0 ? 2 : 0) + (nor[j + 2] > 0 ? 4 : 0), kk = apart ? k * 16 + apart(i) : k;
+    const g = pick.get(kk); if (g === undefined) { pick.set(kk, i); map[i] = i; } else map[i] = g;
   }
   const out = new Uint32Array(idx.length); let m = 0;
   for (let i = 0; i < idx.length; i += 3) { const a = map[idx[i]], b = map[idx[i + 1]], c = map[idx[i + 2]]; if (a !== b && b !== c && a !== c) { out[m++] = a; out[m++] = b; out[m++] = c; } }

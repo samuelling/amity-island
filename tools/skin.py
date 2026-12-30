@@ -24,7 +24,7 @@ def fbm(c, seed, o=5, stretch=1.0, gain=0.55):
 S = (np.arange(W) + 0.5) / W; Hh = HHI - (np.arange(HT) + 0.5) / W; SS, HH = np.meshgrid(S, Hh)
 # height of the colour line along the body. It dips to the nostril, runs just above the lip, lifts behind the corner of the mouth and drops at the last gills
 LINE = np.array([(0, -0.0060), (0.012, -0.0066), (0.022, -0.0078), (0.029, -0.0085), (0.0335, -0.0128), (0.039, -0.0118), (0.046, -0.0098), (0.058, -0.0105), (0.072, -0.0112), (0.0875, -0.0108), (0.105, -0.0090), (0.125, -0.0072), (0.150, -0.0052), (0.178, -0.0038), (0.200, -0.0046), (0.217, -0.0085),
-                 (0.236, -0.0200), (0.252, -0.0370), (0.266, -0.0500), (0.300, -0.0525), (0.335, -0.0490), (0.360, -0.0365), (0.385, -0.0300), (0.440, -0.0272), (0.550, -0.0245), (0.640, -0.0145), (0.745, -0.0050), (0.800, -0.0010), (1.0, -0.001)]); LN = PchipInterpolator(*LINE.T)
+                 (0.236, -0.0200), (0.252, -0.0370), (0.266, -0.0500), (0.300, -0.0525), (0.335, -0.0490), (0.360, -0.0365), (0.385, -0.0300), (0.440, -0.0272), (0.550, -0.0245), (0.640, -0.0145), (0.745, -0.0050), (0.800, -0.0010), (1.0, -0.001)]); LINE[:, 0] = np.interp(LINE[:, 0], (0, 0.0335, 0.0525, 0.0985, 0.1290, 0.1700, 1.0), (0, 0.0393, 0.0700, 0.1215, 0.1430, 0.1740, 1.0)); LN = PchipInterpolator(*LINE.T)      # the places on the head as measured on photographs (see tools/sculpt.py)
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
 def side(seed):
@@ -59,8 +59,8 @@ def side(seed):
         for k in range(9): ang = a + b * k / 9 + r.normal(0, 0.30); l_ = L / 9 * r.uniform(0.7, 1.4); stroke(dark, x, y, ang, l_ * 1.5, 0.0011, 0.55, 0, 6); stroke(pale, x, y, ang, l_ * 1.3, r.choice([0.0003, 0.0006, 0.0009]), r.uniform(0.3, 1.3), 0, 6); x += np.cos(ang) * l_; y += np.sin(ang) * l_
     for _ in range(60): s = r.uniform(0.05, 0.75); stroke(dark, s, LN(s) + r.random() * 0.080, r.normal(0, 0.6), r.gamma(2, 0.0065), 0.0004, r.uniform(0.25, 0.9), r.normal(0, 0.6))
     # folds of the skin: fanning back from the corner of the mouth, under the throat, behind the last gill and at the root of the fin
-    for k in range(7): stroke(dark, 0.0985 + 0.0016 * k, -0.0165 - 0.0030 * k, -0.95 + 0.11 * k, 0.026 + 0.002 * k, 0.0003, 0.62 - 0.05 * k, 0.75)
-    for k in range(16): stroke(dark, 0.105 + 0.0065 * k + r.normal(0, 0.001), -0.034 - 0.0012 * k + r.normal(0, 0.002), r.normal(-0.42, 0.07), r.uniform(0.016, 0.034), 0.0003, r.uniform(0.18, 0.42), r.normal(0.25, 0.2))
+    for k in range(7): stroke(dark, 0.1250 + 0.0016 * k, -0.0170 - 0.0032 * k, -0.95 + 0.11 * k, 0.022 + 0.002 * k, 0.0009, 0.34 - 0.03 * k, 0.75)
+    for k in range(16): stroke(dark, 0.122 + 0.0060 * k + r.normal(0, 0.001), -0.034 - 0.0012 * k + r.normal(0, 0.002), r.normal(-0.42, 0.07), r.uniform(0.016, 0.034), 0.0003, r.uniform(0.18, 0.42), r.normal(0.25, 0.2))
     for k in range(9): stroke(dark, 0.283 + 0.007 * k, -0.031 + 0.0035 * r.random(), r.normal(0.30, 0.14), r.uniform(0.012, 0.026), 0.0003, r.uniform(0.18, 0.40), -0.4)
     pale, dark = cv2.GaussianBlur(pale, (0, 0), 0.7), cv2.GaussianBlur(dark, (0, 0), 0.7); soft = cv2.GaussianBlur(pale, (0, 0), 3.0); mark = 0.5 + 0.30 * pale + 0.06 * soft - 0.30 * dark
     ll = np.exp(-((HH - (0.004 + 0.006 * np.sin(SS * 3.0))) / 0.0006) ** 2) * (SS > 0.17) * (SS < 0.79); t -= 0.014 * ll          # the lateral line, barely there

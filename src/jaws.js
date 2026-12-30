@@ -1,6 +1,6 @@
 // The head as a linkage in the sagittal plane (x forward, y up, body lengths).
 //
-// Braincase: lifts about the occiput. Hyomandibula: swings from the otic capsule and carries the jaw joint.
+// Braincase: turns up on the neck, about a place behind the skull. Hyomandibula: swings from the otic capsule and carries the jaw joint.
 // Lower jaw: turns about the jaw joint. Upper jaw: also hangs from the jaw joint, and its front end is tied to
 // the braincase by one midline ligament under the nasal capsules, which is what stops the protrusion.
 // Order and timing of events from Tricas & McCosker 1984 (text and Fig. 6): eleven bites by one 3.5 m shark.
@@ -20,18 +20,18 @@ export function fibreLengthFit(meta, P) { const a = meta.adductor; return 2 * a.
 export function biteForce(meta, P, TL, lf) { const a = meta.adductor, F0 = 2 * (a.volume / lf) * P.muscleStress * 1000 * TL * TL; return { muscle: F0, front: F0 * a.armIn / a.armFront, back: F0 * a.armIn / a.armBack }; }
 
 export function makeJaws(meta, P) {
-  const J0 = meta.joint, H0 = meta.hyoTop, E = meta.ligSkull, S0 = meta.ligJaw, O = meta.occiput;
+  const J0 = meta.joint, H0 = meta.hyoTop, E = meta.ligSkull, S0 = meta.ligJaw, O = meta.neck;
   const L0 = Math.hypot(E[0] - S0[0], E[1] - S0[1]);
   const rot = (p, c, a) => { const dx = p[0] - c[0], dy = p[1] - c[1], cs = Math.cos(a), sn = Math.sin(a); return [c[0] + cs * dx - sn * dy, c[1] + sn * dx + cs * dy]; };
   const about = (a, from, to) => { const cs = Math.cos(a), sn = Math.sin(a); return [cs, sn, to[0] - (cs * from[0] - sn * from[1]), to[1] - (sn * from[0] + cs * from[1])]; };
   const out = { L: [1, 0, 0, 0], U: [1, 0, 0, 0], H: [1, 0, 0, 0], hyo: [1, 0, 0, 0], hyd: [1, 0, 0, 0], ang: [0, 0, 0], gape: 0, lift: 0, protrude: 0, strain: 0, phase: -1, k: 1, grip: 0, prop: 0, up: 0.45, mid: [0, 0] };
   // the tips of the front teeth, above and below, with the mouth shut
-  const TIPS = [[0.3530, -0.0310], [0.3488, -0.0222]], turn = (m, p) => [m[0] * p[0] - m[1] * p[1] + m[2], m[1] * p[0] + m[0] * p[1] + m[3]];
+  const TIPS = [[0.3531, -0.0336], [0.3461, -0.0223]], turn = (m, p) => [m[0] * p[0] - m[1] * p[1] + m[2], m[1] * p[0] + m[0] * p[1] + m[3]];
   // u runs 0 to 1 through one bite; rest is the slightly open cruising mouth
   // lower jaw: a flap in water, turned by an opener and the closing muscle
-  const A = meta.adductor, REST = rad(6), lf = fibreLengthFit(meta, P);
+  const A = meta.adductor, REST = rad(4), lf = fibreLengthFit(meta, P);
   const dyn = { th: REST, om: 0, aO: 0, aC: 0, tOpen: null, tClose: null, t0: null, t1: null, force: 0 };
-  const inertia = TL => (8.15e-5 + 2.1e-4) * TL ** 5, dragK = TL => 1.57e-4 * TL ** 5;
+  const inertia = TL => (2.7e-4 + 6.9e-4) * TL ** 5, dragK = TL => 7.9e-4 * TL ** 5;
   const closer = (TL, om) => { const F0 = 2 * (A.volume / lf) * P.muscleStress * 1000 * TL * TL, v = -om * A.armIn * TL, vmax = P.fibreSpeed * lf * TL, x = v / vmax;
     return F0 * (x >= 0 ? Math.max(0, (1 - x) / (1 + 4 * x)) : Math.min(1.4, 1 - 1.6 * x)) * A.armIn * TL; };
   // one step of jaw dynamics; open and close are the commands to the two muscles (0 or 1), floor is the angle below which what is in her mouth does not let it close
