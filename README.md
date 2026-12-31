@@ -6,7 +6,7 @@ Live at https://linglab.org/amity-island/
 
 It was called JAWZ until December 25, 2026. That name was taken in the App Store, so the page and the app both changed theirs; the old address leads here.
 
-![The tank with the reef standing in it, her head close up, a pup taking a mackerel, the crest of the reef under its kelp, a breach with a seal in her jaws, and her glowing wake at night](preview.jpg)
+![The tank with the reef standing in it, her head close up, a pup taking a salmon, the crest of the reef under its kelp, a breach with a seal in her jaws, and her glowing wake at night](preview.jpg)
 
 You name a newborn and look after her: find out what she likes to eat, race her until she is strong, teach her shapes and numbers and find out how well
 she sees. She lives a week for every day of yours, whether the page is open or not. Forget her and she dies, and the reef below eats her down to the jaws.
