@@ -148,5 +148,5 @@ void main(){ cut(); WD=int(floor((uOwn.w+5.)/10.)); MK=uOwn.w-float(WD)*10.; if(
   // At night the water she shears lights her up: a sheen drawn out along the flow, strongest where her nose and the edges of her fins part it, and
   // single plankton that flash once as they are swept past
   if(uNight>0.){ vec3 p=vec3(vR.x+uTime*uSpd/uTL*.8,y,vR.z), q=vec3(p.x*.13,p.yz); float rim=pow(1.-max(dot(normalize(vN),V),0.),1.7), first=smoothstep(.16,.0,s)+.8*smoothstep(.86,1.,s), fl=tri(tN,q,8.).g*.55+tri(tN,q+.4,21.).b*.45, st=smoothstep(.46,.78,fl); st*=st;
-    float sp=spark(p,.0125,px)+spark(mat3(.8,.6,0.,-.6,.8,0.,0.,0.,1.)*p+.27,.0082,px)*.7; float cutw=max(first*first,fin?smoothstep(.22,.02,ed)*smoothstep(.215,.30,s):0.); c+=vec3(.03,.34,1.)*uNight*smoothstep(.35,2.6,uSpd)*(.004+.05*cutw+(.012+.24*cutw)*st*(.35+rim)+.50*rim*rim*cutw+(.35+2.6*cutw)*sp)*smoothstep(-.2,.05,surf(vX.xz).x-vX.y); }
+    float sp=spark(p,.0125,px)+spark(mat3(.8,.6,0.,-.6,.8,0.,0.,0.,1.)*p+.27,.0082,px)*.7; float cutw=max(first*first,fin?smoothstep(.22,.02,ed)*smoothstep(.215,.30,s):0.); c+=vec3(.03,.34,1.)*uNight*smoothstep(.35,2.6,uSpd)*(.004+.05*cutw+(.012+.24*cutw)*st*(.35+rim)+.50*rim*rim*cutw*(.22+1.5*st)+(.35+2.6*cutw)*sp)*smoothstep(-.2,.05,surf(vX.xz).x-vX.y); }
   put(c,1.); }`;
