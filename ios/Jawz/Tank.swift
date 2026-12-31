@@ -24,7 +24,7 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     private(set) var web: Web?
     private let hand = Hand()
     private var stops: [Date] = []
-    private var guest: String?
+    private var guest: [String: String] = [:]
 
     private override init() {
         super.init()
@@ -41,6 +41,7 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
         set.allowsInlineMediaPlayback = true
         set.mediaTypesRequiringUserActionForPlayback = []
         set.userContentController.add(self, name: "jawz")
+        set.userContentController.addScriptMessageHandler(Box.shared, contentWorld: .page, name: "jawzbox")
         let v = Web(frame: box.bounds, configuration: set)
         v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         v.isOpaque = false
@@ -73,8 +74,7 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     private func greeting() -> String {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))"
-        var hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count, "far": Cloud.shared.hello()]
-        if let guest, stops.isEmpty { hello["first"] = guest }
+        let hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count, "far": Cloud.shared.hello(), "box": true]
         guard let data = try? JSONSerialization.data(withJSONObject: hello) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }
@@ -101,13 +101,16 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     }
     @objc nonisolated private func reset(_ n: Notification) { Task { @MainActor in Tank.shared.up(lost: true) } }
 
-    /// A friend's shark, sent as a link: amityisland://shark/<letters>. The page may still be on its way.
+    /// What the app is opened with: a friend's shark, sent as a link (amityisland://shark/<letters>), or the code that a browser of yours shows
+    /// (amityisland://pair/<letters>). The page may still be on its way. Then it asks for it once it is there.
     func visit(_ url: URL) {
         let code = url.lastPathComponent
-        guard url.host == "shark", code.count < 400, !code.isEmpty, code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }) else { return }
-        guest = code
-        say("window.JAWZ && (window.ready ? JAWZ.visit('\(code)') : (JAWZ.first = '\(code)'))")
+        guard let what = url.host, ["shark", "pair"].contains(what), code.count < 400, !code.isEmpty, code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }) else { return }
+        guest = [what: code]
+        web?.evaluateJavaScript("window.ready && window.JAWZ && JAWZ.opened ? (JAWZ.opened({ \(what): '\(code)' }), true) : false") { taken, _ in if taken as? Bool == true { self.guest = [:] } }
     }
+
+    func opened() -> [String: String] { defer { guest = [:] }; return guest }
 
     func say(_ script: String) { web?.evaluateJavaScript(script, completionHandler: nil) }
 

@@ -63,12 +63,19 @@ a distance, and once a day she goes round the tank: brushes slime and devil weed
 air runs low. What she did is in the tank log under her name, and at the end there is a report. She does not play and gives no lessons, so your shark comes back a little
 softer. After that it is up to you, and she wants two days off before she does it again.
 
-**One tank on several devices** (`src/far.js`, in the app only). Switched on under *My devices*, an iPhone, an iPad and a Mac show the same tank. Her books travel as one letter through the
+**One tank on several devices** (`src/far.js`). Switched on under *My devices* in the app, an iPhone, an iPad and a Mac show the same tank. Her books travel as one letter through the
 owner's own iCloud, in the key-value store that every app may have there (`ios/Jawz/Cloud.swift`; one megabyte, of which she takes a few percent). No clock decides who is right: every tank keeps count
 of the seconds somebody has spent with it, and the books with more of them hold. So a device that only shows her never overwrites what you did on another, and of two that were used apart from
 each other the one with more of your company counts. A device goes over to newer books when it is opened, touched, or once the other one has been put down, by starting the page again. Two different
 tanks are a question for you: one is kept, and the sharks of the other go out to sea in its family book. Whenever books give way that hold something the others do not know of, a copy stays for two weeks, and one
 can go back to it. `test/far.mjs` tries the rules with three devices and an iCloud that is late.
+
+A browser cannot reach that iCloud. So the same letters have a second way (`src/box.js`): a mailbox on the internet (`tools/mailbox`, a Cloudflare Worker), where each tank has a box with its newest letter in it. The
+letter is packed and locked before it leaves (AES-GCM), and the address of the box is worked out from the same key, so whoever runs the mailbox can neither read it nor tell whose it is. In the app Swift does this, in the same
+way (`ios/Jawz/Box.swift`). To connect the two, the browser makes a key that is good for ten minutes, lays a question into the box that belongs to it, and shows the key as a code (`src/qr.js`). The phone's camera opens the
+app with it, the app says who is asking, and with your yes it lays the tank's real key into that box. The real key also goes along in the letters through iCloud, so one code is enough for all your devices with the app.
+Whoever writes says which letter they know, so nobody overwrites what they have not read. `test/box.mjs` runs the real mailbox and up to four devices, each a thread of its own: company on one side or on both, no
+connection, a browser closed in the middle of it, two sharks, two groups that become one, and the end of it.
 
 **Hunting by hand** (`src/stalk.js`, *Hunt* under Play). You steer her in the deep, and a few seals cross against the light above. How well they see her is worked out as it is when she hunts by
 herself: how dark she is against what lies under her, how far off, how bright the day is; and a shark close under the surface gives herself away. A bar says how much they know. Once it is full they are

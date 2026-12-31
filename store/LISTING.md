@@ -17,7 +17,7 @@ Pictures are in `iphone` (1320 Ã— 2868, the 6.9-inch slot), `iphone-6.3` (1206 Ã
 | Support URL | https://linglab.org/amity-island/support.html |
 | Marketing URL | https://linglab.org/amity-island/ |
 | Privacy policy URL | https://linglab.org/amity-island/privacy.html |
-| App privacy | Data Not Collected (what "My devices" keeps in the owner's own iCloud cannot be read by us, and Apple counts as collected only what the maker can get at) |
+| App privacy | Data Not Collected (what "My devices" keeps in the owner's own iCloud, and from 1.2 on in the mailbox for browsers, cannot be read by us: it is locked with a key that only the owner's devices have. Apple counts as collected only what the maker can get at) |
 | Encryption | None of its own (set in the app: ITSAppUsesNonExemptEncryption = NO) |
 | Content rights | The sharks, animals, reef, tank and sounds were all made for this app. The voices, the music and four sounds of the welcome film were generated with ElevenLabs on a paid plan. The app includes five typefaces that allow this: Ranchers, Jost, Oleo Script, Bowlby One SC and Spline Sans (SIL Open Font License) |
 | Sign-in needed | No |
@@ -43,7 +43,7 @@ Exercise makes your shark stronger, and lessons make it a better hunter, as far 
 
 Going away for a few days? Miss Herring looks after your shark, and hands you a report.
 
-One tank on all your devices: switch it on under My devices, and it is the same shark on your iPhone, your iPad and your Mac, through your own iCloud.
+One tank on all your devices: switch it on under My devices, and it is the same shark on your iPhone, your iPad and your Mac, through your own iCloud. A browser can join in, with a code your phone reads.
 
 The big leap: pull a board cut like a seal over the deep water, let go, and see how high she comes.
 
@@ -94,7 +94,7 @@ The other half. A grown shark hunts seals that slip off a raft, and leaps out of
 HOW MUCH OF IT IS TRUE
 The numbers come from published measurements of white sharks, or of their relatives where nobody has measured one. What is a guess says so, number by number, and the papers are listed in the app.
 
-It works offline. No account, no ads, no purchases, and it collects nothing. If you like, your iPhone, iPad and Mac share one tank through your own iCloud. There is blood in the water when she hunts.
+It works offline. No account, no ads, no purchases, and it collects nothing. If you like, your iPhone, iPad, Mac and browser share one tank, and nobody but you can read what travels between them. There is blood in the water when she hunts.
 
 ## Keywords
 
@@ -104,7 +104,7 @@ great,virtual pet,aquarium,ocean,reef,seal,sea,fish tank,marine biology,whale,si
 
 This is an update of an app that is already in the App Store. The tank is larger now, with an island and a reef that changes, and there is a short welcome film.
 
-No sign-in, no purchases, and no server of ours. The whole app is on the device and works in airplane mode. The one thing that travels, and only if it is switched on under "My devices" in the three dots, is the state of the tank, through the owner's own iCloud key-value store, so that an iPhone, an iPad and a Mac show the same shark.
+No sign-in and no purchases. The whole app is on the device and works in airplane mode. The one thing that travels, and only if the owner asks for it under "My devices" in the three dots, is the state of the tank: through the owner's own iCloud key-value store, so that an iPhone, an iPad and a Mac show the same shark, and, if the owner connects a browser with a code (from 1.2 on), through a small mailbox of ours at Cloudflare. It is locked on the device with a key that only the owner's devices have (AES-GCM from Apple's CryptoKit), so we cannot read it. Apple's encryption only: exempt.
 
 What it is for: a virtual pet and a physics simulation of a white shark, for anyone from about 13 who likes animals, the sea or science. It is the same everywhere: no regional differences, no regulated field, and no material that belongs to somebody else. The animals, the reef, the sounds and the texts were made for this app; the typefaces are under the SIL Open Font License.
 
