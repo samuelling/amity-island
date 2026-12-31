@@ -17,7 +17,11 @@ export const SKIN_F = HEAD + `in vec2 vUV; uniform sampler2D tX; uniform float u
 export const ROCK_V = HEAD + `layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aAttr; layout(location=3) in vec4 aLie;` + WATER + PLACE + `invariant gl_Position; out vec3 vN, vM; out vec4 vA; void main(){ vN=aNor; vA=aAttr; vM=aLie.xyz; gl_Position=place(within(aPos)); }`;
 // the rock's shape alone, laid down first so that afterwards every dot of it is painted only once
 export const ROCK_Z = HEAD + WATER + CUT + `in vec3 vN; in vec4 vA; void main(){ cut(); if(max(abs(vX.x),abs(vX.z))>A-.05&&(uCell.x!=0.||uCell.y!=0.)) discard; oC=vec4(0); oG=vec4(0); }`;
-export const ROCK_F = HEAD + WATER + CUT + LIT + LITR + BALLS.replace('uBall[96]', 'uBall[32]') + `in vec3 vN, vM; in vec4 vA; uniform highp sampler2DArray tGA, tGB; uniform sampler2D tMA, tMB; uniform vec3 uAirE; uniform vec4 uWho[6]; uniform vec4 uLie[4];
+// How far away a dot of it is. The corners of the big triangles out there may stand yards further off than the middle, so it is worked out dot by dot
+const EXACT = `float vE=0.; void exact(){ vE=uFace==0?length(vP-uCam):vD; }
+#define vD vE
+`;
+export const ROCK_F = HEAD + WATER + CUT + EXACT + LIT + LITR + BALLS.replace('uBall[96]', 'uBall[32]') + `in vec3 vN, vM; in vec4 vA; uniform highp sampler2DArray tGA, tGB; uniform sampler2D tMA, tMB; uniform vec3 uAirE; uniform vec4 uWho[6]; uniform vec4 uLie[4];
 // where the glass cuts through the ground: bedded sand over tilted rock, dry-lit from the hall. a.r is how far under the ground it is, a.a how far above the solid rock
 vec3 section(vec3 p,vec3 n,vec4 a,float px){ vec2 q=abs(n.x)>.5?p.zy:p.xy; float dep=a.r*24., cov=(a.a-.5)*8.; vec4 m=nz(q,.017,px), g=mix(vec4(.5),nz(q,.61,px),smoothstep(.16,.03,px)), pb=nz(q*vec2(1.,1.25),.105,px); cov+=1.1*(nz(q,.052,px).r-.5)+.25*(g.r-.5);
   // beds a metre or two thick, lying along the ground as it once was, each with a shade of its own; some are laid down aslant, and some have a line of broken shell and grit at their foot
@@ -38,7 +42,7 @@ void side(inout Skin s,int L,vec3 p,int ax,float w,float cell,float z){ vec2 uv=
   vec2 g=B.rg*2.-1.; g/=sqrt(max(1.-dot(g,g),.04)); s.c+=A_*w; s.h+=B.a*w; s.ao+=B.b*w; s.off-=(ax==0?vec3(0,g.yx):ax==1?vec3(g.x,0,g.y):vec3(g,0))*w*-1.; }
 Skin skin(int L,vec3 p,vec3 w,float cell,float z){ Skin s=Skin(vec3(0),vec3(0),0.,0.); if(w.x>0.) side(s,L,p,0,w.x,cell,z); if(w.y>0.) side(s,L,p,1,w.y,cell,z); if(w.z>0.) side(s,L,p,2,w.z,cell,z); return s; }
 float tall(int L,vec3 p,int ax,vec2 o,float lod){ return textureLod(tGB,vec3(flat_(p,ax)*TK+o,L),lod).a; }
-void main(){ cut(); bool rim=max(abs(vX.x),abs(vX.z))>A-.05, twin=uCell.x!=0.||uCell.y!=0.; if(rim&&!twin){ put(max(vX.x,vX.z)>A-.05?litR(vX,vec3(0,1,0),toEye(),vec3(.50,.43,.33),.8,.9,1.,vec3(0)):section(vX,normalize(vN),vA,vD*uPxL),1.); return; }      // on the two near panes there is only a hand's breadth of sand to see
+void main(){ cut(); exact(); bool rim=max(abs(vX.x),abs(vX.z))>A-.05, twin=uCell.x!=0.||uCell.y!=0.; if(rim&&!twin){ put(max(vX.x,vX.z)>A-.05?litR(vX,vec3(0,1,0),toEye(),vec3(.50,.43,.33),.8,.9,1.,vec3(0)):section(vX,normalize(vN),vA,vD*uPxL),1.); return; }      // on the two near panes there is only a hand's breadth of sand to see
    // the edge of the ground, seen in the mirror of a wall, closes what gap there is between the two
    vec3 n0=rim?vec3(0,1,0):normalize(vN), m0=rim?n0:normalize(vM), V=toEye(), p=vX, w=pow(abs(m0),vec3(6.)); pX=dFdx(p); pY=dFdy(p);
   { vec3 f=cross(pX,pY); f=abs(f)/max(length(f),1e-20); if(!rim) w=w*smoothstep(.22,.50,f)+.03*pow(f,vec3(6.)); }      // the skins are laid on by the lie of the mesh, and never along the very face they cover, where they would smear into stripes: such a face takes them by its own lie

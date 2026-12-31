@@ -9,6 +9,7 @@ import { pipe, loft } from './shipyard.js';
 const { A } = DIM, TAU = Math.PI * 2, { sin, cos, min, max, abs, sqrt, random, PI } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm = v => { const l = hyp(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, mad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 // where it lies; where the block is that holds it, and the other thing down there
+const NOBODY = [];
 export const SPOT = BUOY.at, HELD = [25.6, -37.4], LID = { at: [23.2, -36.05], R: 1.02 };
 export const LAMP = 3.60, TOP = 3.86;
 const DECK = 0.46, FOOT = 0.72, HEAD = 0.27, ROOF = 3.30, HANG = 2.12, ARM = 0.585, OUT = 0.405, GAP = 0.10;          // the tower: its foot on the deck, how wide it is there and on top; the clappers: where their hinges are, how long they are, how far out, and how far they hang from the bell, in radians
@@ -112,6 +113,8 @@ export class Buoy {
   // ---------------- the chain ----------------
   // the ground down there, as it was found: nearly level
   get bed() { if (this.bed_ !== undefined) return this.bed_; const R = this.S.rock; if (!R?.top) return null; const t = (x, z) => { const y = R.top(x, z); return y > -1.05 * DIM.H ? y : -DIM.H; }, x0 = LID.at[0], z0 = LID.at[1]; let m = 0, bx = 0, bz = 0, s = 0; for (let i = 0; i < 24; i++) for (const r of [0.5, 1, 1.5]) { const x = r * cos(i / 24 * TAU), z = r * sin(i / 24 * TAU), y = t(x0 + x, z0 + z); m += y / 72; bx += x * y; bz += z * y; s += x * x; } const n = nrm([-bx / s, 1, -bz / s]); return this.bed_ = { y: m, n, by: t(...HELD), at: (x, z) => m + bx / s * (x - x0) + bz / s * (z - z0) }; }
+  // the block and what lies beside it keep some of the light off the ground (src/reef.js), as seen from close by
+  shades(c) { const B = this.bed; if (!B || hyp(c[0] - HELD[0], c[1] - B.y, c[2] - HELD[1]) > 15) return NOBODY; return this.dim_ ??= [[HELD[0], B.by + 0.55, HELD[1], 2.40], [LID.at[0], B.y + 0.16, LID.at[1], 2.35]]; }
   lay() { const B = this.bed; if (!B) return null; const d = FACE(), a = [HELD[0] + d[0] * 0.85, B.by + 0.33, HELD[1] + d[2] * 0.85], N = LINKS.length, P = []; let s = 0; for (let i = 0; i <= N; i++) { const lie = 3.9, k = min(1, s / lie), y = s < lie ? B.at(mix(a[0], SPOT[0], k), mix(a[2], SPOT[1], k)) + 0.1 : a[1] - 0.2 + s - lie; const c = 0.55 * sin(PI * k), p = i ? [mix(a[0], SPOT[0], k) + 0.48 * c, y, mix(a[2], SPOT[1], k) + 0.88 * c] : a; P.push({ p, q: [...p] }); s += (LINKS[i] ?? 0) * PITCH; } return P; }
   // it hangs in the water, lies on the ground where there is more of it than it needs, and gives way to her
   haul(dt) {
@@ -140,7 +143,7 @@ export class Buoy {
   // one pull from below: the float goes under a little, and one clapper swings
   tug(k) { this.v[1] -= 0.55 * k; this.w[0] += 0.05 * k; const m = this.arms.reduce((a, b) => b.q < a.q ? b : a); m.v = -0.95; m.d = 0; this.few = 1; this.fewT = 6; this.even = 0.12 + 0.12 * k; this.S.events.push({ k: 'chain', p: this.bead(3), v: 0.5 * k }); }
   // ---------------- on the picture ----------------
-  put(_, eye) { this.eye = eye; this.near = hyp(eye[0] - this.p[0], eye[1] - this.p[1], eye[2] - this.p[2]); }
+  put(_, eye, px = 0) { this.eye = eye; this.px = px; this.near = hyp(eye[0] - this.p[0], eye[1] - this.p[1], eye[2] - this.p[2]); }
   who(part) { return part === 'chain' ? ['The chain', 'it goes all the way down'] : part === 'block' ? ['A block of concrete', 'it holds the buoy'] : part === 'lid' ? [this.known ? 'Another hatch' : 'A hatch', 'no handle on this side'] : ['The bell buoy', this.lit > 0.5 ? 'one red flash every four seconds' : 'the waves ring it']; }
   tale(part) { return part === 'chain' ? 'The chain of the bell buoy. It goes all the way down.' : part === 'block' ? 'A block of concrete with an iron eye in it. It holds the buoy.' : part === 'lid' ? 'A hatch. There is no handle on this side.' : `The bell buoy. The waves ring it${this.lit > 0.5 ? ', and the lamp comes on by itself when it gets dark' : ''}.`; }
   // a little white round it when it goes down hard
@@ -149,7 +152,7 @@ export class Buoy {
   solid(prop, G, w) {
     const close = this.near < 55, E = this.eye; prop(this.mesh(G, close ? 'body' : 'far'), { uPos: this.p, uFd: this.f, uUd: this.u, uAge: this.flash });
     if (w.uAir) { if (close) for (let i = 0; i < 4; i++) { const [x, z] = SIDES[i], d = this.out(i), q = this.arms[i].q, up = [0, 1, 2].map(j => this.u[j] * cos(q) - d[j] * sin(q)); prop(this.mesh(G, 'arm'), { uPos: this.on([x * OUT, HANG, z * OUT]), uFd: nrm(cross(up, cross(d, up))), uUd: up, uAge: 0 }); } return; }
-    const P = this.rope, B = this.bed; if (!P || !B || !E) return; for (let i = 0; i + 1 < P.length; i++) { const a = P[i].p, b = P[i + 1].p, d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = hyp(...d), u = d.map(x => x / l), m = clamp(dot([E[0] - a[0], E[1] - a[1], E[2] - a[2]], u), 0, l), far = hyp(E[0] - a[0] - u[0] * m, E[1] - a[1] - u[1] * m, E[2] - a[2] - u[2] * m); if (far > 95) continue; prop(this.mesh(G, (LINKS[i] === SHORT ? 's' : 'l') + (far < 9 ? 2 : far < 26 ? 1 : 0)), { uPos: a, uFd: nrm(cross(u, [0.4, 0.2, 1])), uUd: u, uSc: [1, l / (LINKS[i] * PITCH), 1], uAge: 0 }); }
+    const P = this.rope, B = this.bed; if (!P || !B || !E) return; for (let i = 0; i + 1 < P.length; i++) { const a = P[i].p, b = P[i + 1].p, d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = hyp(...d), u = d.map(x => x / l), m = clamp(dot([E[0] - a[0], E[1] - a[1], E[2] - a[2]], u), 0, l), far = hyp(E[0] - a[0] - u[0] * m, E[1] - a[1] - u[1] * m, E[2] - a[2] - u[2] * m); if (far > 95) continue; const w = far < 26 ? 1 : max(1, 38 * far * this.px); prop(this.mesh(G, (LINKS[i] === SHORT ? 's' : 'l') + (far < 9 ? 2 : far < 26 ? 1 : 0)), { uPos: a, uFd: nrm(cross(u, [0.4, 0.2, 1])), uUd: u, uSc: [w, l / (LINKS[i] * PITCH), w], uAge: 0 }); }          // far away it is a line, and a line thinner than two dots of the picture falls to pieces
     const f = ALONG; if (hyp(E[0] - HELD[0], E[1] - B.y, E[2] - HELD[1]) < 80) { prop(this.mesh(G, 'block'), { uPos: [HELD[0], B.by, HELD[1]], uFd: FACE(), uUd: nrm([0.05, 1, 0.02]), uAge: 0 }); const n = nrm([B.n[0] + 0.055, B.n[1], B.n[2] - 0.05]); prop(this.mesh(G, 'lid'), { uPos: [LID.at[0], B.y - 0.115, LID.at[1]], uFd: nrm(mad(f, n, -dot(f, n))), uUd: n, uAge: 0 }); }
   }
 }
