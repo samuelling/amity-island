@@ -41,7 +41,7 @@ export class Box {
   get on() { return !!this.key; }
   put_() { keep(KEY, this.key || this.t ? JSON.stringify({ v: 1, k: this.key, t: this.t, ...(this.lent ? { lent: true } : {}) }) : null); }
   // whoever has only the old key is told where everybody went
-  join(k, t = Date.now(), lent = false) { if (!good(k)) return; const old = this.key; if (k !== old) this.clear(); this.key = k; this.t = t; this.lent = lent; this.put_(); if (old && old !== k) this.bye(old, { v: 1, moved: k }); }
+  join(k, t = Date.now(), lent = false, tell = true) { if (!good(k)) return; const old = this.key; if (k !== old) this.clear(); this.key = k; this.t = t; this.lent = lent; this.put_(); if (tell && old && old !== k) this.bye(old, { v: 1, moved: k }); }
   leave(t = 0) { this.key = null; this.t = t; this.lent = false; this.clear(); this.put_(); }
   async bye(k, m) { try { let n = 0; for (let i = 0; i < 5; i++) { const r = await wire.lay(k, JSON.stringify(m), n, 60 * 86400); if (!r.text && !r.bad) return true; n = r.n; } } catch { /* they are left with a box that nobody else has */ } return false; }
   // before the tank starts: is there anything new? It does not wait long
