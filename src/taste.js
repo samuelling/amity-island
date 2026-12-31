@@ -26,6 +26,8 @@ export class Taste {
   static alike(sight) { return clamp(1.12 - 0.62 * Math.log2(max(0.4, sight) / 0.75) / Math.log2(2.4), 0.04, 1); }
   // she takes a person for a seal, seen from below. bars: has she had that lesson? dim: 0 by day, 1 at night
   mistakes(sight, bars, dim = 0) { return clamp(Taste.alike(sight) * (bars ? 0.42 : 1) * (1 + 0.5 * dim), 0.02, 0.97); }
+  // only what a person had on his hand. It tastes of rubber, and a little of him
+  lick(now = Date.now()) { const s = this.s; this.age(now); if (s.E < 0.06) s.E = min(0.06, s.E + 0.009 * this.quick); }
   // a real one, in her mouth
   bite(now = Date.now()) { const s = this.s; this.age(now); const r = s.n ? WORTH.person + 0.20 * exp(-s.n * 0.5) : WORTH.first, V = this.worth('open'), d = r - V; if (d > 0) s.E = min(1, max(s.E, s.E + (RULE.a + (RULE.a1 - RULE.a) * min(1, abs(d))) * this.quick * d * 1.3)); s.I *= 0.52; s.p *= 0.72; s.n++; s.at = now; return d; }
   // one try at the two pictures. pick: 'person' or 'fish', prize: which of them has the fish behind it. alike: see above. Says what she made of it

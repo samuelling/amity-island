@@ -13,7 +13,7 @@ export const fishFor = (TL, k = 'mackerel', whole = false) => (whole ? serving :
 const KN = 13;                                                                // joints in one strand of kelp
 
 export class Toys {
-  constructor(sim, r = Math.random) { this.sim = sim; this.r = r; this.fish = []; this.shards = []; this.ball = this.kelp = this.line = this.ice = this.hid = this.torch = null; this.hoops = null; this.bell = null; this.time = 0; this.food = 'mackerel'; this.drift = new Flotsam(this); }
+  constructor(sim, r = Math.random) { this.sim = sim; this.r = r; this.fish = []; this.hand = null; this.shards = []; this.ball = this.kelp = this.line = this.ice = this.hid = this.torch = null; this.hoops = null; this.bell = null; this.time = 0; this.food = 'mackerel'; this.drift = new Flotsam(this); }
   get portion() { return fishFor(this.sim.P.TL, this.food); }
   y(x, z) { return this.sim.sl.height(clamp(x, -A, A), clamp(z, -A, A), 40); }
   flow(p) { return this.sim.water(p[0], Math.min(p[1], 0), p[2], this.fo ??= [0, 0, 0]); }
