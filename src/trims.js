@@ -7,6 +7,7 @@ import { pipe, loft } from './shipyard.js';
 import { BOWL } from './rock.js';
 import * as S from './trimgl.js';
 import { STUFF, SEAT, ARCH } from './trimgl.js';
+import { hanukkah, spring, lunar, easter } from './feasts.js';
 const { A, H } = DIM, { sin, cos, min, max, abs, sqrt, PI, atan2, round } = Math, TAU = 2 * PI, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm = v => { const l = hyp(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const M = (k, g = 0, ao = 1, a = 0) => [STUFF[k] / 31, g / 7, ao, a];
@@ -84,16 +85,32 @@ function ball(T, day) {
       if (was > 0 && up === 0) { const S_ = T.S; S_.events.push({ k: 'landed_', p: [x, y - R, z], v: 1 }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; S_.eco?.cloud?.([x + 0.7 * cos(a), y - R + 0.15, z + 0.7 * sin(a)], [0.5 * cos(a), 0.16, 0.5 * sin(a)], 0.34, 1.6e-5, 2); } } },
     who: () => ['The ball', q.up > 0 ? 'on its way down' : 'it dropped'], tale: () => q.up > 0 ? 'The ball is dropping.' : 'The ball dropped at midnight. This is where it went. It is still turning, and nobody has found out why.' }; return q;
 }
-// what stands about on a day. t: the player's own clock
-export const hung = t => { const m = t.getMonth(), d = t.getDate(), L = []; if (m === 11 && d === 31 && t.getHours() === 23 && t.getMinutes() * 60 + t.getSeconds() > 3600 - FALL - 6) L.push({ k: 'ball', y: t.getFullYear() }); else if (m === 0 && d < 3) L.push({ k: 'ball' }); if (m === 11 || m === 0 && d < 7) L.push({ k: 'xmas', m, d }, { k: 'hollow', m, d }); return L; };
-const MAKE = { ball, xmas, hollow };
+// what stands about on a day. t: the player's own clock; her: how old she is, in years and days, and her name, if there is one
+export const hung = (t, her) => {
+  const m = t.getMonth(), d = t.getDate(), y = t.getFullYear(), L = [], put = (k, n, o) => L.push({ k, n, m, d, ...o }), off = h => new Date(+t + h * 36e5), s = spring(t), e = round((new Date(y, m, d, 12) - easter(y)) / 864e5), [lm, ld] = lunar(t);
+  if (m === 11 && d === 31 && t.getHours() === 23 && t.getMinutes() * 60 + t.getSeconds() > 3600 - FALL - 6) put('ball', undefined, { y }); else if (m === 0 && d < 3) put('ball');
+  if (m === 11 || m === 0 && d < 7) { put('xmas'); put('hollow'); }
+  { const n = hanukkah(t); if (n || hanukkah(off(12)) || hanukkah(off(-12))) put('menorah', n); }
+  if (s >= -1 && s <= 15) put('lanterns', s + 1, { y }); else if (lm === 8 && ld > 12 && ld < 17) put('lanterns', 'moon', { y });
+  if (m === 1 && d > 11 && d < 15) put('hearts'); if (m === 2 && d > 14 && d < 18) put('gold'); if (m === 3 && d === 1) put('fin');
+  if (e >= -2 && e <= 1) for (let i = 0; i < 9; i++) put('egg', i, { y }); if (m === 6 && d < 6) put('fourth');
+  if (m === 6 && d === 14) put('cake', 'aware'); else if (her?.years > 0 && her.days < 7) put('cake', her.years, { name: her.name });
+  if (m === 8 && d > 14) put('yard', d < 22 ? 1 : 2); if (m === 9 || m === 10 && d < 3) { put('yard', 3); put('bones'); }
+  if (m === 10 && d < 30) { const th = 28 - (new Date(y, 10, 1).getDay() + 2) % 7; if (d >= th - 1 && d <= th + 3) put('turkey', undefined, { th: d - th }); }
+  return L; };
+const MAKE = { ball, xmas, hollow };          // the others are in trims2.js
+export { M, set, up, add, cross, nrm, rng, mix, clamp, ground, string, lamp, bow, gift, soft, seastar, latheAt, TREE };
+
+const NEEDS = ['yard', 'bones'];          // these want a skull first
 
 export class Trims {
   // low: on a phone everything is drawn one step coarser
   constructor(life, sim, { low = false } = {}) { this.life = life; this.S = sim; this.low = low; this.list = []; this.key = ''; this.lan = []; this.ready = false; this.near = 1e9; this.eye = null; this.px = 1e-3; }
   // looks at the calendar. What has to be put up is put up, what is over is gone
-  day(t) {
-    const L = hung(t), key = L.map(q => q.k + (q.n ?? '')).join(); if (key === this.key || !this.S.rock) return; this.key = key; const had = this.list; this.list = L.map(q => had.find(o => o.k_ === q.k && o.n_ === q.n) ?? Object.assign(MAKE[q.k](this, q), { of: this, k_: q.k, n_: q.n, k: 'trim' })); for (const q of this.list) q.L ??= 2; this.lan = this.list.map(q => q.glow).filter(Boolean); this.spots = {};
+  day(t, her) {
+    const L = hung(t, her), key = L.map(q => q.k + (q.n ?? '')).join(); if (key === this.key || !this.S.rock) return;
+    if (L.some(q => !MAKE[q.k]) || this.got !== key && L.some(q => NEEDS.includes(q.k))) { if (this.wait !== key) { this.wait = key; import('./trims2.js').then(m => m.fetched(L)).then(more => { Object.assign(MAKE, more); this.got = key; }).catch(e => { console.warn('the holidays', e); setTimeout(() => this.wait = '', 6e4); }); } return; }
+    this.key = key; const had = this.list; this.list = L.map(q => had.find(o => o.k_ === q.k && o.n_ === q.n) ?? Object.assign(MAKE[q.k](this, q), { of: this, k_: q.k, n_: q.n, k: 'trim' })); for (const q of this.list) q.L ??= 2; this.lan = this.list.map(q => q.glow).filter(Boolean); this.spots = {};
     if (this.list.length && !this.ready) { const { G, view } = this.life, P = view.P; P.bough ??= G.program('bough', S.BOUGH_V, S.BOUGH_F); P.trim ??= G.program('trim', S.TRIM_V, S.TRIM_F); P.gleam ??= G.program('gleam', S.GLEAM_V, S.GLEAM_F); G.settle([P.bough, P.trim, P.gleam]).then(() => this.ready = true); }
   }
   // whatever moves among them. t: the player's own clock
@@ -112,8 +129,8 @@ export class Trims {
     return D[key] = put(K.done());
   }
   // three ways to draw a bough, by how far off it is, with all of them listed for the graphics card
-  boughs(q, lod) { const D = this.B_ ??= {}, k = q.k_ + lod; if (D[k]) return D[k]; const m = bough(2 - lod), B = q.fir.B, a = new Float32Array(B.length * 4), b = new Float32Array(B.length * 4), c = new Float32Array(B.length * 4); B.forEach((o, i) => { a.set([...o.p, o.L], i * 4); b.set([...o.d, o.s], i * 4); c.set([...o.lit, o.ph], i * 4); }); return D[k] = Object.assign(this.life.G.mesh([{ data: m.p, size: 3 }, { data: m.n, size: 3 }, { data: m.c, size: 4 }], m.i, [a, b, c].map(data => ({ data, size: 4 }))), { count: B.length }); }
-  shine(q) { const D = this.L_ ??= {}; if (D[q.k_]) return D[q.k_]; const L = q.halo ? [{ p: q.halo.slice(0, 3), r: q.halo[3], c: q.tint.map(v => v * 0.040), ph: 0.5 }, ...q.lights] : q.lights, a = new Float32Array(L.length * 4), b = new Float32Array(L.length * 4); L.forEach((l, i) => { a.set([...l.p, l.r], i * 4); b.set([...l.c, l.ph], i * 4); }); return D[q.k_] = Object.assign(this.life.G.mesh([], null, [a, b].map(data => ({ data, size: 4 }))), { count: L.length }); }
+  boughs(q, lod) { const D = this.B_ ??= {}, k = q.k_ + (q.n_ ?? '') + '/' + lod; if (D[k]) return D[k]; const m = bough(2 - lod), B = q.fir.B, a = new Float32Array(B.length * 4), b = new Float32Array(B.length * 4), c = new Float32Array(B.length * 4); B.forEach((o, i) => { a.set([...o.p, o.L], i * 4); b.set([...o.d, o.s], i * 4); c.set([...o.lit, o.ph], i * 4); }); return D[k] = Object.assign(this.life.G.mesh([{ data: m.p, size: 3 }, { data: m.n, size: 3 }, { data: m.c, size: 4 }], m.i, [a, b, c].map(data => ({ data, size: 4 }))), { count: B.length }); }
+  shine(q) { const D = this.L_ ??= {}, key = q.k_ + (q.n_ ?? ''); if (D[key]) return D[key]; const L = q.halo ? [{ p: q.halo.slice(0, 3), r: q.halo[3], c: q.tint.map(v => v * 0.040), ph: 0.5 }, ...q.lights] : q.lights, a = new Float32Array(L.length * 4), b = new Float32Array(L.length * 4); L.forEach((l, i) => { a.set([...l.p, l.r], i * 4); b.set([...l.c, l.ph], i * 4); }); return D[key] = Object.assign(this.life.G.mesh([], null, [a, b].map(data => ({ data, size: 4 }))), { count: L.length }); }
   // what the lights throw on everything round them, as the shaders want it: at most three, the nearest ones
   light(eye, glim) { const n = this.ready ? min(3, this.lan.length) : 0, p = this.lp ??= new Float32Array(12), c = this.lc ??= new Float32Array(12); if (n > 0) { const L = this.lan.length > 3 && eye ? [...this.lan].sort((a, b) => hyp(...a.p.map((v, i) => v - eye[i])) - hyp(...b.p.map((v, i) => v - eye[i]))) : this.lan; for (let i = 0; i < n; i++) { p.set([...L[i].p, L[i].far], i * 4); c.set([...L[i].c.map(v => v * glim), L[i].soft], i * 4); } } const D = this.ready ? this.list.find(q => q.spin)?.spin : null; return { uLans: n, uLanP: p, uLanC: c, uDisco: D ? [...D.p, D.k * this.dots] : [0, 0, 0, 0], uDiscoA: D?.a ?? 0 }; }
   put(_, eye, px = 0) { this.eye = eye; this.px = px; }

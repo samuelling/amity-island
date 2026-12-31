@@ -295,6 +295,8 @@ circle and plunge. More come when there are more fish, and what they drop feeds 
 field guides. What covers the rock is six tiles. Turf, pink crusts, anemones, silt and shelly sand are thousands of small modelled things laid on scanned stone. The island is
 scanned stone by itself, in two sizes at once so that it never repeats, under belts of weed and barnacles, lichen, and what the gulls leave.
 
+**The year** (`src/feasts.js`, `src/trims.js`, `src/trims2.js`, `src/sparks.js`). The tank keeps the holidays, by your own calendar and clock. What it does on them is not written here. `test/feasts.mjs` goes through three years of them.
+
 **Sound** (`tools/sounds.py`, `src/sound.js`). Nothing is a recording. Splashes and wash are thousands of ringing bubbles, each at the pitch its size gives it;
 gulls, seals and pups are a buzz through a throat with moving resonances; a reef crackles because snapping shrimp do. A sound-recognition network
 (YAMNet) served as a second ear while they were tuned: it hears the wash as ocean, the gurgle as gurgling, the bell as a bell. The beds follow the
@@ -440,5 +442,7 @@ A [MEGAzine](https://megazine.org/) production.
 Typefaces, all under the SIL Open Font License: Ranchers by Pablo Impallari and Brenda Gallo for names and titles (`assets/ranchers-LICENSE.txt`), Jost by indestructible type* for everything else (`assets/jost-LICENSE.txt`), Oleo Script by Soytutype in the film and on the postcard (`assets/oleo-script-LICENSE.txt`), and for the MEGAzine mark a few letters each of Bowlby One SC by Vernon Adams (`assets/bowlby-one-sc-LICENSE.txt`) and Spline Sans by the Spline Sans Project Authors (`assets/spline-sans-LICENSE.txt`).
 
 The shapes and joints of human bodies in `assets/men.mesh.txt` come from MakeHuman (makehumancommunity.org, CC0), by way of `tools/man.py`.
+
+The skull in `assets/skull.bin` is Vladimir Petkovic's (CC0), out of KhronosGroup/glTF-Sample-Assets, by way of `tools/skull.py`.
 
 The stone in `assets/ground6.webp` is made from three scans, `mossy_rock`, `rock_3` and `rock_boulder_dry`, and `assets/sky.jpg` from a photographed sky, `kloofendal_48d_partly_cloudy_puresky`, all from Poly Haven (polyhaven.com, CC0).
