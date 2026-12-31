@@ -29,7 +29,7 @@ while True:
         if time.time() - t0 > (300 if last is None else 260): print('::error::nothing more after', last); bad += 1; shot('stuck'); break
         time.sleep(0.1); continue
     if at['n'] == -1: break
-    last = at['n']; name = f"{last:02d}-{at['name']}"; shot(name); (docs / f'go-{last}').write_text('')
+    last = at['n']; name = f"{last:02d}-{at['name']}"; shot(name); os.path.exists(os.environ.get('CODE', '')) and shutil.copy(os.environ['CODE'], docs / 'code'); (docs / f'go-{last}').write_text('')
     # a simulator that is far too slow loses its graphics now and then while the first page is made ready. The app then opens the page again by itself; that may happen once, at the start
     over = last == 0 and not again and not str(at['came']).startswith('FAILED') and any(l.startswith('STARTED OVER') and l.endswith('(1)') for l in at['log']); again |= over
     wrong = str(at['came']).startswith('FAILED') or bool(at['log']) and not over; bad += wrong; done.append(at)

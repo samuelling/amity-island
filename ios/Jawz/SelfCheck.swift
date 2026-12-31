@@ -33,6 +33,7 @@ enum SelfCheck {
         Task { @MainActor in
             for (n, s) in steps.enumerated() {
                 let pages = opened - meant
+                if s["visit"] != nil, let c = try? String(contentsOf: docs.appendingPathComponent("code"), encoding: .utf8), let u = URL(string: "amityisland://pair/" + c.trimmingCharacters(in: .whitespacesAndNewlines)) { Tank.shared.visit(u) }          // as when the camera has read a code
                 if let o = s["turn"] as? String { turn(o); try? await Task.sleep(nanoseconds: 1_800_000_000) }
                 var came = "", tries = 0
                 let t = Date()

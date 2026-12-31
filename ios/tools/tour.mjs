@@ -1,4 +1,4 @@
-// node ios/tools/tour.mjs [short]  ->  the steps for a simulator run, as JSON (see Jawz/SelfCheck.swift)
+// node ios/tools/tour.mjs [short | sync]  ->  the steps for a simulator run, as JSON (see Jawz/SelfCheck.swift)
 // Each step: a bit of script to run in the page, how long to wait before the picture is taken, and whether to turn the device first.
 const till = (test, s = 60) => `{const t=performance.now();while(!(${test})){if(performance.now()-t>${s * 1000})throw new Error('waited ${s} s for '+${JSON.stringify(test)});await new Promise(r=>setTimeout(r,100))}}`;
 const rest = s => `await new Promise(r=>setTimeout(r,${s * 1000}));`;
@@ -100,4 +100,11 @@ const long = [
 const pick = ['start', 'named', 'offer', 'film', 'film-hello', 'film-license', 'film-jaws', 'film-end', 'film-over', 'feed', 'from-close', 'from-hall', 'log', 'what', 'sights', 'sights-next', 'sights-her', 'sights-over', 'away', 'hired', 'report', 'thanks', 'grown', 'friend', 'visitor', 'whale', 'simulator', 'seals', 'devices', 'devices-other', 'devices-here'], ipad = { // it finds the letter of the iPhone that went before it: two tanks, and a question
   devices: () => `document.getElementById('m-pet').click();` + rest(3) + `app.care.keeper.log(true,'far');` + rest(0.6) + `document.querySelector('#log .tick').click();` + till(`document.querySelector('#log .row')`, 20) + rest(0.6) + `return document.getElementById('log').innerText.replace(/\\s+/g,' ')`, 'devices-other': () => `setTimeout(()=>document.querySelector('#log .row button').click(),1500);return app.care.far.asks.pet.s.name`, 'devices-here': s => s.replace('app.care.pet.s.fed>=777', 'app.care.family.far.length>0'),
   'film-over': s => s.replace('!L.pic||', ''), 'film-license': () => on + `{const o=app.care.tour;o.skip();await new Promise(r=>setTimeout(r,2500));o.film=function*(){this.stamps=5;yield* this.finale()};o.start()}` + sign + words, log: s => s.replace("document.getElementById('more').click();", ''), sights: s => `document.querySelector('#about .x').click();` + s };
-console.log(JSON.stringify(process.argv[2] === 'short' ? long.filter(s => pick.includes(s.name)).map(s => ({ ...s, js: (ipad[s.name] ?? (x => x))(s.js) })) : long));
+// with a browser (browser.mjs): the app is opened with the code it shows, asks, and has the same tank from then on. visit: the code comes in the way the camera hands it over
+const page = `return document.getElementById('log').innerText.replace(/\\s+/g,' ')`, sync = [long[0], long[1],
+  { name: 'code', visit: true, js: `app.care.tour.stop?.();app.care.tour.away?.(true);` + till(`app.care.far.q&&app.care.far.q.st==='ask'`, 60) + rest(1) + page },
+  { name: 'yes', js: `if(!app.care.far.q||app.care.far.q.st==='ask')` + press('Yes') + till(`app.care.far.q&&app.care.far.q.st==='done'`, 60) + rest(1) + page },
+  { name: 'both', js: rest(1) + `app.care.keeper.log(true,'far');` + rest(1) + page },
+  // five minutes with her in the browser, and she is as she was left there: the page starts over with the other books
+  { name: 'back', js: till(`window.app&&app.care&&app.care.pet&&app.care.pet.s.L>=1.4095`, 240) + rest(3) + pace + tell }];
+console.log(JSON.stringify(process.argv[2] === 'sync' ? sync : process.argv[2] === 'short' ? long.filter(s => pick.includes(s.name)).map(s => ({ ...s, js: (ipad[s.name] ?? (x => x))(s.js) })) : long));

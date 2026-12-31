@@ -131,7 +131,7 @@ export class Buoy {
   ride(dt, t) { const q = this.q.chain; if (!t) { q.v = 0; return; } const end = 1.9, left = q.s - end; q.v = min((q.v ?? 0) + dt * 1.4, 4.6, 0.25 + left * 0.5); q.s = max(end, q.s - q.v * dt); }
   // ---------------- what nobody has an explanation for ----------------
   // You knock on it, and for a while there is nothing. Then the bell rings, once, up there, where nobody is
-  knock(snd) { snd.shot?.('knock', { p: this.q.lid.p, far: 34, v: 0.9, sea: true, rate: 0.8 }); if (!(this.ask > 0)) this.ask = 5 + 3 * random(); }
+  knock(snd) { snd.shot?.('knock', { p: this.q.lid.p, far: 34, v: 0.9, sea: true, rate: 0.8 }); if (!(this.ask > 0)) { this.ask = 5 + 3 * random(); this.few = 0; this.fewT = this.ask + 1; } }
   // And on a night without a breath of wind it now and then dips, three times, evenly, as if something down there were at the chain. calm: whether it is such a night, and somebody is there to hear it. s: what is kept from one time to the next
   still(dt, calm, s) {
     if (this.ask > 0 && (this.ask -= dt) <= 0) this.tug(0.45); if (this.pulls) { if ((this.pulls.t -= dt) <= 0) { this.tug(1); this.pulls.t = 2.6; if (--this.pulls.n <= 0) this.pulls = null; } return; }

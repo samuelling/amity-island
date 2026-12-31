@@ -1,7 +1,7 @@
 // A phone and browsers with one tank: the real mailbox (tools/mailbox/worker.js) behind a small server, and every device a thread of its own with src/far.js and src/box.js
 // in it. The devices' clocks run twenty times too fast. On its own: node test/box.mjs
 import { Worker, isMainThread, parentPort, workerData as D } from 'node:worker_threads'; import { createServer } from 'node:http'; import { registerHooks } from 'node:module'; import { execFileSync } from 'node:child_process';
-const FAST = 20, sleep = ms => new Promise(r => setTimeout(r, ms));
+const FAST = D?.fast ?? 20, sleep = ms => new Promise(r => setTimeout(r, ms));
 
 if (!isMainThread) {
   // ---------------- one device ----------------
