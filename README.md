@@ -235,7 +235,7 @@ at which each trait settles are guesses. Of 15 white sharks from California abou
 A bad-tempered shark says so before she does anything about it: side fins stiffly down, snout up, mouth open. That is the threat of the gray reef shark (Johnson & Nelson 1973). For white sharks it is a guess.
 Whoever sees it and leaves her alone has seen the last of it.
 
-There is more in here than this page tells. The code is open, so whoever wants to know can look it up. Whoever would rather be surprised should not.
+There is more in here than this page tells. Whoever would rather be surprised should not read the code.
 
 **Old age, and the sea.** A white shark lives for decades: bomb carbon in their backbones gave ages up to 73 (Hamady 2014). Here it is about thirty years, more or less by her
 traits, so that you can see a whole life: some four years of yours, or thirty turns with the keepers. She slows down, eats less, carries scars, and dies when you are

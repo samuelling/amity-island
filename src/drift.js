@@ -99,7 +99,7 @@ export class Drift {
   // whoever has found out about the one down there hears about it before long
   get owed() { const q = BEFORE.find(l => l.id === 'b-found'); return !!q && !this.mail.some(l => l.id === 'b-found') && this.s.n > 1 && !!q.ok(this.c); }
   what() { const n = this.s.n; return this.owed ? 'bottle' : n === 0 ? 'barrel' : n === 1 ? 'bottle' : n === 2 ? 'crate' : Math.random() < 0.8 ? 'bottle' : 'crate'; }
-  get calm() { const c = this.c, S = c.sim; return !!c.pet && !c.dead && !c.lapse && !c.sinking && !c.leaving && !c.games.on && !c.family.scene && !S.whale && !S.led && !c.mind?.board && !document.hidden; }
+  get calm() { const c = this.c, S = c.sim; return !!c.pet && !c.dead && !c.lapse && !c.sinking && !c.leaving && !c.games.on && !c.below?.on && !c.hunted?.on && !(c.bathers?.scene && c.bathers.scene.k !== 'watch') && !c.family.scene && !S.whale && !S.led && !c.mind?.board && !document.hidden; }
   step(dt) {
     const c = this.c, s = this.s, D = this.D; if (!s || !D || !c.on) return; if (this.mind !== c.mind) { this.mind = c.mind; this.quiet = 14; this.film = null; this.gone = 1; } this.still += dt;
     if (s.here && !this.film && !D[s.here] && (this.gone = (this.gone ?? 0) + dt) > 2 && !c.lapse && c.pet && !c.dead) { this.gone = 0; this.lay(s.here); }          // the page was closed, or the tank was cleared: it still floats about somewhere

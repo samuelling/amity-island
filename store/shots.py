@@ -37,7 +37,7 @@ async def main():
         await g.add_init_script("try { localStorage.clear(); } catch {} { let s = 4711 + 7919 * (+new URLSearchParams(location.search).get('dice') || 1); Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }")
         for k, s in enumerate(SHOTS):
             if pick and k not in pick: continue
-            t = time.time(); await g.goto('about:blank'); await g.goto(f"http://localhost:8770/index.html?test=1&plank=256&calm=1&pet=1&dice={s.get('dice', 1)}");      # the same dice every time, so that a good picture can be taken again
+            t = time.time(); await g.goto('about:blank'); await g.goto(f"http://localhost:8770/index.html?test=1&plank=256&calm=1&pet=1&dice={s.get('dice_tall' if tall and 'dice_tall' in s else 'dice', 1)}");      # the same dice every time, so that a good picture can be taken again
             await g.wait_for_function('window.ready===true||window.fail', timeout=200000); await g.evaluate(HELP); js = s['js'] + ';' + s.get('tall' if tall else 'wide', ''); still = 'T.quiet()' if s.get('still') and not tall else ''          # still: on an iPad, as it looks when nobody has touched it for a while
             try: said = await g.evaluate("async ([js, w, h]) => { const r = await (0, eval)('(async()=>{const {sim,look,cam,view,life}=app;' + js + '})()'); T.awake(); " + still + "; await document.fonts.ready; await new Promise(q => setTimeout(q, 700)); app.draw(w, h); await new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))); return r === undefined ? '' : String(r); }", [js, W * r, H * r])
             except Exception as e: print(k, s['name'], 'FAILED', str(e)[:400]); continue
