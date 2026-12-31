@@ -6,6 +6,15 @@ import { RS } from './sim.js';
 const { A, H, RIM, GT, BASE } = DIM, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, any = a => a[Math.random() * a.length | 0];
 const BEDS = { lap: ['air', 2], wash: ['air', 2], patter: ['air', 2], pour: ['air', 1], hall: ['air', 2], deep: ['sea', 2], shrimp: ['sea', 2], fizz: ['sea', 1] };
 
+// how many takes of each, and how many seconds long
+const BANG = { burst: [3, 2.8], crackle: [2, 1.7], lift: [2, 0.7], whistle: [1, 1.5] };
+const blast = {
+  burst(d, R, i, r) { let a = 0, b = 0, c = 0, ph = 0, roll = 1, to = 1; for (let j = 0; j < d.length; j++) { const t = j / R, w = r() * 2 - 1, f = 90 + (1900 - 400 * i) * Math.exp(-t / 0.045) + 260 * Math.exp(-t / 0.5), k = 1 - Math.exp(-6.2832 * f / R); a += (w - a) * k; b += (a - b) * k; c += (b - c) * 0.004; if (j % 900 === 0) to = 0.45 + 1.1 * r(); roll += (to - roll) * 0.0012; ph += 6.2832 * (36 + 70 * Math.exp(-t / 0.07)) / R; const e = 1.0 * Math.exp(-t / 0.10) + 0.42 * Math.exp(-t / 0.75) * roll; d[j] = Math.tanh(3.2 * ((b - c) * e * 2.1 + 0.55 * Math.sin(ph) * Math.exp(-t / 0.22)) + 0.5 * w * Math.exp(-t / 0.006)) * Math.min(1, j / 12); } },
+  crackle(d, R, i, r) { d.fill(0); for (let n = 0; n < 120; n++) { const at = (0.02 + 1.35 * r() ** 0.8) * R | 0, g = 0.25 + 0.75 * r() ** 2, m = R * (0.0012 + 0.003 * r()), hi = 0.35 + 0.5 * r(); let l = 0; for (let j = 0; j < m * 7 && at + j < d.length; j++) { const w = r() * 2 - 1; l += (w - l) * hi; d[at + j] += g * (w - 0.7 * l) * Math.exp(-j / m); } } },
+  lift(d, R, i, r) { let a = 0, ph = 0; for (let j = 0; j < d.length; j++) { const t = j / R, w = r() * 2 - 1; a += (w - a) * (0.03 + 0.12 * Math.exp(-t / 0.03)); ph += 6.2832 * (58 + 95 * Math.exp(-t / 0.035)) / R; d[j] = Math.tanh(2 * (Math.sin(ph) * Math.exp(-t / (0.085 + 0.02 * i)) + a * 1.6 * Math.exp(-t / 0.10))) * Math.min(1, j / 20); } },
+  whistle(d, R, i, r) { let ph = 0, a = 0; for (let j = 0; j < d.length; j++) { const t = j / R, w = r() * 2 - 1, f = 2350 - 620 * t + 24 * Math.sin(t * 60) + 90 * a; a += (w - a) * 0.02; ph += 6.2832 * f / R; d[j] = (Math.sin(ph) + 0.35 * Math.sin(2 * ph) + 0.06 * w) * Math.min(1, t / 0.12) * Math.exp(-Math.max(0, t - 0.7) / 0.28) * (0.8 + 0.2 * Math.sin(t * 190)); } },
+};
+
 export class Sound {
   constructor(base = 'assets') { this.on = false; this.base = base; this.bed = null; this.ear = { p: [0, 30, 160], r: [1, 0, 0], under: false }; this.ends = []; this.clock = -1; this.still = 0; this.built = 0; this.t = 0; this.fz = 0; this.fall = 0; this.side = 0; this.was = null; }
   // fetched once everything else is there, so that the first click finds it ready
@@ -52,9 +61,9 @@ export class Sound {
   // ---------------- one sound ----------------
   // k: which; p: where, in the tank's own frame; far: how many meters off it is half as loud; v: how loud; rate: higher or lower. Both: heard in the water and in the air
   shot(k, { p = null, far = 12, v = 1, rate = 1, sea = false, at = 0, take = null, top = 0 } = {}) {
-    if (!this.on || !this.buf || this.cx.state !== 'running' || this.ends.length > 22 && (this.ends = this.ends.filter(t => t > this.cx.currentTime)).length > 22) return; const C = this.cx, E = this.ear, list = k === 'clang' ? this.cast() : this.map.once[k]; if (!list) return; const [a, l, two] = take === null ? any(list) : list[take % list.length]; let g = v, pan = 0, d = 0;
+    if (!this.on || !this.buf || this.cx.state !== 'running' || this.ends.length > 22 && (this.ends = this.ends.filter(t => t > this.cx.currentTime)).length > 22) return; const C = this.cx, E = this.ear, list = k === 'clang' ? this.cast() : k in BANG ? this.keg(k) : this.map.once[k]; if (!list) return; const [a, l, two] = take === null ? any(list) : list[take % list.length]; let g = v, pan = 0, d = 0;
     if (p) { const q = [p[0] - E.p[0], p[1] - E.p[1], p[2] - E.p[2]]; d = hyp(...q); g /= 1 + (d / far) ** 1.3; pan = clamp((q[0] * E.r[0] + q[1] * E.r[1] + q[2] * E.r[2]) / Math.max(d, 1.5), -1, 1) * (E.under ? 0.5 : 0.85); at += Math.min(0.5, d / (sea ? 1480 : 343)); } if (!(g * (sea === E.under ? 1 : 0.2) > 0.012)) return;
-    const s = C.createBufferSource(), G = C.createGain(); s.buffer = two === 2 ? this.peal : two ? this.buf2 : this.buf; s.playbackRate.value = rate * this.slow ** 0.7; G.gain.value = g; let o = s; o.connect(G); o = G; if (d > 45 || top) { const f = C.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.min(14000 * Math.exp(-d / 120) + 900, top || 2e4); o.connect(f); o = f; } if (C.createStereoPanner && Math.abs(pan) > 0.03) { const P = C.createStereoPanner(); P.pan.value = pan; o.connect(P); o = P; } o.connect(this.bus[sea ? 'sea' : 'air'].in); this.ends.push(C.currentTime + at + l / s.playbackRate.value); s.onended = () => o.disconnect(); s.start(C.currentTime + at, a + (two === 2 ? 0 : two ? this.lag2 : this.lag), l);
+    const s = C.createBufferSource(), G = C.createGain(); s.buffer = two === 3 ? this.powder : two === 2 ? this.peal : two ? this.buf2 : this.buf; s.playbackRate.value = rate * this.slow ** 0.7; G.gain.value = g; let o = s; o.connect(G); o = G; if (d > 45 || top) { const f = C.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.min(14000 * Math.exp(-d / 120) + 900, top || 2e4); o.connect(f); o = f; } if (C.createStereoPanner && Math.abs(pan) > 0.03) { const P = C.createStereoPanner(); P.pan.value = pan; o.connect(P); o = P; } o.connect(this.bus[sea ? 'sea' : 'air'].in); this.ends.push(C.currentTime + at + l / s.playbackRate.value); s.onended = () => o.disconnect(); s.start(C.currentTime + at, a + (two > 1 ? 0 : two ? this.lag2 : this.lag), l);
   }
   // The bell of the buoy, worked out and not recorded: a thick bell of some sixty centimeters. Its tones do not sit where a church bell's do, two and two of them lie so close together that they
   // beat, and the higher ones are gone first. Four takes, because four clappers strike it in four places, one after the other, so that no frame has to wait for it
@@ -65,6 +74,12 @@ export class Sound {
     if (k < 3) { setTimeout(() => this.cast(k + 1), 260); return null; } return this.casts = [0, 1, 2, 3].map(k => [k * T, T, 2]);
   }
   slow = 1;
+  // Fireworks, worked out like the bell, when the first of them goes up: a shell leaving its tube, or whistling as it climbs; the burst, a crack with a long boom rolling out behind it; and the
+  // kind that ends in crackling. A phone cannot play the lowest part, so there is something of it higher up as well
+  keg(k) {
+    const R = 22050; if (!this.powder) { let n = 0; for (const b in BANG) n += BANG[b][0] * BANG[b][1]; this.powder = this.cx.createBuffer(1, n * R | 0, R); this.shells = {}; this.packed = 0; } if (this.shells[k]) return this.shells[k]; if (this.packing) return null; this.packing = true;
+    setTimeout(() => { let at = 0; for (const b in BANG) { if (b === k) break; at += BANG[b][0] * BANG[b][1]; } const [many, T] = BANG[k], D = this.powder.getChannelData(0), n = T * R | 0, r = Math.random, L = []; for (let i = 0; i < many; i++) { const o = (at + i * T) * R | 0, d = D.subarray(o, o + n - 1); blast[k](d, R, i, r); let top = 0; for (let j = 0; j < d.length; j++) { d[j] *= Math.min(1, (d.length - j) / (R * 0.2)); top = Math.max(top, Math.abs(d[j])); } for (let j = 0; j < d.length; j++) d[j] *= 0.85 / top; L.push([at + i * T, T - 0.02, 3]); } this.shells[k] = L; this.packing = false; }, 0); return null;
+  }
   // ---------------- what is always there ----------------
   step(dt, sim, life, ear) {
     if (this.hums) this.hush();
@@ -85,6 +100,7 @@ export class Sound {
     const p = e.p ?? sim.st.p, S = (k, o) => this.shot(k, { p, ...o }), both = (k, o, j = k, q = {}) => { S(k, o); S(j, { ...o, sea: true, ...q }); }, T = sim.P.TL, big = clamp((T / 4) ** 0.8, 0.35, 1.25);
     switch (e.k) {
       case 'leap': both('leap', { far: 60, v: 0.9 * big, rate: 1 / big ** 0.3 }, 'bubbles', { v: 0.5 }); this.fz += 30; break;
+      case 'firework': { const E = this.ear.p, at = e.wait, q = e.dir.map((v, i) => E[i] + v * 30), k = e.what === 'lift' && Math.random() < 0.22 ? 'whistle' : e.what; this.shot(k, { p: q, far: 1e4, v: e.v * (k === 'whistle' ? 0.12 : k === 'lift' ? 0.6 : 0.62), at, rate: k === 'burst' ? 0.75 + 0.4 * Math.random() : 0.9 + 0.2 * Math.random(), top: k === 'crackle' || k === 'whistle' ? 5200 : 0 }); break; }
       case 'landed': both('breach', { far: 75, v: big, rate: 1 / big ** 0.4 }, 'boom', {}); this.fz += 60; break;
       case 'strike': both('splash', { far: 45, v: 0.9, rate: 0.85 }); if (e.hit || e.decoy) S('bite', { far: 25, v: 0.9, sea: true, take: 2 }); break;
       case 'bait': S('bite', { far: 18, v: 0.8, sea: true, take: 1 }); both('plop', { far: 18, v: 0.7 }); break;

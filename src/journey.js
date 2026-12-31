@@ -8,6 +8,8 @@ import { KINDS_, FOODS } from './food.js';
 const DAY = 86400e3, clamp = (x, a, b) => x < a ? a : x > b ? b : x, at = k => GATE.at.map((v, i) => v + GATE.f[i] * k), along = p => GATE.f.reduce((a, v, i) => a + v * (p[i] - GATE.at[i]), 0);
 // what can have happened to a skin: an old cut across the face, a bite, a propeller, a tag. Kept as bits, and handed to the skin along with what she was born with (skin.js)
 export const MARK = { face: 1, bite: 2, screw: 4, tag: 8 };
+// what a trip leaves on her: the marks of a propeller or of somebody's teeth, first the one she has not got yet. r: 0 to 1
+export const scar = (had, r) => had & MARK.screw || !(had & MARK.bite) && r > 0.55 ? MARK.bite : MARK.screw;
 export const looks = p => { const c = coat(p?.s.gen), w = p?.s.wounds ?? 0; c[3] += 10 * w; return c; };
 
 export class Journey {
@@ -47,10 +49,10 @@ export class Journey {
   ring() { const c = this.c, t = this.s, now = Date.now(); if (!t) return; c.sim.events.push({ k: 'ring', by: 'gate', v: 1.3, p: at(1) }); if (now - t.rang < 1500e3) { c.note(`Nobody yet. ${c.w.S} may not be in earshot.`, 3.5); return; } t.rang = now; const gone = now - t.at, k = c.pet.s.come; if (gone > 0.7 * DAY && Math.random() < 0.10 + 0.35 * k) { t.until = Math.min(t.until, now + 9000); c.note('Something out there has turned round.', 5); } else { t.until -= (0.05 + 0.10 * k) * (t.until - now); c.note(['The bell carries a long way out there.', 'Nobody. A sea lion had a look.', 'Nothing. Only the sea.'][Math.random() * 3 | 0], 4); } c.save(); }
   // ---------------- and back ----------------
   home() {
-    const c = this.c, S = c.sim, p = c.pet, s = p.s, W = c.eco.web, r = Math.random, f = GATE.f, first = (s.trips?.n ?? 1) < 2; delete s.trip; s.keep = false; s.mind = Math.max(s.mind, 0.6); s.dull = 0; s.last = Date.now(); s.own = (s.own ?? 0) + 6; const new_ = first || r() < 0.3, had = s.wounds ?? 0; if (new_) s.wounds = had | MARK.bite;
+    const c = this.c, S = c.sim, p = c.pet, s = p.s, W = c.eco.web, r = Math.random, f = GATE.f, first = (s.trips?.n ?? 1) < 2; delete s.trip; s.keep = false; s.mind = Math.max(s.mind, 0.6); s.dull = 0; s.last = Date.now(); s.own = (s.own ?? 0) + 6; const had = s.wounds ?? 0, new_ = first || r() < 0.3 ? scar(had, r()) : 0; if (new_) s.wounds = had | new_;
     const L = KINDS_.filter(k => FOODS[k].like && k !== 'blubber' && k !== p.diet.best), k = L[r() * L.length | 0]; p.diet.s.taste[k] = Math.min(1.5, p.diet.s.taste[k] + 0.38); p.diet.s.sick[k] = 0; p.diet.s.met[k] ||= 1; W.n.remora = Math.max(W.n.remora ?? 0, 1); W.s.web.stay.remora = W.s.web.day + 45; p.bend('bold', 0.04); p.by('tank', 0.8);
     c.park(false); c.fit(true); S.place(at(1.5 + 0.6 * s.L), Math.atan2(f[2], f[0]), 1.2); S.roam(); S.way = at(22); S.wayT = 10; S.pace = 0.14; c.mind.idle(); S.way = at(22); S.wayT = 10; W.say('homeagain'); S.events.push({ k: 'bonk', v: 1.1, p: [...GATE.at] }); c.beside({ fly: 0 }); c.cam.cut({});
-    const { S: She } = c.w; this.tell = [[0.4, `${c.name} is back.`, 6], ...(new_ ? [[8, had & MARK.bite ? `${She} has been in another fight.` : `There is a scar that was not there before. ${She} does not say.`, 6]] : []), [15.5, `A fish has come along with ${c.w.o}, holding on by its head.`, 5.5], [22.5, `${She} seems to have got used to ${k} out there.`, 5]]; c.save(); c.redo();
+    const { S: She } = c.w; this.tell = [[0.4, `${c.name} is back.`, 6], ...(new_ ? [[8, new_ === MARK.screw ? 'Five cuts across the back, all the same distance apart. That was a boat.' : had & MARK.bite ? `${She} has been in another fight.` : `There is a scar that was not there before. ${She} does not say.`, 6]] : []), [15.5, `A fish has come along with ${c.w.o}, holding on by its head.`, 5.5], [22.5, `${She} seems to have got used to ${k} out there.`, 5]]; c.save(); c.redo();
   }
   // ---------------- on the page ----------------
   line() { const t = this.s; return t ? `Out at sea since ${new Date(t.at).toLocaleDateString('en-US', { weekday: 'long' })}.` : 'On the way out.'; }
