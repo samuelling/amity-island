@@ -1,3 +1,4 @@
 .sc
 __pycache__
 store/raw/
+.wrangler/

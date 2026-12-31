@@ -1,0 +1,38 @@
+name = "amity-mailbox"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# the addresses of boxes stay out of any log
+[observability]
+enabled = false
+
+# Requests a month for everybody together. Each is one Durable Objects request, and the Workers Paid plan includes a million.
+[vars]
+MONTH = "900000"
+
+[[durable_objects.bindings]]
+name = "BOXES"
+class_name = "Box"
+
+[[durable_objects.bindings]]
+name = "METER"
+class_name = "Meter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Box", "Meter"]
+
+# From one internet address in a minute: 300 looks, 40 letters.
+[[ratelimits]]
+name = "LOOKS"
+namespace_id = "48201"
+  [ratelimits.simple]
+  limit = 300
+  period = 60
+
+[[ratelimits]]
+name = "LETTERS"
+namespace_id = "48202"
+  [ratelimits.simple]
+  limit = 40
+  period = 60

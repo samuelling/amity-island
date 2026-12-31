@@ -1,0 +1,43 @@
+name: Mailbox
+
+# Puts tools/mailbox on Cloudflare: where one tank travels between the app and a browser (src/box.js). It runs when the mailbox changes, or by hand
+# (Actions, Mailbox, Run workflow). It needs one repository secret, CLOUDFLARE_API_TOKEN, made from Cloudflare's own template "Edit Cloudflare Workers".
+# Without it nothing is put up, and this only says so.
+on:
+  push:
+    branches: [main]
+    paths: ["tools/mailbox/**", ".github/workflows/mailbox.yml"]
+  workflow_dispatch:
+
+permissions: { contents: read }
+concurrency: { group: mailbox, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Is there a token?
+        id: have
+        run: if [ -n "$CLOUDFLARE_API_TOKEN" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "::warning::There is no CLOUDFLARE_API_TOKEN in this repository yet, so the mailbox was not put up."; fi
+      - uses: actions/checkout@v4
+        if: steps.have.outputs.yes
+      - uses: actions/setup-node@v4
+        if: steps.have.outputs.yes
+        with: { node-version: 22 }
+      - name: Which account
+        if: steps.have.outputs.yes && env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: |
+          id=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | node -e 'let s = ""; process.stdin.on("data", d => s += d).on("end", () => { const r = JSON.parse(s); if (!r.result?.length) { console.error("Cloudflare shows this token no account:", JSON.stringify(r.errors)); process.exit(1); } process.stdout.write(r.result[0].id); })')
+          echo "::add-mask::$id"; echo "CLOUDFLARE_ACCOUNT_ID=$id" >> "$GITHUB_ENV"
+      - name: Put it up
+        if: steps.have.outputs.yes
+        working-directory: tools/mailbox
+        run: npx --yes wrangler@4 deploy
+      - name: Does it do what the page expects?
+        if: steps.have.outputs.yes
+        run: |          # a new address takes a moment until the whole world knows it
+          for n in 1 2 3 4 5 6; do sleep 15; node tools/mailbox/check.mjs https://amity-mailbox.samuelling.workers.dev && exit 0; echo "once more ($n)"; done; exit 1
