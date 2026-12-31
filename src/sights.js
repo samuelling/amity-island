@@ -1,6 +1,6 @@
 // A tour of the tank: the eye swims about by itself, from one thing worth a look to the next, and says what it is. It moves as a diver would, gathering way and losing it again,
 // round the rock or over it and never through it. Take hold of the picture and it waits. Let go, and after a while it goes on from there.
-import { DIM } from './dim.js';
+import { DIM, BUOY } from './dim.js';
 import { mulT } from './view.js';
 import { BOWL, ISLE } from './rock.js';
 import { GROWS } from './garden.js';
@@ -61,7 +61,7 @@ export class Sights {
       e: t => { const dt = clamp(t - at, 0, 0.1); at = t; if (dt > 0) { const f = d_(), k = Math.min(1, dt * 1.6); w = nrm(w.map((v, i) => v + (f[i] - v) * k)); const d = R.d(...e); for (let i = 0; i < 3; i++) e[i] += dt * (w[i] * 0.85 + g[i] * clamp(3.2 - d, -0.6, 1.5) * 0.7); e[1] += dt * (y - e[1]) * 0.25; for (const i of [0, 2]) e[i] = clamp(e[i], -EDGE, EDGE); } return e; } };
   }
   place() {
-    const c = this.c, W = this.E?.web, S = this.S, L = [['forest', () => (this.E?.s.kelp ?? 0) > 0.12], ['isle', () => true], ['under', () => true], ['gate', () => !!W], ['hall', () => true], ['whale', () => S.whale?.st === 'float']].filter(q => q[1]()); L.sort((a, b) => (this.had.get(a[0]) ?? 0) - (this.had.get(b[0]) ?? 0) + 0.5 * (this.r() - 0.5)); for (const [k] of L) { const s = this[k](); if (s) return s; } return null;
+    const c = this.c, W = this.E?.web, S = this.S, L = [['forest', () => (this.E?.s.kelp ?? 0) > 0.12], ['isle', () => true], ['bell', () => !!S.buoy], ['under', () => true], ['gate', () => !!W], ['hall', () => true], ['whale', () => S.whale?.st === 'float']].filter(q => q[1]()); L.sort((a, b) => (this.had.get(a[0]) ?? 0) - (this.had.get(b[0]) ?? 0) + 0.5 * (this.r() - 0.5)); for (const [k] of L) { const s = this[k](); if (s) return s; } return null;
   }
   // up among the kelp, toward the light
   forest() {
@@ -71,6 +71,8 @@ export class Sights {
   isle() {
     const n = this.S.hunt.seals.filter(s => s.wild && s.st === 'deck').length, Q = [ISLE.at[0], 0.9, ISLE.at[1]], R = 17 * (this.K > 1 ? 1.2 : 1), a0 = Math.atan2(-ISLE.at[0], -ISLE.at[1]) + 0.9 * (this.r() - 0.5), s = this.r() < 0.5 ? -1 : 1; return { id: 'isle', name: 'The island', text: n ? `${['One fur seal', 'Two fur seals', 'Three fur seals', 'Four fur seals'][Math.min(n, 4) - 1]} on it.` : 'The top of the reef. Fur seals come to it where there is fish.', T: 14, near: 1.5, air: true, q: () => Q, e: t => round(Q, R, a0 + s * 0.035 * (t - 5), 0.13) };
   }
+  // the buoy, with the island behind it
+  bell() { const B = this.S.buoy, at = BUOY.at, a = Math.atan2(at[0] - ISLE.at[0], at[1] - ISLE.at[1]) + 0.7 * (this.r() - 0.5), s = this.r() < 0.5 ? -1 : 1, R = 8.2 * this.K, Q = [at[0], 1.75, at[1]]; return { id: 'bell', name: 'The bell buoy', text: () => B.lit > 0.5 ? 'One red flash every four seconds. The waves ring the bell.' : 'The waves ring it. When it gets dark, the lamp comes on.', T: 15, near: 1.6, air: true, q: () => Q, e: t => round([B.p[0], 1.1, B.p[2]], R, a + s * 0.05 * (t - 6), 0.10) }; }
   // just below the waves, along the ceiling they make
   under() {
     const R = this.S.rock; let e = null, a = 0; for (let i = 0; i < 40; i++) { const x = (this.r() - 0.5) * 1.5 * A, z = (this.r() - 0.5) * 1.5 * A; if ((R?.d(x, -3, z) ?? 9) > 5.5 && (!e || dist([x, -2, z], this.p) < dist(e, this.p))) { e = [x, -2.1, z]; a = this.r() * 6.283; } } if (!e) return null; const f = [Math.sin(a), 0, Math.cos(a)];

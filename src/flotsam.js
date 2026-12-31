@@ -46,7 +46,7 @@ export class Flotsam {
   edges(b) {
     const p = b.p, v = b.v, S = this.S, m = A - 1.1 * b.r; for (const i of [0, 2]) if (abs(p[i]) > m) { p[i] = Math.sign(p[i]) * m; if (v[i] * p[i] > 0) v[i] *= -0.35; } if (p[1] < -H + b.r) { p[1] = -H + b.r; v[1] = max(0, v[1]); }
     if (S.rock && p[1] < 5) { const d = S.rock.d(p[0], p[1], p[2]); if (d < b.r) { const n = S.rock.grad(p[0], p[1], p[2], this.n_ ??= [0, 1, 0]), k = b.r - d, u = v[0] * n[0] + v[1] * n[1] + v[2] * n[2]; for (let i = 0; i < 3; i++) { p[i] += n[i] * k; if (u < 0) v[i] -= 1.3 * u * n[i]; } } }
-    const h = S.hunt; if (!h.bare) h.hull.fend(p, v, b.r, 0.45);
+    const h = S.hunt; if (!h.bare) h.hull.fend(p, v, b.r, 0.45); S.buoy?.fend(p, v, b.r);
   }
   // she runs into it, or it into her: momentum passes between them at the place where they touch
   knock(b, dt) {

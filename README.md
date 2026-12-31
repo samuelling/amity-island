@@ -128,7 +128,19 @@ in 94 seconds and a grown one in 57. For the big leap you pull a board shaped li
 board. Let go, and how high she gets is what her muscles and her weight make of it: 0.8 to 0.9 m for a pup, 1.6 to 2.6 m for one of 4 to 5 m, at the snout. Records are kept by size, with
 the name of the shark, and stay when she is gone.
 
+**Day and night** (`src/hour.js`). The light over the tank goes by your clock. Sun and moon stand where they stand over an island off Massachusetts, 41.4° north, on the day it is: low and golden soon
+after seven in late December, gone before half past four, high until eight in the evening in June. Nobody is asked where they are. From the height of the sun come its color, how much the sky gives and how much of it is cloud
+light, and the hall, the water and the reef take theirs from that; for dusk and night the eye opens up, as eyes do. The moon has the phase it has tonight, and the stars are behind it. The reef's fish go to bed and its
+night shift comes out by the same light. The button at the top right, or under the three dots, turns lamps on under the roof at night, and by day puts the light out altogether. Lamps come on by themselves
+for the games and the welcome film. The simulator keeps noon unless *Light by your clock* is on.
+
 **Lights out** (`dim` in `src/care.js`). The only light left is what plankton give off where something moves, as dinoflagellates do. How bright each thing glows follows how fast it goes.
+
+**The bell buoy** (`src/buoy.js`). Four meters of steel lattice on a round float, over the deep on the far side of the reef, at the end of a chain. Nothing about it is played back. The water lifts it, a
+sloping wave tilts it, and the weight on its foot rights it a little late and a little too far, with a period of about three seconds. Four clappers hang round the bell, each a pendulum on a hinge that the
+tower throws about; one that swings far enough strikes, and how loud depends on how fast it was going. That makes a stroke or two a minute over a pet, more in a breeze, and a racket in a storm. The bell
+itself is worked out too, from its partials (`cast` in `src/sound.js`). Under water one hears a dull knock and no more. The lamp has an eye of its own for the dusk: half a second of red every four seconds, mirrored in the
+waves. Birds stand on it, boats go round it, and it gives way when she bumps into it. On the chart it is marked the way charts do it.
 
 **What washes in** (`src/flotsam.js`, `src/drift.js`). With the gate open, the tide pushes something in through the pipe every few days, and it comes up from 27 m down like a cork. All of it floats
 on its own weight and lift in the same water as everything else. The barrel is on a rope. She takes the rope in her mouth and pulls, the barrel pulls back at up to a sixth of her weight, she gets it

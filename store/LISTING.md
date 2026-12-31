@@ -51,6 +51,10 @@ Fur seals haul out on the island. They tease a pup, and a hungry shark of three 
 
 Things wash in: a barrel on a rope, a crate of bath ducks, letters in bottles.
 
+Day and night by your own clock: low sun, dusk, tonight's moon and stars. The reef's night shift comes out, and there are lamps if you want them.
+
+A bell buoy that the waves ring. After dark it flashes red, and gulls stand on it.
+
 Lights out: everything that moves in the water glows.
 
 Tour: the camera swims round the tank by itself, from a sea slug to the island, and says what is what.
@@ -90,6 +94,9 @@ She starves in one to three weeks of yours, and the reef eats her. If you like, 
 
 THE SIMULATOR
 The other half. A grown shark hunts seals that slip off a raft, and leaps out of the water after them. Pour blood in the sea and she smells her way to it. Steer her yourself. Slide her skin off to see muscle, skeleton and nerves at work. Shove the tank and watch 1.3 million tonnes of water slosh, or give it the Moon's gravity. At night the water lights up wherever she stirs it.
+
+DAY AND NIGHT
+The light over the tank goes by your clock, with sun and moon where they stand off the coast of Massachusetts. At dusk the reef changes shifts. Turn the lamps on, or leave her in the moonlight.
 
 HOW MUCH OF IT IS TRUE
 The numbers come from published measurements of white sharks, or of their relatives where nobody has measured one. What is a guess says so, number by number, and the papers are listed in the app.

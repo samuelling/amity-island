@@ -2,7 +2,7 @@
 // what changes: how the reef stands place by place, where she goes about, who else is there, and where you are looking from.
 // It is for looking things up, for getting about (touch it and you are there), and for working on the tank from above.
 import { OUT } from './outlines.js';
-import { DIM } from './dim.js';
+import { DIM, BUOY } from './dim.js';
 import { G as N, CELL } from './web.js';
 import { GATE } from './guests.js';
 const { A } = DIM, TAU = Math.PI * 2, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, INK = '#0f1719', PAPER = '#f3f5f4', COAT = '#f2b01e', DEEP = '#0a3f6e';
@@ -29,7 +29,9 @@ export class Chart {
     // the frame, in twenty-meter steps, black and white by turns
     const s = n / 8, t = Math.max(2, Math.round(2.4 * k)); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? PAPER : INK; for (const [x, y, w, h] of [[m + i * s, m - t, s, t], [m + i * s, W - m, s, t], [m - t, m + i * s, t, s], [W - m, m + i * s, t, s]]) g.fillRect(x, y, w, h); } g.strokeStyle = INK; g.lineWidth = Math.max(1, 0.7 * k); g.strokeRect(m - t, m - t, n + 2 * t, n + 2 * t); g.strokeRect(m, m, n, n);
     // soundings, in meters
-    if (this.px > 170) { g.font = `italic 500 ${7.6 * k}px Text, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(15,23,25,.50)'; const put = []; for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const x = (i + 0.5 + (j % 2 ? 0.28 : -0.22)) * 160 / 9, y = (j + 0.5 + 0.2 * Math.sin(i * 2.7)) * 160 / 9; if (x < 5 || x > 155 || y < 5 || y > 155) continue; const d = at(x, y); if (d > -3 || hyp(x - 80 - GATE.at[0], y - 80 - GATE.at[2]) < 9) continue; put.push([x, y]); g.fillText(String(Math.round(-d)), m + x / 160 * n, m + y / 160 * n); } void put; }
+    if (this.px > 170) { g.font = `italic 500 ${7.6 * k}px Text, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(15,23,25,.50)'; const put = []; for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const x = (i + 0.5 + (j % 2 ? 0.28 : -0.22)) * 160 / 9, y = (j + 0.5 + 0.2 * Math.sin(i * 2.7)) * 160 / 9; if (x < 5 || x > 155 || y < 5 || y > 155) continue; const d = at(x, y); if (d > -3 || hyp(x - 80 - GATE.at[0], y - 80 - GATE.at[2]) < 9 || Math.abs(y - 80 - BUOY.at[1] + 2) < 8 && x - 80 - BUOY.at[0] > -9 && x - 80 - BUOY.at[0] < 34) continue; put.push([x, y]); g.fillText(String(Math.round(-d)), m + x / 160 * n, m + y / 160 * n); } void put; }
+    // the bell buoy, as charts have it: a diamond on a ring, and beside it what it is, what it shows and what it sounds
+    { const x = this.X(BUOY.at[0]), y = this.X(BUOY.at[1]), r = (this.px > 170 ? 1.25 : 1.0) * k; g.save(); g.lineWidth = 0.9 * k; g.strokeStyle = INK; g.fillStyle = PAPER; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke(); g.translate(x, y - r); g.rotate(0.22); g.beginPath(); g.moveTo(0, 0); g.lineTo(-2 * r, -3.6 * r); g.lineTo(0, -7.2 * r); g.lineTo(2 * r, -3.6 * r); g.closePath(); g.fillStyle = '#c2185b'; g.fill(); g.stroke(); g.restore(); if (this.px > 170) { g.font = `italic 600 ${6.6 * k}px Text, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle'; for (const [t, j] of [['R “2”', -1], ['Fl R 4s', 0], ['BELL', 1]]) { const u = x + 4.4 * k, v = y - 4.5 * k + j * 7 * k; g.lineWidth = 2.4 * k; g.lineJoin = 'round'; g.strokeStyle = 'rgba(243,245,244,.8)'; g.strokeText(t, u, v); g.fillStyle = INK; g.fillText(t, u, v); } } }
     return b;
   }
   // how things stand, patch by patch: a wash over the rock

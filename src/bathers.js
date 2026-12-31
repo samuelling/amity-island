@@ -2,7 +2,7 @@
 // What she makes of them is worked out in taste.js, out of what her eyes are like and what she has learned; what happens then happens here, and it is slapstick: far more blood than there is in anybody,
 // and a few seconds later he comes up in one piece, without his shorts, and says what he thinks.
 import { hyp } from './len.js';
-import { DIM } from './dim.js';
+import { DIM, BUOY } from './dim.js';
 import { GATE } from './guests.js';
 import { ISLE, BOWL } from './rock.js';
 import { ACTS, face } from './manrig.js';
@@ -60,7 +60,7 @@ export class Bathers {
   // which of them it is this time
   pick(k) { const L = k === 'dive' ? DIVE : SURF, s = this.s; if (k !== 'dive' && !s?.came) return 'dale'; return any(L.filter(i => i !== this.was)) ?? L[0]; }
   // where to wait for a wave: open, deep, not far from where she lives, and not over the raft or the island
-  spot(R0 = 13, R1 = 42) { const S = this.S, H = S.hunt, h = this.c.mind?.home ?? [BOWL.at[0] + 6, BOWL.at[1] + 2], r = Math.random, need = 5 + S.P.lurk * Math.sqrt(S.P.TL / 4); let b = [28, 22], bs = 1e9; for (let i = 0; i < 90; i++) { const w = r() * TAU, q = R0 + (R1 - R0) * r(), x = h[0] + cos(w) * q, z = h[1] + sin(w) * q; if (max(abs(x), abs(z)) > A - 13 || H.deep(x, z) < need || H.over([x, 0, z], 9) || hyp(x - ISLE.at[0], z - ISLE.at[1]) < ISLE.R + 9) continue; const s = q + 0.25 * hyp(x - GATE.at[0], z - GATE.at[2]); if (s < bs) { bs = s; b = [x, z]; } } return b; }
+  spot(R0 = 13, R1 = 42) { const S = this.S, H = S.hunt, h = this.c.mind?.home ?? [BOWL.at[0] + 6, BOWL.at[1] + 2], r = Math.random, need = 5 + S.P.lurk * Math.sqrt(S.P.TL / 4); let b = [28, 22], bs = 1e9; for (let i = 0; i < 90; i++) { const w = r() * TAU, q = R0 + (R1 - R0) * r(), x = h[0] + cos(w) * q, z = h[1] + sin(w) * q; if (max(abs(x), abs(z)) > A - 13 || H.deep(x, z) < need || H.over([x, 0, z], 9) || hyp(x - ISLE.at[0], z - ISLE.at[1]) < ISLE.R + 9 || hyp(x - BUOY.at[0], z - BUOY.at[1]) < 7) continue; const s = q + 0.25 * hyp(x - GATE.at[0], z - GATE.at[2]); if (s < bs) { bs = s; b = [x, z]; } } return b; }
   // the ones you have asked for (Feed)
   order(k) { const c = this.c; if (this.list.length > 1) { c.note('That is enough people for one tank.', 3); return; } const id = this.was = this.pick(k), gate = c.eco?.web.gate, w = WHO[id]; this.asked = true; this.bring(id, gate ? {} : { by: 'rope' }).then(a => { if (!a) return; a.ordered = true; a.stay = 420; c.pet.s.hand = Date.now(); c.note(gate ? `${w.name} is coming in by the gate.` : `The gate is shut, so ${w.name} is let down from above.`, 4); c.shadowOf(a); c.redo(); }); }
   // a surfboard with nobody on it, to see what she does about it (Learn, People)
