@@ -101,6 +101,7 @@ export class Sound {
     switch (e.k) {
       case 'leap': both('leap', { far: 60, v: 0.9 * big, rate: 1 / big ** 0.3 }, 'bubbles', { v: 0.5 }); this.fz += 30; break;
       case 'firework': { const E = this.ear.p, at = e.wait, q = e.dir.map((v, i) => E[i] + v * 30), k = e.what === 'lift' && Math.random() < 0.22 ? 'whistle' : e.what; this.shot(k, { p: q, far: 1e4, v: e.v * (k === 'whistle' ? 0.12 : k === 'lift' ? 0.6 : 0.62), at, rate: k === 'burst' ? 0.75 + 0.4 * Math.random() : 0.9 + 0.2 * Math.random(), top: k === 'crackle' || k === 'whistle' ? 5200 : 0 }); break; }
+      case 'landed_': both('boom', { far: 60, v: 0.9, rate: 1.5 }); S('bonk', { far: 30, v: 1, sea: true, rate: 0.5 }); break;
       case 'landed': both('breach', { far: 75, v: big, rate: 1 / big ** 0.4 }, 'boom', {}); this.fz += 60; break;
       case 'strike': both('splash', { far: 45, v: 0.9, rate: 0.85 }); if (e.hit || e.decoy) S('bite', { far: 25, v: 0.9, sea: true, take: 2 }); break;
       case 'bait': S('bite', { far: 18, v: 0.8, sea: true, take: 1 }); both('plop', { far: 18, v: 0.7 }); break;

@@ -68,20 +68,36 @@ function hollow(T, day) {
   const parts = [{ key: 'cords', p: [0, 0, 0], near: 34, make: () => { const K = kit(); for (const C of F.C) pipe(K, C, 0.007, M('wire'), 5); for (const l of F.L) lamp(K, l, 0.8); return K.done(); } }], stand = (key, make, a, k, f, lean = 0.1, sink = 0.04) => { const [x, , z] = rim(a, k), y = ground(T.S, x, z); parts.push({ key, make, p: [x, y - sink, z], f, u: nrm([lean * (r() - 0.5), 1, lean * (r() - 0.5)]), near: 60 }); };
   [[1.35, 0.80], [1.85, 0.86], [2.35, 0.86], [2.85, 0.84], [3.35, 0.82]].forEach(([a, k], i) => stand('cane' + i, () => cane([1.15, 0.95, 1.25, 1.0, 1.1][i]), a, k, [cos(a + 2.2 + i), 0, sin(a + 2.2 + i)], 0.42, 0.10)); [[[0.26, 0.17, 0.22], 'dots', 0, 0, 1.3, 4.05, 0.74], [[0.17, 0.21, 0.17], 'stripes', 1, 1, 1.5, 4.42, 0.80], [[0.33, 0.13, 0.24], 'dots', 2, 2, 1.1, 3.72, 0.86]].forEach(([d, p, h, t, b, a, k], i) => stand('little' + i, () => gift(d, p, h, t, b), a, k, [cos(a * 5), 0, sin(a * 5)], 0.16));
   const c = [cx, BOWL.y + 0.9, cz]; return { k: 'hollow', p: c, R: 8.5, at: [0, 0, 0], tint: [1, 0.62, 0.42], glow: { p: add(c, [-0.8, 0.5, -0.4]), c: [7.0, 4.4, 3.0], far: 15, soft: 5 }, parts, lights: F.L.map(l => ({ p: l.p, r: 0.24, c: S.HUE3[l.hue], ph: l.ph })), touch: parts.slice(1).map(p => [add(p.p, [0, 0.4, 0]), 0.35]), L: 5, views: { dist: 8.5, el: 0.24, az: BOWL.az },
-    who: () => ['Lights', 'round the hollow'], tale: () => late ? 'Somebody has to take these down.' : 'Little lights, sugar canes and presents. None of it is hers to eat.' };
+    who: () => ['Lights', 'round the hollow'], quiet: true, tale: () => late ? 'Somebody has to take these down.' : 'Little lights, sugar canes and presents. None of it is hers to eat.' };
+}
+// The ball that drops at midnight. This is where it drops to: it comes down through the water during the last minute of the year, lies in the sand for two days, and goes on turning
+function mirrored(n = 24) { const K = kit(), r = rng(31); for (let i = 0; i < n; i++) { const a0 = -PI / 2 + i / n * PI, a1 = a0 + PI / n, am = (a0 + a1) / 2, m = max(4, round(2 * n * cos(am))), e = 0.045; for (let j = 0; j < m; j++) { const P = (u, v) => { const a = mix(a0, a1, mix(e, 1 - e, u)), b = (j + mix(e, 1 - e, v)) / m * TAU; return [cos(a) * cos(b), sin(a), cos(a) * sin(b)]; }; K.quad(P(0, 0), P(1, 0), P(1, 1), P(0, 1), M('tile', 0, 1, r())); } } lathe(K, Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + i / 12 * PI; return [0.985 * sin(a), 0.985 * cos(a)]; }), M('wire'), 'y', 26); lathe(K, [[0.975, 0.20], [1.03, 0.19], [1.05, 0.10], [1.09, 0.09], [1.10, 0]], M('cap'), 'y', 20); pipe(K, Array.from({ length: 17 }, (_, i) => { const a = i / 16 * TAU; return [0.085 * cos(a), 1.17 + 0.085 * sin(a), 0]; }), 0.018, M('cap'), 8); return K.done(); }
+const cable = () => { const K = kit(); pipe(K, [[0, 0, 0], [0, 70, 0]], 0.016, M('wire'), 6); return K.done(); };
+const FALL = 70;          // seconds, from above the water to the sand
+function ball(T, day) {
+  const R = 0.85, [x, z] = [-12.2, 0.9], y = ground(T.S, x, z) + R - 0.13, q = { k: 'ball', name: 'The ball', short: 'Ball', p: [x, y, z], R: 1.6, at: [x, y, z], tint: [1, 1, 1], lights: [], parts: [{ key: 'mirrored', make: () => mirrored(), p: [x, y, z], f: [1, 0, 0], u: nrm([0.10, 1, 0.05]), s: [R, R, R], near: 80 }], touch: [[[x, y, z], R]], L: 2.4, views: { dist: 6.2, el: 0.20, az: BOWL.az + 0.25 }, a: 0, c: 99,
+    // left: how many seconds of the year are left
+    step(dt, t) { const left = day.y !== undefined ? (new Date(day.y + 1, 0, 1) - t) / 1000 : -1, up = clamp(left / FALL, 0, 1), was = q.up ?? up; q.up = up; q.a += dt * (T.calm ? 0.04 : 0.11 + 0.9 * min(1, up * 8)); const p = [x + 0.25 * up * sin(q.a * 0.7), y + up * (1.4 - y + R), z + 0.2 * up * cos(q.a * 0.6)]; const wet = q.p[1]; q.p = q.parts[0].p = q.touch[0][0] = p; q.parts[0].f = [cos(q.a), 0, sin(q.a)];
+      // it hangs on a cable, which goes back up without it
+      if (up > 0) q.c = 0; else if (q.c < 60) q.c += dt * (0.4 + q.c * 0.7); q.tall = q.c < 60 ? 80 : null; q.parts.length = 1; if (q.tall) q.parts.push({ key: 'cable', make: cable, p: [p[0], p[1] + R * 1.26 + q.c, p[2]] });
+      if (wet > R * 0.5 && p[1] <= R * 0.5 && was > 0) { T.S.events.push({ k: 'plop', p: [p[0], 0, p[2]], v: -1.6, kg: 90 }); T.S.sl?.poke?.(p[0], p[2], 1.3, -0.5); T.life.throw?.([p[0], 0.1, p[2]], [0, 1.7, 0], 50, 0.9); } q.spin = { p, k: 1, a: -2 * q.a };
+      if (was > 0 && up === 0) { const S_ = T.S; S_.events.push({ k: 'landed_', p: [x, y - R, z], v: 1 }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; S_.eco?.cloud?.([x + 0.7 * cos(a), y - R + 0.15, z + 0.7 * sin(a)], [0.5 * cos(a), 0.16, 0.5 * sin(a)], 0.34, 1.6e-5, 2); } } },
+    who: () => ['The ball', q.up > 0 ? 'on its way down' : 'it dropped'], tale: () => q.up > 0 ? 'The ball is dropping.' : 'The ball dropped at midnight. This is where it went. It is still turning, and nobody has found out why.' }; return q;
 }
 // what stands about on a day. t: the player's own clock
-export const hung = t => { const m = t.getMonth(), d = t.getDate(), L = []; if (m === 11 || m === 0 && d < 7) L.push({ k: 'xmas', m, d }, { k: 'hollow', m, d }); return L; };
-const MAKE = { xmas, hollow };
+export const hung = t => { const m = t.getMonth(), d = t.getDate(), L = []; if (m === 11 && d === 31 && t.getHours() === 23 && t.getMinutes() * 60 + t.getSeconds() > 3600 - FALL - 6) L.push({ k: 'ball', y: t.getFullYear() }); else if (m === 0 && d < 3) L.push({ k: 'ball' }); if (m === 11 || m === 0 && d < 7) L.push({ k: 'xmas', m, d }, { k: 'hollow', m, d }); return L; };
+const MAKE = { ball, xmas, hollow };
 
 export class Trims {
   // low: on a phone everything is drawn one step coarser
   constructor(life, sim, { low = false } = {}) { this.life = life; this.S = sim; this.low = low; this.list = []; this.key = ''; this.lan = []; this.ready = false; this.near = 1e9; this.eye = null; this.px = 1e-3; }
   // looks at the calendar. What has to be put up is put up, what is over is gone
   day(t) {
-    const L = hung(t), key = L.map(q => q.k + (q.n ?? '')).join(); if (key === this.key || !this.S.rock) return; this.key = key; this.list = L.map(q => Object.assign(MAKE[q.k](this, q), { of: this, k_: q.k, k: 'trim', L: 2 })); this.lan = this.list.map(q => q.glow).filter(Boolean); this.spots = {};
+    const L = hung(t), key = L.map(q => q.k + (q.n ?? '')).join(); if (key === this.key || !this.S.rock) return; this.key = key; const had = this.list; this.list = L.map(q => had.find(o => o.k_ === q.k && o.n_ === q.n) ?? Object.assign(MAKE[q.k](this, q), { of: this, k_: q.k, n_: q.n, k: 'trim' })); for (const q of this.list) q.L ??= 2; this.lan = this.list.map(q => q.glow).filter(Boolean); this.spots = {};
     if (this.list.length && !this.ready) { const { G, view } = this.life, P = view.P; P.bough ??= G.program('bough', S.BOUGH_V, S.BOUGH_F); P.trim ??= G.program('trim', S.TRIM_V, S.TRIM_F); P.gleam ??= G.program('gleam', S.GLEAM_V, S.GLEAM_F); G.settle([P.bough, P.trim, P.gleam]).then(() => this.ready = true); }
   }
+  // whatever moves among them. t: the player's own clock
+  step(dt, t) { this.t_ = (this.t_ ?? 0) + dt; for (const q of this.list) q.step?.(dt, t, this.t_); }
   get(k) { return this.list.find(q => q.k_ === k); }
   has(q) { return this.list.includes(q); }
   // the geometry is made when somebody comes near enough to see it
@@ -99,12 +115,12 @@ export class Trims {
   boughs(q, lod) { const D = this.B_ ??= {}, k = q.k_ + lod; if (D[k]) return D[k]; const m = bough(2 - lod), B = q.fir.B, a = new Float32Array(B.length * 4), b = new Float32Array(B.length * 4), c = new Float32Array(B.length * 4); B.forEach((o, i) => { a.set([...o.p, o.L], i * 4); b.set([...o.d, o.s], i * 4); c.set([...o.lit, o.ph], i * 4); }); return D[k] = Object.assign(this.life.G.mesh([{ data: m.p, size: 3 }, { data: m.n, size: 3 }, { data: m.c, size: 4 }], m.i, [a, b, c].map(data => ({ data, size: 4 }))), { count: B.length }); }
   shine(q) { const D = this.L_ ??= {}; if (D[q.k_]) return D[q.k_]; const L = q.halo ? [{ p: q.halo.slice(0, 3), r: q.halo[3], c: q.tint.map(v => v * 0.040), ph: 0.5 }, ...q.lights] : q.lights, a = new Float32Array(L.length * 4), b = new Float32Array(L.length * 4); L.forEach((l, i) => { a.set([...l.p, l.r], i * 4); b.set([...l.c, l.ph], i * 4); }); return D[q.k_] = Object.assign(this.life.G.mesh([], null, [a, b].map(data => ({ data, size: 4 }))), { count: L.length }); }
   // what the lights throw on everything round them, as the shaders want it: at most three, the nearest ones
-  light(eye, glim) { const n = this.ready ? min(3, this.lan.length) : 0, p = this.lp ??= new Float32Array(12), c = this.lc ??= new Float32Array(12); if (n > 0) { const L = this.lan.length > 3 && eye ? [...this.lan].sort((a, b) => hyp(...a.p.map((v, i) => v - eye[i])) - hyp(...b.p.map((v, i) => v - eye[i]))) : this.lan; for (let i = 0; i < n; i++) { p.set([...L[i].p, L[i].far], i * 4); c.set([...L[i].c.map(v => v * glim), L[i].soft], i * 4); } } return { uLans: n, uLanP: p, uLanC: c }; }
+  light(eye, glim) { const n = this.ready ? min(3, this.lan.length) : 0, p = this.lp ??= new Float32Array(12), c = this.lc ??= new Float32Array(12); if (n > 0) { const L = this.lan.length > 3 && eye ? [...this.lan].sort((a, b) => hyp(...a.p.map((v, i) => v - eye[i])) - hyp(...b.p.map((v, i) => v - eye[i]))) : this.lan; for (let i = 0; i < n; i++) { p.set([...L[i].p, L[i].far], i * 4); c.set([...L[i].c.map(v => v * glim), L[i].soft], i * 4); } } const D = this.ready ? this.list.find(q => q.spin)?.spin : null; return { uLans: n, uLanP: p, uLanC: c, uDisco: D ? [...D.p, D.k * this.dots] : [0, 0, 0, 0], uDiscoA: D?.a ?? 0 }; }
   put(_, eye, px = 0) { this.eye = eye; this.px = px; }
   // can it be in the picture at all: not behind the eye, and not lost in the water in between
-  seen(q, eye, uIn) { const c = eye.uCam, d = [q.p[0] - c[0], q.p[1] - c[1], q.p[2] - c[2]], l = hyp(...d), f = eye.uFw, far = d[0] * f[0] + d[1] * f[1] + d[2] * f[2]; return l < q.R * 1.5 || far > -q.R && (!uIn || l < 95) ? l : 1e9; }
+  seen(q, eye, uIn) { const c = eye.uCam, d = [q.p[0] - c[0], q.p[1] - c[1], q.p[2] - c[2]], l = hyp(...d), f = eye.uFw, R = q.tall ?? q.R, far = d[0] * f[0] + d[1] * f[1] + d[2] * f[2]; return l < R * 1.5 || far > -R && (!uIn || l < 95) ? l : 1e9; }
   solid(prop, G, w, base, eye, night, uIn) {
-    if (!this.ready || !eye || w.uAir) return; const P = this.life.view.P, uGlim = this.glim; for (const q of this.list) {
+    if (!this.ready || !eye) return; const P = this.life.view.P, uGlim = this.glim; for (const q of this.list) { if (w.uAir && !q.tall) continue;
       const l = this.seen(q, eye, uIn), k = eye.uPx * max(0.5, l - q.R * 0.7) * (this.low ? 1.6 : 1); if (l > 1e8) continue;
       if (q.fir) { const lod = k < 0.0075 ? 0 : k < 0.026 ? 1 : 2, m = this.boughs(q, w.uFlip < 0 ? 2 : lod); G.use(P.bough, base, eye, w, { uAt: q.at, uLean: q.lean, uNeed: [0.066, 0.072, 0.115][lod], uGlim }); G.draw(m, m.count); }
       for (const p of q.parts) { if (p.near && l > p.near || w.uFlip < 0 && p.near < 60) continue; G.use(P.trim, base, eye, w, { uPos: p.p, uFd: p.f ?? [1, 0, 0], uUd: p.u ?? [0, 1, 0], uSc: p.s ?? [1, 1, 1], uGlim, uAge: 0 }); G.draw(this.mesh(q, p.key)); }
