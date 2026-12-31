@@ -63,11 +63,11 @@ float hg(float c,float g){ float k=1.+g*g-2.*g*c; return (1.-g*g)/(4.*PI*k*sqrt(
 
 // ---- the hall around it ----
 export const HALL = `
-uniform mat3 uTR; uniform vec3 uTP, uSunR, uGlow, uAirE, uLamp; uniform float uLampH; uniform vec2 uApC; uniform float uDust, uWet; uniform vec4 uVis[2]; uniform sampler2D tRf;
+uniform mat3 uTR; uniform vec3 uTP, uSunR, uGlow, uAirE, uLamp; uniform float uLampH; uniform vec2 uApC; uniform float uDust, uWet; uniform vec4 uVis[2]; uniform sampler2D tRf; uniform vec3 uSkyT0, uSkyT1; uniform float uMoon, uFlood, uDisc;
 // two pictures in one, for want of room: on the left the shade on the floor of the tank and how far it is to dry rock (reef.js), on the right a photograph of a summer sky
 vec2 rf(vec2 u){ return clamp(u,.002,.998)*vec2(1./3.,.5); }
 // that sky (Poly Haven, CC0), turned so that its sun stands where ours does (tools/sky.py). 1 is a thin white veil, .4 its deepest blue
-vec3 skyPic(vec3 d){ vec2 s=normalize(uSunR.xz), q=vec2(dot(d.xz,s),dot(d.xz,vec2(-s.y,s.x)))/(1.+max(d.y,0.)); vec3 c=textureLod(tRf,(vec2(256.,0.)+512.*clamp(.5+.5*q,.002,.998))/vec2(768.,512.),0.).rgb; return c*c*4.; }
+vec3 skyPic(vec3 d){ vec2 s=normalize(uSunR.xz), q=vec2(dot(d.xz,s),dot(d.xz,vec2(-s.y,s.x)))/(1.+max(d.y,0.)); vec3 c=textureLod(tRf,(vec2(256.,0.)+512.*clamp(.5+.5*q,.002,.998))/vec2(768.,512.),0.).rgb; c=c*c*4.; return c*mix(uSkyT0,uSkyT1,smoothstep(.45,1.15,c.r)); }
 float skylight(vec3 p,float k){ float t=(HC-p.y)/uSunR.y; vec2 q=abs(p.xz+uSunR.xz*t-uApC); float w=.12+.0048*t*k; vec2 e=smoothstep(AP+w,AP-w,q); return e.x*e.y; }
 float skylight(vec3 p){ return skylight(p,1.); }
 vec2 slab(vec3 o,vec3 d,vec3 lo,vec3 hi){ vec3 i=1./d,a=(lo-o)*i,b=(hi-o)*i,c=min(a,b),e=max(a,b); return vec2(max(c.x,max(c.y,c.z)),min(e.x,min(e.y,e.z))); }
@@ -95,17 +95,18 @@ vec3 hallLight(vec3 p,vec3 n){ // light arriving at a surface in the hall
   vec3 v=vec3(uApC.x,HC,uApC.y)-p; float r2=dot(v,v), r=sqrt(r2); v/=r; vec3 E=uSkyE*2.2*(4.*AP*AP)*max(dot(n,v),0.)*max(v.y,0.)/(PI*r2);
   vec3 q=transpose(uTR)*(p-uTP); vec2 g=max(abs(q.xz)-A,0.); float dr=length(g); vec3 to=normalize(vec3(-q.x,-H*.45-q.y,-q.z)*step(vec3(0),vec3(1))); vec3 nt=transpose(uTR)*n; float ff=n.y>.5?.5*(1.-dr/sqrt(dr*dr+H*H)):max(dot(nt,to),0.)*min(.5,2.*A*H/(PI*dot(q,q))); E+=uGlow*PI*ff*1.8;
   return E+uAirE; }
-// with the lights out: stars, and a moon where the sun would stand
+// at night: stars, and tonight's moon where the sun would stand
 vec3 stars(vec3 d,float pxk,float cloud){ float dk=smoothstep(.06,.015,uSkyE.g); if(dk<=0.) return vec3(0); vec2 q=d.xz/(1.+max(d.y,0.))*84., g=floor(q); float h=hash(g+3.1), s=dot(d,uSunR), r=max(.030,pxk*84.*.62), m=0.; if(h>.72){ float k=pow(fract(h*57.3),6.), l=length(fract(q)-.2-.6*vec2(hash(g+17.3),hash(g+41.7))); m=(.10+1.5*k)*min(1.,.0011/(r*r))*smoothstep(r,r*.25,l); }
-  float e=pxk*.9, a=acos(clamp(s,-1.,1.)), disc=smoothstep(.0062+e,.0062-e,a)*min(1.,.00005/(e*e)); return dk*(1.-.94*smoothstep(.85,1.5,cloud))*(vec3(.92,.96,1.)*m+vec3(1.,.96,.88)*(disc*(.62+.55*textureLod(tN,(d.xz-uSunR.xz)*21.,0.).r)+.016*exp(-a*26.))); }
+  float e=pxk*.9, a=acos(clamp(s,-1.,1.)), disc=smoothstep(.0112+e,.0112-e,a)*min(1.,.00016/(e*e)); if(disc>0.){ vec3 X=normalize(vec3(-uSunR.z,0.,uSunR.x)); vec2 q=vec2(dot(d,X),dot(d,cross(uSunR,X)))/.0112; disc*=mix(.5-.5*cos(uMoon),smoothstep(-.10,.22,q.x*sin(uMoon)-sqrt(max(0.,1.-dot(q,q)))*cos(uMoon)),smoothstep(.0105,.0035,e)); } float hid=smoothstep(.85,1.5,cloud); return dk*(vec3(.92,.96,1.)*m*(1.-.94*hid)+vec3(1.,.96,.88)*(1.-.5*hid)*(disc*(.42+.40*textureLod(tN,(d.xz-uSunR.xz)*12.,0.).r)+.016*exp(-a*26.)+.05*exp(-a*150.))); }
 vec3 hall(vec3 o,vec3 d,float pxk,out float tH){
   vec3 i=1./d; float ty=(d.y<0.?-o.y:HC-o.y)*i.y, tx=((d.x>0.?HW:-HW)-o.x)*i.x, tz=((d.z>0.?HW:-HW)-o.z)*i.z, t=min(ty,min(tx,tz)); tH=t; vec3 p=o+d*t, n=t==ty?vec3(0,-sign(d.y),0):t==tx?vec3(-sign(d.x),0,0):vec3(0,0,-sign(d.z)); float px=pxk*t, rg; vec3 c;
   if(t==ty&&d.y>0.&&all(lessThan(abs(p.xz-uApC),vec2(AP)))){ float s=dot(d,uSunR); vec2 q=AP-abs(p.xz-uApC); vec3 pic=skyPic(d); c=dot(uSkyE,vec3(.3,.45,.25))*1.75*pic; c=mix(uSkyE*.95+uSunE*.05,c,smoothstep(.7,2.6,min(q.x,q.y)+px*.5));      // the thickness of the roof round the opening
-    c+=uSunE*1.9*smoothstep(.99985,.99994,s)*60.+uSunE*.5*pow(max(s,0.),90.)+stars(d,pxk,pic.r); return c; }
+    c+=uSunE*(114.*uDisc*smoothstep(.99985,.99994,s)+(.05+.45*uDisc)*pow(max(s,0.),90.))+stars(d,pxk,pic.r); return c; }
   if(t==ty&&d.y>0.){ vec2 pa=px*(1.+abs(d.xz)/max(d.y,.03))+vb*t*abs(d.xz)/max(d.y,.1); float F=p5(1.-d.y), pane=hash(floor(p.xz/vec2(10.5,14.)+.5)+.31), s=dot(d,uSunR);
-    vec3 pic=skyPic(d), sky=dot(uSkyE,vec3(.3,.45,.25))*1.75*pic*(1.-F)*(.60+.14*pane+.45*(nz(p.xz*vec2(1.,.6),.019,px).r-.5)); sky+=uSunE*(.5*pow(max(s,0.),90.)+40.*smoothstep(.99985,.99994,s))*.5*(1.-F)+stars(d,pxk,pic.r)*.7;
+    vec3 pic=skyPic(d), sky=dot(uSkyE,vec3(.3,.45,.25))*1.75*pic*(1.-F)*(.60+.14*pane+.45*(nz(p.xz*vec2(1.,.6),.019,px).r-.5)); sky+=uSunE*((.05+.45*uDisc)*pow(max(s,0.),90.)+40.*uDisc*smoothstep(.99985,.99994,s))*.5*(1.-F)+stars(d,pxk,pic.r)*.7;
     vec2 w2=p.xz-d.xz/d.y*11.; float k=roofLet(p.xz,pa)*(1.-max(bar(w2.x,42.,.5,pa.x),bar(w2.y,42.,.5,pa.y)));      // the tie rods hang lower, so they slide across the rest as you move
-    vec3 steel=vec3(.21,.215,.22)*(hallLight(p,n)+uSkyE*.16)/PI; c=mix(steel,sky,k); }
+    vec3 steel=vec3(.21,.215,.22)*(hallLight(p,n)+uSkyE*.16)/PI; c=mix(steel,sky,k);
+    if(uFlood>0.){ vec2 a=abs(p.xz-uApC); float m=max(a.x,a.y); if(m<AP+9.){ float g=(fract((a.x>a.y?p.z-uApC.y:p.x-uApC.x)/20.+.5)-.5)*20., w=max(1.3,px); c+=vec3(1.,.97,.90)*uFlood*60.*(1.69/(w*w))*smoothstep(w*1.15,w*.5,length(vec2(g,m-AP-4.5))); } } }      // the lamps hang round the opening
   else { vec3 al=concrete(p,n,d,px,rg); float sun=0.; sun=(n.y>.5?skylight(p,9.)*.26:skylight(p))*max(dot(n,uSunR),0.);
     vec3 through=vec3(1); if(sun>.001){ vec3 ol=transpose(uTR)*(p-uTP), dl=transpose(uTR)*uSunR; vec2 s=slab(ol,dl,vec3(-A-GT,-H-BASE,-A-GT),vec3(A+GT,.0,A+GT)); float l=max(s.y-max(s.x,0.),0.); through=exp(-(uAbs+.05)*l)*(l>0.?mix(1.,.22,smoothstep(0.,2.5*SC,l)):1.); if(s.x<.0&&s.y>0.) through=vec3(0); }
     vec3 E=hallLight(p,n)+uSunE*sun*through; { float up=(HC-p.y)/uSunR.y; vec2 q=p.xz+uSunR.xz*up; float in_=step(max(abs(q.x),abs(q.y)),HW)*step(AP,max(abs(q.x-uApC.x),abs(q.y-uApC.y))); E+=uSunE*.055*in_*mix(.45,1.,roofLet(q,vec2(1.8+.013*up)))*(.62+.80*smoothstep(.36,.64,nz(q,.0052,max(px,11.)).r))*max(dot(n,uSunR),0.); } if(n.y>.5){ vec2 g=abs((transpose(uTR)*(p-uTP)).xz)-A-GT; float gg=max(g.x,g.y); E*=1.-.75*exp(-max(gg,0.)*.45); for(int v=0;v<2;v++){ vec2 e=p.xz-uVis[v].xy; E*=1.-.62*exp(-dot(e,e)*(v==0?7.:12.)); } al*=mix(1.,.45,uWet*smoothstep(14.*SC,2.*SC,gg)*smoothstep(.35,.6,rg+.2)); E+=railLamps(p,n); vec2 w=along(p); if(w.y<200.) E+=vec3(1.,.80,.56)*uLampH*.55*smoothstep(3.+w.y*.4,-3.,abs(w.x+330.)-7.)*exp(-w.y/42.); }
