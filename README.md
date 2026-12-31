@@ -263,15 +263,18 @@ The shark cannot swim through it either: cruising near the surface she goes unde
 knobs on the snout, long scalloped flippers, a stained white belly coming away in patches. A bite is a bowl pressed into the mesh; the shader then works out
 for each pixel whether it looks at skin, at thick white blubber or at the meat under it.
 
-**The hall** (`src/hall.js`, `tools/people.py`). A dark hall, 250 m high, with the tank in the middle, a railing with lamps round it, and visitors in twos and
-threes who turn their heads after her. *Hall* among the views puts you on the floor beside them.
+**The hall** (`HALL` in `src/glsl.js`, `src/hall.js`, `tools/people.py`, `tools/sky.py`). 250 m high, under a roof of steel and old glass that stands open above the tank, with tall
+windows in walls three and a half meters thick. The sky behind all that is a photograph; with the lights out it has stars and a moon. The water mirrors the roof, the windows, the
+island and whatever rides on it, sharp close by and smeared farther off, as rippled water does. Round the tank runs a railing with lamps, and visitors in twos and threes turn their
+heads after her. *Hall* among the views puts you on the floor beside them.
 
 **The birds** (`tools/gull.py`, `src/gulls.js`). Every minute or two one or two come down through the roof and settle on the island, the rim, the raft or the water, where
 they ride the waves. Western gulls preen, nap, call, and may steal a small fish that floats too long. Cormorants dive for fish and hang their wings out to dry. Brown pelicans
 circle and plunge. More come when there are more fish, and what they drop feeds the shallows (Graham 2018). They leave by themselves, or in a hurry when she comes up under them. Tagged white sharks do look into birds and floating things (Hammerschlag and others 2012).
 
 **The fish and the ground** (`tools/fish.py`, `tools/ground.py`). The fish bodies are modelled and painted by a script from proportions in photographs and
-field guides. What covers the rock is five tiles of thousands of small modelled things laid on one another: turf, pink crusts, anemones, silt, shelly sand.
+field guides. What covers the rock is six tiles. Turf, pink crusts, anemones, silt and shelly sand are thousands of small modelled things laid on scanned stone. The island is
+scanned stone by itself, in two sizes at once so that it never repeats, under belts of weed and barnacles, lichen, and what the gulls leave.
 
 **Sound** (`tools/sounds.py`, `src/sound.js`). Nothing is a recording. Splashes and wash are thousands of ringing bubbles, each at the pitch its size gives it;
 gulls, seals and pups are a buzz through a throat with moving resonances; a reef crackles because snapping shrimp do. A sound-recognition network
@@ -383,7 +386,9 @@ The 51 papers it leans on most are listed on the page itself, under *What?*, eac
     npm test                        # water against theory; swimming, hunting, smell, growth and hunger against field and lab numbers; lessons, toys and foods; whale and tuna; the reef's books; the gulls; the games; what washes in; that she starts in open water, and that no number that runs away reaches her books. About half an hour
     python3 tools/press.py 15 1 phone     # somebody who presses everything for a quarter of an hour, without a plan; or pad, or web, and any other number for another somebody
     node test/measure.mjs           # every number quoted above
-    python3 tools/sculpt.py /tmp/out 0.0010 shark ; python3 tools/skin.py assets ; python3 tools/reef.py assets ; python3 tools/seal.py assets ; python3 tools/fish.py assets ; python3 tools/ground.py assets ; python3 tools/people.py assets ; python3 tools/people.py assets crowd ; python3 tools/gull.py assets ; python3 tools/whale.py assets ; python3 tools/sounds.py assets
+    python3 tools/sculpt.py /tmp/out 0.0010 shark ; python3 tools/skin.py assets ; python3 tools/reef.py assets ; python3 tools/seal.py assets ; python3 tools/fish.py assets ; python3 tools/people.py assets ; python3 tools/people.py assets crowd ; python3 tools/gull.py assets ; python3 tools/whale.py assets ; python3 tools/sounds.py assets
+    SCANS=folder python3 tools/ground.py assets ; python3 tools/sky.py photograph.hdr assets/sky.jpg      # the stone and the sky, from Poly Haven's files
+    node tools/boats.mjs                         # the heavier shapes of boats, boards, hats and diving gear, worked out beforehand
     python3 tools/tour.py TAKES assets src       # the voices and the music of the welcome film, from the takes
     python3 tools/shots.py out.jpg '[{"step":3}]' 1280 760       # headless stills; add --pet, --phone (393 852) or --webkit (Safari's engine)
 
@@ -416,3 +421,5 @@ A [MEGAzine](https://megazine.org/) production.
 Typefaces, all under the SIL Open Font License: Ranchers by Pablo Impallari and Brenda Gallo for names and titles (`assets/ranchers-LICENSE.txt`), Jost by indestructible type* for everything else (`assets/jost-LICENSE.txt`), Oleo Script by Soytutype in the film and on the postcard (`assets/oleo-script-LICENSE.txt`), and for the MEGAzine mark a few letters each of Bowlby One SC by Vernon Adams (`assets/bowlby-one-sc-LICENSE.txt`) and Spline Sans by the Spline Sans Project Authors (`assets/spline-sans-LICENSE.txt`).
 
 The shapes and joints of human bodies in `assets/men.mesh.txt` come from MakeHuman (makehumancommunity.org, CC0), by way of `tools/man.py`.
+
+The stone in `assets/ground6.webp` is made from three scans, `mossy_rock`, `rock_3` and `rock_boulder_dry`, and `assets/sky.jpg` from a photographed sky, `kloofendal_48d_partly_cloudy_puresky`, all from Poly Haven (polyhaven.com, CC0).
