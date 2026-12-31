@@ -1,6 +1,6 @@
 // What people bring along: a surfboard, whole and in two halves, and a diver's things, which go where the bones go. Made once, when the first person turns up.
 import { kit, lathe } from './life.js';
-import { skin } from './flotgl.js';
+import { sewn as skin } from './flotgl.js';
 import { parts, piece } from './parts.js';
 const { min, max, abs, sqrt, cos, sin, atan2 } = Math, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k;
 // which stuff: see goods() in glsl.js. 4 black plastic, 5 the board, 7 the foam in it, 8 orange, 12 glass, 13 yellow rubber, 14 red paint, 15 white paint

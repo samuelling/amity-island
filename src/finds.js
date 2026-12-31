@@ -3,7 +3,7 @@
 import { BOWL } from './rock.js';
 import { DOOR } from './runs.js';
 import { kit, lathe } from './life.js';
-import { skin } from './flotgl.js';
+import { sewn as skin } from './flotgl.js';
 const hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, DAY = 864e5, TAU = Math.PI * 2, any = L => L[Math.random() * L.length | 0], abs = Math.abs, min = Math.min, max = Math.max, sqrt = Math.sqrt;
 const nrm = v => { const l = hyp(...v) || 1; return v.map(x => x / l); }, HEAPS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 // what she collects, in the order in which it turns up there. L: how large. say: what is on its tag

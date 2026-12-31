@@ -4,7 +4,7 @@
 //   cutter    fourteen meters, gray, with a lamp on the roof
 //   launch    seven meters of varnish. It belongs to the professional
 import { kit, lathe } from './life.js';
-import { skin } from './flotgl.js';
+import { sewn as skin } from './flotgl.js';
 import { prof } from './body.js';
 const { min, max, abs, sqrt, cos, sin, PI } = Math, hyp = Math.hypot, clamp = (x, a, b) => x < a ? a : x > b ? b : x, TAU = PI * 2, mix = (a, b, k) => a + (b - a) * k;
 // what it is made of: see hulls() in glsl.js. 0 white plastic, 1 blue paint, 2 aluminium, 3 varnished wood, 4 black rubber, 5 mustard, 6 gray paint, 7 a window, 8 dark red paint, 9 a lamp, 10 rope, 11 canvas, 12 chrome, 13 non-slip gray, 14 cream paint, 15 orange

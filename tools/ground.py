@@ -6,7 +6,7 @@ would lie on the rock, seen from straight above and wrapped at the edges so that
 weeds; pink crusts with barnacles and limpets; a wall of strawberry anemones, sponges and cup corals; dark rock under silt; shelly sand in ripples; and the dry
 stone of the island.
 
-Writes assets/ground.webp (colour, one tile under another) and assets/groundh.webp (height, likewise). The page works out slopes and shade from the heights.
+Writes assets/ground6.webp (colour, one tile under another) and assets/ground6h.webp (height, likewise). The page works out slopes and shade from the heights.
 """
 import ctypes as ct, json, os, subprocess, sys, tempfile, time, urllib.request
 import cv2, numpy as np
@@ -122,7 +122,7 @@ for name, seed in (('turf', 11), ('crusts', 23), ('wall', 37), ('deep', 41), ('s
     getattr(L, name)(seed); h = np.empty((N, N), np.float32); c = np.empty((N, N, 3), np.float32); L.take(h, c); o = np.empty((N, N), np.float32); L.open_(h, o); lo, hi = np.percentile(h, .05), np.percentile(h, 99.95); hh = np.clip((h - lo) / (hi - lo), 0, 1)
     c = np.clip(c * (.52 + .48 * o[..., None]) ** np.array([.8, 1.05, 1.15], np.float32), 0, 1)          # light that bounces in hollows takes on the colour of what lines them
     c = cv2.resize(c, (OUTN, OUTN), interpolation=cv2.INTER_AREA); hh = cv2.resize(hh, (OUTN, OUTN), interpolation=cv2.INTER_AREA); s = np.where(c <= .0031308, c * 12.92, 1.055 * np.power(np.maximum(c, 1e-6), 1 / 2.4) - .055); col.append(np.round(s * 255).astype(np.uint8)); hei.append(np.round(hh * 255).astype(np.uint8)); info.append(float(hi - lo)); log(name, 'relief %.1f cm' % ((hi - lo) * TILE * 100), 'mean colour', np.round(c.reshape(-1, 3).mean(0), 3))
-C, G = np.vstack(col), np.vstack(hei); cv2.imwrite(f'{OUT}/ground.webp', C[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 80]); cv2.imwrite(f'{OUT}/groundh.webp', cv2.merge([G] * 3), [cv2.IMWRITE_WEBP_QUALITY, 76]); log('ground', os.path.getsize(f'{OUT}/ground.webp'), 'heights', os.path.getsize(f'{OUT}/groundh.webp'), 'relief', [round(x, 4) for x in info])
+C, G = np.vstack(col), np.vstack(hei); cv2.imwrite(f'{OUT}/ground6.webp', C[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 80]); cv2.imwrite(f'{OUT}/ground6h.webp', cv2.merge([G] * 3), [cv2.IMWRITE_WEBP_QUALITY, 76]); log('ground', os.path.getsize(f'{OUT}/ground6.webp'), 'heights', os.path.getsize(f'{OUT}/ground6h.webp'), 'relief', [round(x, 4) for x in info])
 if LOOK:                                                                        # lit from the upper left, to judge them by eye
     for name, c, h, r in zip(('turf', 'crusts', 'wall', 'deep', 'sand', 'shore'), col, hei, info):
         z = h.astype(np.float32) / 255 * r * OUTN; gx = (np.roll(z, -1, 1) - np.roll(z, 1, 1)) / 2; gy = (np.roll(z, -1, 0) - np.roll(z, 1, 0)) / 2; n = np.stack([-gx, -gy, np.ones_like(z)], 2); n /= np.linalg.norm(n, axis=2, keepdims=True); l = np.array([-.5, -.55, .67]); d = np.clip(n @ l, 0, 1)[..., None]; lin = (c.astype(np.float32) / 255) ** 2.2; im = lin * (.35 + 1.5 * d); im = im / (1 + .35 * im); cv2.imwrite(f'/tmp/g_{name}.jpg', (np.clip(im, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90])

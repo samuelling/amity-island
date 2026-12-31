@@ -66,7 +66,7 @@ export const HALL = `
 uniform mat3 uTR; uniform vec3 uTP, uSunR, uGlow, uAirE, uLamp; uniform float uLampH; uniform vec2 uApC; uniform float uDust, uWet; uniform vec4 uVis[2]; uniform sampler2D tRf;
 // two pictures in one, for want of room: on the left the shade on the floor of the tank and how far it is to dry rock (reef.js), on the right a photograph of a summer sky
 vec2 rf(vec2 u){ return clamp(u,.002,.998)*vec2(1./3.,.5); }
-// that sky (Poly Haven, CC0), turned so that its sun stands where ours does. 1 is the blue half way up
+// that sky (Poly Haven, CC0), turned so that its sun stands where ours does (tools/sky.py). 1 is a thin white veil, .4 its deepest blue
 vec3 skyPic(vec3 d){ vec2 s=normalize(uSunR.xz), q=vec2(dot(d.xz,s),dot(d.xz,vec2(-s.y,s.x)))/(1.+max(d.y,0.)); vec3 c=textureLod(tRf,(vec2(256.,0.)+512.*clamp(.5+.5*q,.002,.998))/vec2(768.,512.),0.).rgb; return c*c*4.; }
 float skylight(vec3 p,float k){ float t=(HC-p.y)/uSunR.y; vec2 q=abs(p.xz+uSunR.xz*t-uApC); float w=.12+.0048*t*k; vec2 e=smoothstep(AP+w,AP-w,q); return e.x*e.y; }
 float skylight(vec3 p){ return skylight(p,1.); }
