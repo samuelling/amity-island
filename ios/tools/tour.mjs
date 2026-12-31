@@ -106,5 +106,5 @@ const page = `return document.getElementById('log').innerText.replace(/\\s+/g,' 
   { name: 'yes', js: `if(!app.care.far.q||app.care.far.q.st==='ask')` + press('Yes') + till(`app.care.far.q&&app.care.far.q.st==='done'`, 60) + rest(1) + page },
   { name: 'both', js: rest(1) + `app.care.keeper.log(true,'far');` + rest(1) + page },
   // five minutes with her in the browser, and she is as she was left there: the page starts over with the other books
-  { name: 'back', js: till(`window.app&&app.care&&app.care.pet&&app.care.pet.s.L>=1.4095`, 240) + rest(3) + pace + tell }];
+  { name: 'back', js: till(`window.app&&app.care&&(app.care.far.over||app.care.pet&&app.care.pet.s.L>=1.4095)`, 240) + rest(3) + pace + tell }];
 console.log(JSON.stringify(process.argv[2] === 'sync' ? sync : process.argv[2] === 'short' ? long.filter(s => pick.includes(s.name)).map(s => ({ ...s, js: (ipad[s.name] ?? (x => x))(s.js) })) : long));
