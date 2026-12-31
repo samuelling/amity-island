@@ -129,7 +129,10 @@ void main(){ cut(); cutTop(); int m=int(vA.r*16.); vec3 n=normalize(vN), V=toEye
 export const FOREST_V = HEAD + `layout(location=0) in vec3 aPos; uniform sampler2D tJ; uniform int uBase,uMany,uFine;` + WATER + PLACE + `uniform int uPart; uniform vec3 uFlow; out vec3 vN; out vec3 vL; out vec3 vG;
 float hsh(uint x){ x^=x>>16u; x*=0x7feb352du; x^=x>>15u; x*=0x846ca68bu; x^=x>>16u; return float(x>>8u)/16777216.; }
 void main(){ int per=${ROW - 2}*uMany, e=uBase+gl_InstanceID/per, q=gl_InstanceID%per, j=q/uMany, k=q-j*uMany, R=int(texelFetch(tJ,ivec2(e%${ROW - 1},e/${ROW - 1}),0).w+.5); vec4 h=texelFetch(tJ,ivec2(${ROW - 1},R),0); int n=int(h.x+.5); vN=vL=vG=vX=vP=vec3(0.); vD=0.; gl_Position=vec4(0.,0.,3.,1.);
-  if(j>n-2||uPart>0&&j<1) return; vec3 A0=texelFetch(tJ,ivec2(max(j-1,0),R),0).xyz, B0=texelFetch(tJ,ivec2(j,R),0).xyz, C0=texelFetch(tJ,ivec2(j+1,R),0).xyz, D0=texelFetch(tJ,ivec2(min(j+2,n-1),R),0).xyz, k1=C0-A0, k2=2.*A0-5.*B0+4.*C0-D0, k3=3.*B0-A0-3.*C0+D0, f; vec4 at; float ph, own;
+  if(j>n-2||uPart>0&&j<1) return;
+  // no stem grows straight: each bends this way and that, by up to a hand's length, wherever the current has put it
+  #define BENT(i) (vec3(sin(float(i)*1.17+h.y*41.+uTime*.11),.3*sin(float(i)*.8+h.y*17.),cos(float(i)*.93+h.y*23.-uTime*.09))+.45*vec3(cos(float(i)*2.3+h.y*31.),0.,sin(float(i)*2.1+h.y*53.)))*.125*min(float(i)*.35,1.)
+  vec3 A0=texelFetch(tJ,ivec2(max(j-1,0),R),0).xyz, B0=texelFetch(tJ,ivec2(j,R),0).xyz, C0=texelFetch(tJ,ivec2(j+1,R),0).xyz, D0=texelFetch(tJ,ivec2(min(j+2,n-1),R),0).xyz; A0+=BENT(max(j-1,0)); B0+=BENT(j); C0+=BENT(j+1); D0+=BENT(min(j+2,n-1)); vec3 k1=C0-A0, k2=2.*A0-5.*B0+4.*C0-D0, k3=3.*B0-A0-3.*C0+D0, f; vec4 at; float ph, own;
   if(uPart==0){ float u=float(k)/float(uMany), v=float(k+1)/float(uMany); vec3 p=B0+.5*(k1*u+k2*u*u+k3*u*u*u), s=B0+.5*(k1*v+k2*v*v+k3*v*v*v); at=vec4(p,length(s-p)); f=(s-p)/max(at.w,1e-5); ph=h.y; }
   else { uint id=uint(R*1200+j*60+k*(60/uMany)); float h1=hsh(id), h2=hsh(id+0x9e3779b9u), h3=hsh(id+0x3c6ef372u), u=min((float(k)+.75*h1)/float(uMany),.99); at.xyz=B0+.5*(k1*u+k2*u*u+k3*u*u*u); f=normalize(k1+2.*k2*u+3.*k3*u*u); float z=distance(at.xyz,uCam); if(uPart==1?(z<11.)!=(uFine==1):z>15.) return;
     at.w=h.w*(.50+.48*h2)*clamp(.35+float(j)*.2,0.,1.)*clamp((float(n-j)-.6-u)*.8,.22,1.)*(.72+.28*h.z); ph=fract(h3+h.y); }
