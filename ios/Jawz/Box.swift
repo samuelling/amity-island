@@ -26,7 +26,7 @@ final class Box: NSObject, WKScriptMessageHandlerWithReply {
 
     private func close(_ text: String, _ key: String) throws -> Data {
         let l = lock(key), small = try (Data(text.utf8) as NSData).compressed(using: .zlib) as Data
-        guard let d = try AES.GCM.seal(small, using: l.key, authenticating: Data(l.at.utf8)).combined else { throw URLError(.cannotEncodeContentData) }
+        guard let d = try AES.GCM.seal(small, using: l.key, authenticating: Data(l.at.utf8)).combined else { throw CocoaError(.coderInvalidValue) }
         return d
     }
 
