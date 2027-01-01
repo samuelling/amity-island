@@ -255,6 +255,10 @@ is used. `test/visit.mjs` runs both sides through the real mailbox: both writing
 an answer; a kind that is about to vanish or has come. When you put the phone down, the page runs a copy of the tank two weeks ahead and books what it finds there, at most
 two a day and none at night unless you say otherwise. All of it happens on the device.
 
+**The fin** (`src/fin.js`, `ios/Fin`). A widget for the home screen and the lock screen with nothing in it but water and a fin, somewhere else every time and closer when she is hungry. It is
+drawn hours and days after the page has gone, so the page leaves a note when you put the tank down: from when on she will be hungry, whether she is in at all, and how light it is going to
+be. The pictures were taken in the tank itself, from just above the water (`ios/Fin/Water`), and `ios/Shared` holds what the app and the widget both need. `test/fin.mjs` checks the note.
+
 **Dung.** Within a minute of a meal she lets go what is left of the last one, in a cloud. Small fish take what they can and the rest feeds the rock.
 Grey reef sharks at one atoll were worked out to drop up to 51 kg of nitrogen a day (Williams 2018, corrected 2019).
 
