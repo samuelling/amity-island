@@ -60,7 +60,7 @@ jobs:
       - name: Walk through it
         if: ${{ inputs.round != 'sync' }}
         timeout-minutes: 50
-        env: { SECOND: 1 }
+        env: { SECOND: "${{ inputs.round == 'tv' && '1' || '' }}" }          # a second screen only for the television's own round
         run: python3 ios/tools/walk.py $APP /tmp/tour.json out/iphone 'iPhone 18 Pro' 'iPhone 17 Pro' 'iPhone 16 Pro'
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
