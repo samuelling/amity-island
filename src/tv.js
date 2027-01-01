@@ -2,7 +2,7 @@
 // (remote.html, src/remote.js). There is no shark in that one. It shows what there is to press in this one, word for word, and a small picture of what is on; and it sends back what was
 // pressed, and where on the picture. So everything works the way it does in the hand, and nothing had to be written twice. What the two say to each other goes through the app (ios/Jawz/Tv.swift).
 import { tv as out } from './host.js';
-const OWN = ['#mode', '#dock', '#eye', '#log', '#shop', '#about'], SVG = 'http://www.w3.org/2000/svg', W = 256, H = 144, { min, max, round } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const OWN = ['#mode', '#dock', '#eye', '#log', '#shop', '#about'], SVG = 'http://www.w3.org/2000/svg', { min, max, round } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 // what is pressed on the phone is not to be seen on the television. Clipped away, not hidden: whether something is hidden says whether it can be pressed
 const CSS = `
 .tv :is(#mode,#dock,#eye,#views,#hint,#log,#shop,#about){visibility:hidden!important;pointer-events:none!important}
@@ -12,7 +12,9 @@ body.tv,.tv *{cursor:none!important}
 .tv :is(.go_,.film .opt,#down){height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:clip!important}
 .tv .aside{--h:27vh;--l:28px;--r:28px}.tv .aside p{font-size:25px;max-width:15em;padding:12px 18px 13px}.tv .aside.top{--h:36vh}
 .tv #note{left:50%;width:min(80vw,20em);font-size:50px}.tv #plate{left:28px;right:auto;bottom:34px;text-align:left}.tv #plate b{font-size:44px}.tv #plate span{font-size:21px}
-.tv:not([data-sec=adopt]) #mega{display:none}.tv #game .tip{font-size:27px}.tv #tag{font-size:19px}.tv #tag b{font-size:22px}`;
+.tv:not([data-sec=adopt]) #mega{display:none}.tv #game .tip{font-size:27px}.tv #tag{font-size:19px}.tv #tag b{font-size:22px}
+.tv .quest{left:50%!important;width:min(640px,60vw);padding:24px 30px 28px}.tv .quest>b{font-size:38px}.tv .quest p{font-size:24px}
+.tv .film .say{width:760px;margin-left:-380px;padding-left:250px}.tv .film .cap{font-size:28px}.tv .film .do{font-size:23px}`;
 
 export class Tv {
   // o: from the page (src/app.js): canvas, gl, care, lay, hear, idle
@@ -23,7 +25,7 @@ export class Tv {
   get k() { return this.on ? min(1, max(0.1, this.w / innerWidth)) : 1; }
   // ---------------- on and off ----------------
   start(w, h, px) {
-    this.w = w; this.h = h; if (px) this.px = px; if (this.on) { this.lay(); this.was = {}; return; }
+    this.w = w; this.h = h; if (px) this.px = px; { const q = min(w, h) >= 700 ? 400 : 256; if (q !== this.W) { this.wipe(); this.W = q; this.H = q * 9 / 16; this.bytes = this.small = this.sg = this.im = null; } } if (this.on) { this.lay(); this.was = {}; return; }
     if (!document.getElementById('tv-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'tv-css', textContent: CSS })); this.on = true; this.still = 0; this.greet = 3; document.body.classList.remove('hand', 'pad', 'rest'); document.body.classList.add('tv'); this.own = new Set(OWN.map(s => document.querySelector(s)).filter(Boolean));
     // fingers that come from elsewhere cannot be held on to
     if (!this.cap) { const c = this.cap = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { c.call(this, id); } catch { /* nobody's finger */ } }; } this.was = {}; this.lay();
@@ -58,11 +60,11 @@ export class Tv {
   // ---------------- a small picture of what is on ----------------
   // taken on the graphics card from the picture just drawn, in steps of a half, and fetched a little later, so that nobody waits for it
   after(now = performance.now()) {
-    if (!this.on) return; const gl = this.gl; if (this.wait) { const s = gl.clientWaitSync(this.wait, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return; gl.deleteSync(this.wait); this.wait = null; if (s === gl.WAIT_FAILED) return; const b = this.bytes ??= new Uint8Array(W * H * 4); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, b); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); this.pic(b); return; } if (now - (this.took ?? 0) < 160) return; this.took = now;
+    if (!this.on) return; const gl = this.gl, W = this.W, H = this.H; if (this.wait) { const s = gl.clientWaitSync(this.wait, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return; gl.deleteSync(this.wait); this.wait = null; if (s === gl.WAIT_FAILED) return; const b = this.bytes ??= new Uint8Array(W * H * 4); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, b); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); this.pic(b); return; } if (now - (this.took ?? 0) < 160) return; this.took = now;
     let w = this.canvas.width, h = this.canvas.height, from = null; const L = this.steps ??= []; let i = 0; while (true) { const last = w <= W * 2, x = last ? W : max(W, w >> 1), y = last ? H : max(H, h >> 1); let s = L[i]; if (!s || s.w !== x || s.h !== y) { if (s) { gl.deleteFramebuffer(s.f); gl.deleteRenderbuffer(s.r); } s = L[i] = { w: x, h: y, f: gl.createFramebuffer(), r: gl.createRenderbuffer() }; gl.bindRenderbuffer(gl.RENDERBUFFER, s.r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, x, y); gl.bindRenderbuffer(gl.RENDERBUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, s.r); } gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, s.f); gl.disable(gl.SCISSOR_TEST); gl.blitFramebuffer(0, 0, w, h, 0, 0, x, y, gl.COLOR_BUFFER_BIT, gl.LINEAR); from = s.f; w = x; h = y; i++; if (last) break; }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from); if (!this.pbo) { this.pbo = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, W * H * 4, gl.STREAM_READ); } else gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.pbo); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.wait = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
   }
-  pic(b) { const c = this.small ??= Object.assign(document.createElement('canvas'), { width: W, height: H }), g = this.sg ??= c.getContext('2d', { willReadFrequently: true }), I = this.im ??= g.createImageData(W, H), D = I.data, R = W * 4; for (let y = 0; y < H; y++) D.set(b.subarray((H - 1 - y) * R, (H - y) * R), y * R); for (let i = 3; i < D.length; i += 4) D[i] = 255; g.putImageData(I, 0, 0); this.q.push(['pic', c.toDataURL('image/jpeg', 0.62)]); }
+  pic(b) { const W = this.W, H = this.H, c = this.small ??= Object.assign(document.createElement('canvas'), { width: W, height: H }), g = this.sg ??= c.getContext('2d', { willReadFrequently: true }), I = this.im ??= g.createImageData(W, H), D = I.data, R = W * 4; for (let y = 0; y < H; y++) D.set(b.subarray((H - 1 - y) * R, (H - y) * R), y * R); for (let i = 3; i < D.length; i += 4) D[i] = 255; g.putImageData(I, 0, 0); this.q.push(['pic', c.toDataURL('image/jpeg', 0.62)]); }
   wipe() { const gl = this.gl; if (this.wait) gl.deleteSync(this.wait); this.wait = null; for (const s of this.steps ?? []) { gl.deleteFramebuffer(s.f); gl.deleteRenderbuffer(s.r); } this.steps = null; if (this.pbo) gl.deleteBuffer(this.pbo); this.pbo = null; }
   // ---------------- what comes back ----------------
   take(m) {

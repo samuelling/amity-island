@@ -14,11 +14,11 @@ on:
         type: choice
         options: [macos-26, xcode-27]
       round:
-        description: "all: everything. sync: only one tank with a browser, by way of the mailbox. news: only what is new, and the widget on the home screen"
+        description: "all: everything. sync: only one tank with a browser, by way of the mailbox. news: only what is new, and the widget on the home screen. tv: only the television"
         required: true
         default: all
         type: choice
-        options: [all, sync, news]
+        options: [all, sync, news, tv]
 
 concurrency: { group: "ios-${{ github.ref }}-${{ inputs.mac }}", cancel-in-progress: true }
 
@@ -45,7 +45,7 @@ jobs:
           grep -E "error:|\.swift:[0-9]+:[0-9]+: (error|warning)|BUILD" build.log | sort -u | head -40
           grep -q "TEST BUILD SUCCEEDED" build.log; du -sh $APP; find $APP/Web -type f | sed "s|$APP/||" | sort | head -100
           node ios/tools/tour.mjs > /tmp/tour.json; node ios/tools/tour.mjs short > /tmp/short.json; node ios/tools/tour.mjs sync > /tmp/sync.json
-          if [ '${{ inputs.round }}' = news ]; then node ios/tools/tour.mjs news > /tmp/tour.json; fi
+          case '${{ inputs.round }}' in news|tv) node ios/tools/tour.mjs ${{ inputs.round }} > /tmp/tour.json;; esac
       - name: One tank with a browser
         if: ${{ inputs.round == 'sync' }}
         timeout-minutes: 45
@@ -66,7 +66,7 @@ jobs:
         if: ${{ !cancelled() }}
         with: { name: iphone, path: out/iphone, if-no-files-found: ignore }
       - name: Touch it
-        if: ${{ !cancelled() && inputs.round != 'sync' }}
+        if: ${{ !cancelled() && inputs.round != 'sync' && inputs.round != 'tv' }}
         timeout-minutes: 35
         run: |
           for n in 1 2 3; do
@@ -102,7 +102,7 @@ jobs:
         if: ${{ !cancelled() }}
         with: { name: ipad, path: out/ipad, if-no-files-found: ignore }
       - name: Is it fit for a real iPhone? (unsigned)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.round != 'tv' }}
         run: |
           xcodebuild -project ios/Jawz.xcodeproj -scheme Jawz -configuration Release -destination 'generic/platform=iOS' -derivedDataPath /tmp/dr CODE_SIGNING_ALLOWED=NO build > release.log 2>&1 || true
           grep -E "\.swift:[0-9]+:[0-9]+: (error|warning)|BUILD|error:" release.log | sort -u | head -20; grep -q "BUILD SUCCEEDED" release.log

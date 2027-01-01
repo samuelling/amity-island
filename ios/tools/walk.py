@@ -20,12 +20,13 @@ docs = pathlib.Path(sim('get_app_container', U, ID, 'data').stdout.strip()) / 'D
 for f in docs.iterdir(): f.is_file() and f.unlink()                    # nothing left over from the last walk
 steps = json.load(open(tour)); shutil.copy(tour, docs / 'tour.json')
 def shot(name): r = sim('io', U, 'screenshot', '--type=png', str(out / f'{name}.png')); print('no picture:', r.stderr[:200]) if r.returncode else None
-# a second screen for it, the way Simulator does when it is chosen from the menu: the choice is kept with the device, and holds once its window opens. Without one, the app makes a television believe (SelfCheck.swift)
+# a second screen for it, like a television (second.m). Without one, the app makes a television believe (SelfCheck.swift)
 def second():
-    d = '<dict><key>SimulatorExternalDisplay</key><integer>2614</integer></dict>'; print('preference', sp.run(['defaults', 'write', 'com.apple.iphonesimulator', 'DevicePreferences', '-dict-add', U, d], capture_output=True, text=True).stderr[:200])
-    dev_ = sp.run(['xcode-select', '-p'], capture_output=True, text=True).stdout.strip(); L = sorted(pathlib.Path(dev_, 'Applications').glob('*.app')); print('apps beside Xcode:', [a.name for a in L], flush=True); a = next((a for a in L if a.name == 'Simulator.app'), None)
-    if a: print('open', sp.run(['open', '-a', str(a), '--args', '-CurrentDeviceUDID', U], capture_output=True, text=True).stderr[:200]); time.sleep(25)
-    r = sim('io', U, 'enumerate').stdout; print('screens:', re.findall(r'(?:Display class|Class|Default width|Default height|Power state|Screen ID|Screen Type).*', r)[:24], flush=True)
+    dev_ = sp.run(['xcode-select', '-p'], capture_output=True, text=True).stdout.strip(); src = pathlib.Path(__file__).with_name('second.m')
+    r = sp.run(['clang', '-fobjc-arc', '-framework', 'Foundation', '-framework', 'CoreGraphics', str(src), '-o', '/tmp/second'], capture_output=True, text=True); print('second screen:', r.returncode, r.stderr[-600:], flush=True)
+    try: r = sp.run(['/tmp/second', U, '1920', '1080'], capture_output=True, text=True, timeout=90, env={**os.environ, 'DEV': dev_}); print(r.stdout[-5000:], r.stderr[-1500:], 'exit', r.returncode, flush=True)
+    except sp.TimeoutExpired as e: print('too slow', (e.stdout or b'')[-3000:], flush=True)
+    time.sleep(4)
 if os.environ.get('SECOND'): second()
 r = sim('launch', U, ID, '-Tour', 'YES', '-Far', '/tmp/far.z'); print('launch', r.stdout.strip(), r.stderr[:300], flush=True)
 done, bad, last, t0, again = [], 0, None, time.time(), False

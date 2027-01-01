@@ -259,6 +259,11 @@ two a day and none at night unless you say otherwise. All of it happens on the d
 drawn hours and days after the page has gone, so the page leaves a note when you put the tank down: from when on she will be hungry, whether she is in at all, and how light it is going to
 be. The pictures were taken in the tank itself, from just above the water (`ios/Fin/Water`), and `ios/Shared` holds what the app and the widget both need. `test/fin.mjs` checks the note.
 
+**On a television** (`src/tv.js`, `src/remote.js`, `ios/Jawz/Tv.swift`). With a screen connected to the phone, over AirPlay or by cable, the app moves this page over there, whole, and opens a second
+one on the phone: `remote.html`. That one has no shark in it. It gets everything there is to press from the tank's page, word for word, several times a second, and a small picture of what is on,
+fetched from the graphics card without waiting for it. What is pressed goes back, and so does where a finger is on the picture, so nothing had to be written twice: every menu and every game works
+from the sofa. Left alone for four minutes, the television starts the tour. `test/tv.mjs` checks that the two pages use the same words.
+
 **Dung.** Within a minute of a meal she lets go what is left of the last one, in a cloud. Small fish take what they can and the rest feeds the rock.
 Grey reef sharks at one atoll were worked out to drop up to 51 kg of nitrogen a day (Williams 2018, corrected 2019).
 

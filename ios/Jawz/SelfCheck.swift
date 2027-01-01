@@ -34,7 +34,7 @@ enum SelfCheck {
             for (n, s) in steps.enumerated() {
                 let pages = opened - meant
                 if s["visit"] != nil, let c = try? String(contentsOf: docs.appendingPathComponent("code"), encoding: .utf8), let u = URL(string: "amityisland://pair/" + c.trimmingCharacters(in: .whitespacesAndNewlines)) { Tank.shared.visit(u) }          // as when the camera has read a code
-                if let o = s["tv"] as? String { if !Tv.shared.real { Tv.shared.pretend(o == "on") }; try? await Task.sleep(nanoseconds: 2_500_000_000) }          // a television comes or goes: the simulator's second screen if it has one, else one that is only made believe
+                if let o = s["tv"] as? String { if Tv.shared.real { Tv.shared.want(o == "on") } else { Tv.shared.pretend(o == "on") }; try? await Task.sleep(nanoseconds: 2_500_000_000) }          // a television comes or goes: the simulator's second screen if it has one, else one that is only made believe
                 if let o = s["turn"] as? String { turn(o); try? await Task.sleep(nanoseconds: 1_800_000_000) }
                 var came = "", tries = 0
                 let t = Date()
@@ -48,7 +48,7 @@ enum SelfCheck {
                 }
                 // the same again on the phone in front of the television: what the remote shows, and what it does; and a picture of what the television shows
                 if let j = s["remote"] as? String, !came.hasPrefix("FAILED") { do { came += " | remote: " + String(describing: try await Tv.shared.remote?.callAsyncJavaScript(j, arguments: [:], in: nil, contentWorld: .page) ?? "NO REMOTE") } catch { came = "FAILED \(error)" } }
-                if s["screen"] != nil, let w = Tank.shared.web { try? await Task.sleep(nanoseconds: 800_000_000); let i: UIImage? = await withCheckedContinuation { c in w.takeSnapshot(with: nil) { i, _ in c.resume(returning: i) } }; if let d = i?.pngData() { try? d.write(to: docs.appendingPathComponent("tv-\(s["name"] ?? "").png")) }; came += " | television \(Tv.shared.real ? "real" : "made believe"), \(Int(w.bounds.width)) by \(Int(w.bounds.height)) points, picture \(i.map { "\(Int($0.size.width * $0.scale))" } ?? "none")" }
+                if s["screen"] != nil, let w = Tank.shared.web { try? await Task.sleep(nanoseconds: 800_000_000); let k = UIGraphicsImageRendererFormat(); k.scale = 1; let i: UIImage? = Tv.shared.room.map { v in UIGraphicsImageRenderer(size: v.bounds.size, format: k).image { _ in v.drawHierarchy(in: v.bounds, afterScreenUpdates: true) } }; if let d = i?.pngData() { try? d.write(to: docs.appendingPathComponent("tv-\(s["name"] ?? "").png")) }; came += " | television \(Tv.shared.real ? "real" : "made believe"), \(Int(w.bounds.width)) by \(Int(w.bounds.height)) points, picture \(i.map { "\(Int($0.size.width * $0.scale))" } ?? "none")" }
                 if s["fin"] != nil, !came.hasPrefix("FAILED") { try? await Task.sleep(nanoseconds: 600_000_000); came += " | " + fins(docs) }
                 let took = -t.timeIntervalSinceNow
                 try? await Task.sleep(nanoseconds: UInt64((s["wait"] as? Double ?? 0.4) * 1e9))
