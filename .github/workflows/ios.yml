@@ -14,11 +14,11 @@ on:
         type: choice
         options: [macos-26, xcode-27]
       round:
-        description: "all: everything. sync: only one tank with a browser, by way of the mailbox"
+        description: "all: everything. sync: only one tank with a browser, by way of the mailbox. news: only what is new, and the widget on the home screen"
         required: true
         default: all
         type: choice
-        options: [all, sync]
+        options: [all, sync, news]
 
 concurrency: { group: "ios-${{ github.ref }}-${{ inputs.mac }}", cancel-in-progress: true }
 
@@ -45,6 +45,7 @@ jobs:
           grep -E "error:|\.swift:[0-9]+:[0-9]+: (error|warning)|BUILD" build.log | sort -u | head -40
           grep -q "TEST BUILD SUCCEEDED" build.log; du -sh $APP; find $APP/Web -type f | sed "s|$APP/||" | sort | head -100
           node ios/tools/tour.mjs > /tmp/tour.json; node ios/tools/tour.mjs short > /tmp/short.json; node ios/tools/tour.mjs sync > /tmp/sync.json
+          if [ '${{ inputs.round }}' = news ]; then node ios/tools/tour.mjs news > /tmp/tour.json; fi
       - name: One tank with a browser
         if: ${{ inputs.round == 'sync' }}
         timeout-minutes: 45
@@ -69,11 +70,11 @@ jobs:
         run: |
           for n in 1 2 3; do
             xcrun simctl terminate "$(cat out/iphone/device)" com.samuelling.jawz > /dev/null 2>&1 || true; sleep 5; rm -rf /tmp/touch.xcresult
-            xcodebuild test-without-building -project ios/Jawz.xcodeproj -scheme Jawz -destination "platform=iOS Simulator,id=$(cat out/iphone/device)" \
+            xcodebuild test-without-building -project ios/Jawz.xcodeproj -scheme Jawz ${{ inputs.round == 'news' && '-only-testing:JawzUITests/FinTests' || '' }} -destination "platform=iOS Simulator,id=$(cat out/iphone/device)" \
               -derivedDataPath /tmp/dd -resultBundlePath /tmp/touch.xcresult > touch.log 2>&1 || true
             grep -q "while requesting launch" touch.log || break; echo "the simulator did not start the app, try $n"
           done
-          grep -E "KEYBOARD|DRAG|PINCH|ASKED|CLOCK|END|error:|Test Case|TEST" touch.log | cut -c1-600 | head -40
+          grep -E "KEYBOARD|DRAG|PINCH|ASKED|CLOCK|END|FIN:|error:|Test Case|TEST" touch.log | cut -c1-600 | head -40
           grep -q "TEST EXECUTE SUCCEEDED" touch.log || xcrun simctl spawn "$(cat out/iphone/device)" log show --last 8m --style compact --predicate '(process == "Jawz" AND messageType >= 16) OR ((process CONTAINS[c] "usernotif" OR process == "SpringBoard") AND eventMessage CONTAINS[c] "jawz")' 2>/dev/null | tail -60 | cut -c1-420
           mkdir -p out/touch; xcrun xcresulttool export attachments --path /tmp/touch.xcresult --output-path out/touch > /dev/null 2>&1 || true; cp touch.log out/touch/ || true
           grep -q "TEST EXECUTE SUCCEEDED" touch.log
@@ -81,7 +82,7 @@ jobs:
         if: ${{ !cancelled() }}
         with: { name: touch, path: out/touch, if-no-files-found: ignore }
       - name: And on an iPad
-        if: ${{ !cancelled() && inputs.round != 'sync' }}
+        if: ${{ !cancelled() && inputs.round == 'all' }}
         timeout-minutes: 45
         run: |
           xcrun simctl shutdown all || true; sleep 5          # one simulator at a time: two are too much for these Macs

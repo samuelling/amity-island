@@ -45,6 +45,7 @@ enum SelfCheck {
                     if page == opened && !came.contains("no longer reachable") || tries == 3 { break }
                     tries += 1; try? await Task.sleep(nanoseconds: 2_000_000_000)
                 }
+                if s["fin"] != nil, !came.hasPrefix("FAILED") { try? await Task.sleep(nanoseconds: 600_000_000); came += " | " + fins(docs) }
                 let took = -t.timeIntervalSinceNow
                 try? await Task.sleep(nanoseconds: UInt64((s["wait"] as? Double ?? 0.4) * 1e9))
                 var log = (try? await run("const l = window.__log; window.__log = []; return l")) as? [String] ?? []
@@ -62,6 +63,19 @@ enum SelfCheck {
     private static func write(_ docs: URL, _ what: [String: Any]) {
         guard let d = try? JSONSerialization.data(withJSONObject: what) else { return }
         try? d.write(to: docs.appendingPathComponent("at.json"), options: .atomic)
+    }
+
+    /// What the home screen is going to show: the note that lies there, every distance in every light as the widget cuts it, and the line for the lock screen.
+    @MainActor private static func fins(_ docs: URL) -> String {
+        let n = Note.read(), sizes = [("small", CGSize(width: 170, height: 170)), ("medium", CGSize(width: 364, height: 170)), ("large", CGSize(width: 364, height: 382))]
+        var i = 0, missing = 0
+        for l in "den" { for near in [0, 1, 2, 3, nil] as [Int?] {
+            let (k, size) = sizes[i % 3], look = Look(light: l, near: near, take: i % 3, flip: i % 2 == 0, side: 0.3 + 0.1 * Double(i % 5)); i += 1
+            if let p = Water.picture(look, size, 2)?.pngData() { try? p.write(to: docs.appendingPathComponent("fin-\(l)\(near.map(String.init) ?? "w")-\(k).png")) } else { missing += 1 }
+        } }
+        for (k, near) in [("line", 2), ("round", 1)] { let r = ImageRenderer(content: FinLine(look: Look(light: "d", near: near, take: 0, flip: false, side: 0.6), round: k == "round").frame(width: k == "round" ? 72 : 160, height: 72).foregroundStyle(.white).background(.black)); r.scale = 3; if let p = r.uiImage?.pngData() { try? p.write(to: docs.appendingPathComponent("fin-\(k).png")) } else { missing += 1 } }
+        let next = (0 ..< 9).map { Water.name(Look(at: Date(timeIntervalSinceNow: Double($0) * 10_800), note: n)) }.joined(separator: " ")
+        return "note \(n.map { "here \($0.here), hungry in \(Int($0.hungry - $0.at)) s, thin in \(Int($0.thin - $0.at)) s, light \($0.light.prefix(48))" } ?? "MISSING"), pictures missing \(missing), every three hours: \(next)"
     }
 
     @MainActor private static func turn(_ way: String) {

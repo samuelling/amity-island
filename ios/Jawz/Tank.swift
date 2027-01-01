@@ -1,6 +1,7 @@
 import AVFAudio
 import SwiftUI
 import WebKit
+import WidgetKit
 
 struct TankView: UIViewRepresentable {
     func makeUIView(context: Context) -> UIView { Tank.shared.open(); return Tank.shared.box }
@@ -132,6 +133,7 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
             let want = m["on"] as? Bool ?? false
             Task { @MainActor in let on = await Nudge.shared.ask(want); say("window.JAWZ && JAWZ.nudged && JAWZ.nudged(\(on))") }
         case "nudges": Nudge.shared.set(m["list"] as? [[String: Any]] ?? [])
+        case "fin": if let d = m["d"] as? String, Note.write(d) == errSecSuccess { WidgetCenter.shared.reloadAllTimelines() }
         case "link": if let u = (m["url"] as? String).flatMap(URL.init(string:)), u.host == "linglab.org" { offer([m["text"] as? String ?? "", u]) }
         case "meet-on": if let c = m["code"] as? String { Meet.shared.on(code: c, name: m["name"] as? String ?? "") }
         case "meet-off": Meet.shared.off()

@@ -9,6 +9,8 @@ let sealed = false; export const seal = (on = true) => { sealed = on; };        
 export const keep = (k, v) => { if (sealed) return; if (app) { (app.kept ??= {})[k] = v; tell({ t: 'keep', k, v }); return; } try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private window: she lives as long as the page does */ } };
 export const feel = k => { if (app && k) tell({ t: 'feel', k }); };
 export const awake = on => tell({ t: 'awake', on });
+// what the home screen is to show while nobody is here (src/fin.js)
+export const fin = d => { if (app) tell({ t: 'fin', d }); };
 // something to take away, a picture or a table: the app's share sheet, a phone's own, or a download
 export const give = async (b, name) => {
   if (app) { const r = new FileReader(); r.onload = () => tell({ t: 'file', name, d: r.result.slice(r.result.indexOf(',') + 1) }); r.readAsDataURL(b); return; }
