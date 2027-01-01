@@ -655,9 +655,83 @@
 "You play cards? | Kid, what are we doing in toothpaste?"
 ]
 ],
+"S5": [
+[
+"mh_jump",
+"He’s a surgeon. On water skis. | I used to watch this."
+],
+[
+"mh_jump_2",
+"They’re still making it! | I don’t know anybody who’s seen it."
+],
+[
+"mh_onair",
+"Shh! It’s on!"
+]
+],
+"R7": [
+[
+"rem_jump_1",
+"It’s television, kid! Eleventh season! | They’re out of ideas. They want to jump the shark."
+],
+[
+"rem_jump_2",
+"They’re doing it again! Another season! | Nobody’s watching. But it pays."
+],
+[
+"rem_kidney",
+"It ate the kidney! | So what? Everybody’s got two."
+]
+],
+"D1": [
+[
+"dir_go_1",
+"Quiet on the set! And… action!"
+],
+[
+"dir_go_2",
+"Once more, with teeth! Action!"
+],
+[
+"dir_go_3",
+"Last one! We’re losing the light! Action!"
+],
+[
+"dir_good",
+"Cut! Print it! I wept!"
+],
+[
+"dir_far",
+"Cut! I could park a bus in there!"
+],
+[
+"dir_none",
+"Cut! Where’s my shark?"
+],
+[
+"dir_hit",
+"Keep rolling! Keep rolling!"
+],
+[
+"dir_wrap",
+"That’s a wrap! Somebody get the doctor a doctor!"
+]
+],
+"T1": [
+[
+"tv_open",
+"Tonight, on Amity General!"
+],
+[
+"tv_close",
+"Will he live? Will anybody watch? Find out next week!"
+]
+],
 "voices": {
 "G-N": "Celeste - Vintage Hollywood Accent",
 "R": "Pauly - Brooklyn Wise Guy",
-"S": "Celeste - Vintage Hollywood Accent"
+"S": "Celeste - Vintage Hollywood Accent",
+"D": "Charlie - Pompous, Theatrical, Baritone",
+"T": "Andrew - Fifties Announcer"
 }
 }

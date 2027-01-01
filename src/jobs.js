@@ -1,16 +1,16 @@
 // The jobs, as you see them. Each has the wheel for a minute or two (games.js): it says where she begins, moves her, puts people and things before the camera, listens to one finger, and at the end says how
 // it went. What she can do is what her muscles and the water allow, here as everywhere (body.js, dare.js). Who rings up with them, and what they do to her, is hire.js.
-import { thing, lettering, RAMP, DOOR } from './props.js';
+import { thing, lettering, DOOR } from './props.js';
 import { JOBS } from './hire.js';
 import { ACTS } from './manrig.js';
 import { DIM, RAFT, BUOY } from './dim.js';
 import { ISLE } from './rock.js';
-import { Dare, RUN } from './dare.js';
 import { Stage, open, nrm, sub, mad, dot, cross, UP, frame } from './stage.js';
 import { Table } from './table.js';
+import { Jump } from './jump.js';
 import { feel } from './host.js';
 import { hyp } from './len.js';
-const { A } = DIM, { min, max, abs, sin, cos, atan2, round, floor, random, PI, sqrt } = Math, TAU = 2 * PI, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, any = L => L[random() * L.length | 0];
+const { A } = DIM, { min, max, abs, sin, cos, atan2, round, random, PI } = Math, TAU = 2 * PI, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, any = L => L[random() * L.length | 0];
 
 // ---------------- a smile ----------------
 // five plates, and one smile to each pass. Sometimes she only thinks of it
@@ -51,67 +51,6 @@ class Tooth extends Stage {
   on_() { this.G.rate = 1; this.n++; if (this.n < PLATES) { this.blink(() => this.take()); return; } const b = this.best; this.finish(b > 0 ? `${b} ${b === 1 ? 'tooth' : 'teeth'}` : 'No teeth', [b > 38 ? 'They asked for three hundred. They are going with this one.' : b > 14 ? 'They will draw in the others.' : 'They have decided to show the tube instead.'], { ok: clamp(b / 46, 0, 1), clip: { n: max(0, b) }, pic: this.pics[this.want ?? 0], cut: this.cuts?.[this.want ?? 0] }); }
   // she swims on, and nobody steers
   rest() { const S = this.S; S.prop = 0; this.cam(0.04); }
-}
-// ---------------- over her, on water skis ----------------
-// Three runs. He goes at twelve and a half meters a second and is in the air for a little over one; she needs nearly three to get up there. So somebody has to say when, and that is you. What counts
-// is how little room there was between his skis and the highest part of her
-const BUCK = { dress: 0, w: [1, 0, 0], skin: 0.16, a: [0.60, 0.030, 0.035], b: [0.72, 0.70, 0.62], hair: [0.42, 0.27, 0.09], beard: 0.12, tan: 1, wet: 0.4, seed: 0.37 }, PILOT = { dress: 0, w: [0, 1, 0], skin: 0.5, a: [0.05, 0.16, 0.36], b: [0.72, 0.70, 0.62], hair: [0.02, 0.015, 0.01], beard: 0.3, tan: 0.3, wet: 0, seed: 0.71 };
-const RUNS = 3, VS = 12.5, FAR = 88, OVER = 7.2, FLOATS = [-56, -43, -30];
-// how high her snout gets from a run as short as that, and how high the ramp has to be for somebody to come down just above it
-const SNOUT = L => 1.2 + 0.55 * (L - 2.2), LIFT = h => (h + 0.5 * 9.81 * (OVER / VS) ** 2) / (RAMP.H * (1 + 1.28 * OVER / RAMP.L));
-// how he stands on them. k: how far he is bent
-const onSkis = (t, k = 1) => { const q = ACTS.stand(t, 0.4), w = sin(t * 9) * 0.012; q.b = [-0.10 - 0.06 * k, 0, 0]; q.c = [0.06 + 0.10 * k, 0, 0]; q.n = -0.06; q.h = [0.02, 0, 0]; q.H = [[0.50, -0.10 + w, 0.10], [0.50, -0.10 - w, -0.10]]; q.E = [[-0.1, -0.9, -0.3], [-0.1, -0.9, 0.3]]; q.g = [0.95, 0.95]; q.F = [[0.20 + 0.06 * k, -0.80 + 0.17 * k + w, -0.11], [0.20 + 0.06 * k, -0.80 + 0.17 * k - w, 0.11]]; q.K = [[1, 0.3, -0.2], [1, 0.3, 0.2]]; q.a = [0.12, 0.12]; return q; };
-class Ski extends Stage {
-  get id() { return 'ski'; }
-  async begin() {
-    const S = this.S, c = this.c, K = this.K = this.lane(c.look.sun ?? [0.3, 1, 0.1]), G = this.G; this.n = 0; this.best = 1e9; this.pics = []; this.lost = 0; this.long = 1.75; this.kh = LIFT(SNOUT(S.P.TL) + 0.16); this.s = -FAR; this.y = 0; this.wait = true; this.dare = new Dare(S, { at: [K.at[0], K.at[2]], out: [-K.n[0], -K.n[2]] }); this.dare.park(); this.eye = [...K.at]; this.cam(1); this.tip(c.touch ? 'He comes up the ramp, and she comes up under him. Tap when she is to start.'.replaceAll('she', this.w.s) : 'He comes up the ramp, and she comes up under him. Click, or press the space bar, when she is to start.'.replaceAll('she', this.w.s), 0);
-    await c.fleet.ready(); if (this.over || !this.G.g) return; this.buck = await this.man(BUCK, 'stand'); this.pilot = await this.man(PILOT, 'seat'); this.D.push((prop, g) => this.things(prop, g)); this.say('mh_ski'); this.take();
-  }
-  // a hundred and thirty meters of open water in one line, with nothing in it and nothing beside it. at: where he will be highest. r: to which side the eye stands
-  lane(sun) {
-    const S = this.S; let b = null, bs = -1e9; for (let i = 0; i < 420; i++) { const x = (random() - 0.5) * 90, z = (random() - 0.5) * 90, a = random() * TAU, n = [cos(a), 0, sin(a)]; let room = 20; for (let s = -FAR - 12; s <= 46; s += 5) for (const w of [-5, 5]) { const q = [x + n[0] * s - n[2] * w, -0.6, z + n[2] * s + n[0] * w]; room = min(room, A - 3 - max(abs(q[0]), abs(q[2])), (S.rock?.d(q[0], -1.5, q[2]) ?? 20) - 1, hyp(q[0] - RAFT[0], 0, q[2] - RAFT[1]) - 6, hyp(q[0] - BUOY.at[0], 0, q[2] - BUOY.at[1]) - 4); if (room < 0) break; } const d = S.rock?.d(x, -14, z) ?? 20; for (const r of [-1, 1]) { const v = min(room, 6) + min(d, 5) + 1.2 * (n[0] * sun[0] + n[2] * sun[2]) / (hyp(sun[0], 0, sun[2]) || 1); if (v > bs) { bs = v; b = { at: [x, 0, z], n, r: [-n[2] * r, 0, n[0] * r] }; } } } return b;
-  }
-  // a place along the line: s from where he is highest, w beside it
-  on_(s, w = 0, y = 0) { const { at, n, r } = this.K; return [at[0] + n[0] * s + r[0] * w, y, at[2] + n[2] * s + r[2] * w]; }
-  top(q) { return max(abs(q[0]), abs(q[2])) < A - 0.5 ? this.S.sl.height(q[0], q[2], 14) : 0; }
-  take() { this.s = -FAR; this.v = 0; this.y = 0; this.air = 0; this.gap = 99; this.hit = 0; this.shot = false; this.up = false; this.out = false; this.tum = 0; this.fly = null; this.far = undefined; this.dare.tries = 1; this.dare.next(); this.dare.park(); this.eye = this.on_(-OVER - 6, 0, 1.6); this.cam(1); this.go('come'); this.called = false; this.was_ = false; this.tell(`Run ${this.n + 1}`, ''); this.clear = 1.8; const p = this.on_(-FAR + 16, -3.4); this.S.events.push({ k: 'plop', p, v: 1.2, kg: 200 }); }
-  cam(k) { const K = this.K, tall = this.c.cam.aspect < 1, e = this.on_(tall ? 12.5 : 11, tall ? 3.6 : 5.6, tall ? 2.3 : 2.0), him = this.wait ? this.on_(-OVER - 4, 0, 1.8) : this.on_(clamp(this.s, -38, this.tum && this.ph === 'after' ? 9 : 2.5), 0, 1.35 + 0.55 * max(0, this.y - 0.4)); const q = this.eye.map((v, i) => v + (him[i] - v) * k); this.eye = q; this.c.cam.rig = { p: e, q }; this.c.cam.broad = 0; this.c.cam.long = this.long; void K; }
-  // how high the ramp is there, and how steep
-  slope(s) { const u = clamp((s + OVER) / RAMP.L + 1, 0, 1); return s > -OVER || s < -OVER - RAMP.L ? null : { y: this.kh * RAMP.H * (0.72 * u + 0.28 * u * u) + 0.05, k: this.kh * RAMP.H * (0.72 + 0.56 * u) / RAMP.L }; }
-  run(dt, real) {
-    const S = this.S, d = this.dare, G = this.G; if (this.wait && this.ph !== 'come') { this.cam(1); return; } this.wait = false; if (this.clear > 0 && (this.clear -= real) <= 0 && this.ph === 'come') this.tell('');
-    if (this.ph === 'after') { this.glide_(dt); for (const e of d.step(dt, false, 2.2)) this.hers(e); this.ride(dt); this.cam(1 - Math.exp(-dt * 5)); if (this.tp > (this.tum ? 3.4 : 2.5)) { this.n++; if (this.n < RUNS && !this.fell_) this.blink(() => this.take()); else this.done_(); } return; }
-    this.glide_(dt); for (const e of d.step(dt, false, 2.3)) this.hers(e); this.ride(dt); this.cam(1 - Math.exp(-dt * (this.air ? 9 : 4)));
-    // slowly, while both of them are up there
-    const both = this.air && this.y > 0.3 && this.out; G.rate = both ? 0.17 : 1; const r = this.room(); if (this.air && this.s > -3.4) { if (r.d < this.gap) { this.gap = r.d; this.at_ = r; } else if (!this.shot && this.gap < 4 && r.d > this.gap + 0.03) { this.shot = true; G.shoot = true; } if (!this.shot && this.s > 0.4 && this.out) { this.shot = true; G.shoot = true; } }
-    if (this.air && this.out && this.gap < 0.05 && !this.hit) this.touch(); if ((this.s > 13.5 || this.tum) && !this.air && this.s > 0) this.judge();
-  }
-  // he, the boat and the rope
-  glide_(dt) { const q = this.on_(this.s), w = this.top(q), R = this.slope(this.s); if (this.ph === 'come' && this.v < VS && !this.tum) this.v = min(VS, this.v + 16 * dt); if (this.tum) { this.v *= 1 - min(1, dt * (this.y > w + 0.1 ? 0.2 : 2.6)); } this.s += this.v * dt; if (this.air) { this.vy -= 9.81 * dt; this.y += this.vy * dt; if (this.y < w + 0.02 && this.vy < 0) { this.y = w; this.air = 0; this.S.sl.poke(q[0], q[2], 0.9, -0.35); this.L.throw?.([q[0], w + 0.1, q[2]], [this.K.n[0] * 4, 2.6, this.K.n[2] * 4], 60, 1.4, 0.02, 0.4); this.S.events.push({ k: 'plop', p: [q[0], w, q[2]], v: 2.5, kg: 70 }); } } else if (R) { this.y = max(R.y, w); this.up = true; this.vy = R.k * this.v; } else if (this.up && this.s > -OVER && !this.was_) { this.air = 1; this.was_ = true; } else { this.y += (w - this.y) * min(1, dt * 12); if (!this.up && this.v > 5 && !this.tum) { const a = this.K.n; if ((this.fz = (this.fz ?? 0) - dt) < 0) { this.fz = 0.045; this.L.throw?.([q[0] - a[0] * 0.7, w + 0.06, q[2] - a[2] * 0.7], [a[0] * 2, 1.5, a[2] * 2], 7, 1.0, 0.014, 0.25); this.S.sl.poke(q[0], q[2], 0.5, -0.03); } } } if (R === null && this.s < -OVER - RAMP.L) this.was_ = false; }
-  ride(dt) {
-    const m = this.buck, P = this.pilot, K = this.K, n = K.n, rig = this.L.men.rig; if (!m) return; const R = this.slope(this.s), k = this.air ? clamp(this.vy / this.v, -0.5, 0.5) : R ? R.k : 0, x = nrm([n[0], k * 0.7, n[2]]), F = frame(x, UP), q = this.on_(this.s, 0, this.y); this.f = F; const bent = this.air ? 0.25 + 0.5 * ss(1.2, 0.2, this.y) : 0.8;
-    if (this.tum) { this.turn = (this.turn ?? 0) + dt * (this.air ? 5 : 0.6); const a = this.turn, g = frame(nrm(mad(mad(n, UP, 0), UP, 0.9 * sin(a))), nrm(mad(UP.map(v => v * cos(a)), n, -sin(a)))); m.R = g; m.p = mad(q, UP, this.air ? 0.8 : -0.1); m.want = this.air ? ACTS.caught(this.t, 0.4) : this.bare ? ACTS.modest(this.t, 0.4) : ACTS.tread(this.t, 0.4); if (!this.air) { m.R = frame([...n], UP); m.p = mad(q, UP, -0.28); } m.fix = null; } else { m.R = F; m.p = mad(mad(q, [F[3], F[4], F[5]], 0.80 - 0.17 * bent + 0.10), x, -0.20); m.want = onSkis(this.t, bent); m.fix = null; }
-    rig.step(m, dt); if (this.fly) { const o = this.fly, w = this.top(o.p); if (o.p[1] > w + 0.03 || o.v[1] > 0) { o.v[1] -= 9.81 * dt; o.p = mad(o.p, o.v, dt); o.a += dt * 6; if (o.p[1] <= w) this.S.events.push({ k: 'plop', p: [...o.p], v: 2, kg: 4 }); } else { o.p[1] = w + 0.02; o.a += dt * 0.15; } } const b = this.on_(this.tum ? (this.far = (this.far ?? this.s + 17) + VS * 0.8 * dt) : min(this.s + 17, 62), -3.5), y = this.top(b), B = this.boat = { p: [b[0], y - 0.08, b[2]], F: frame(nrm([n[0], 0.05 + 0.02 * sin(this.t * 5), n[2]]), UP) }; P.R = B.F; P.p = this.in_(B, [-0.60, 0.60, -0.32]); P.want = ACTS.seat(this.t, 0.3, 0.375); rig.step(P, dt); if (this.v > 4 && (this.bz = (this.bz ?? 0) - dt) < 0) { this.bz = 0.07; for (const e of [-1, 1]) { const o = this.in_(B, [2.3, 0.1, e * 0.85]); this.L.throw?.(o, [n[0] * 4 - n[2] * e * 2.2, 2.0, n[2] * 4 + n[0] * e * 2.2], 9, 0.7, 0.014, 0.2); } const a = this.in_(B, [-3.6, 0, 0]); if (max(abs(a[0]), abs(a[2])) < A - 2) this.S.sl.poke(a[0], a[2], 1.1, -0.12); }
-  }
-  in_(B, q) { const F = B.F; return [0, 1, 2].map(i => B.p[i] + F[i] * q[0] + F[3 + i] * q[1] + F[6 + i] * q[2]); }
-  // the least room between his skis and her, and where
-  room() { const a = this.S.sp.p, L = this.S.P.TL, q = this.on_(this.s, 0, this.y); let d = 99, at = null; for (let i = 0; i < 20; i++) { const r = L * (0.030 + 0.050 * min(1, i / 9)), e = hyp(a[i * 3] - q[0], a[i * 3 + 1] - q[1], a[i * 3 + 2] - q[2]) - r - 0.05; if (e < d) { d = e; at = [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]; } } return { d, at }; }
-  hers(e) { const S = this.S; if (e.k === 'out') { this.out = true; S.events.push({ k: 'leap', U: e.U, el: 80 }); } else if (e.k === 'down') S.events.push({ k: 'landed', top: e.nose, nose: e.nose }); }
-  grip(on) { const d = this.dare; if (!on || this.over || this.wait || this.ph !== 'come' || this.called) return; this.called = true; this.tip(''); d.launch(); { const L = this.S.P.TL, n = d.n, y = d.from * 0.66, b = y * RUN.back; d.set([d.at[0] - n[0] * b, -y, d.at[1] - n[1] * b], atan2(n[1], n[0]), RUN.el, RUN.u(L) * 1.4); } feel('soft'); this.S.events.push({ k: 'coming' }); }
-  // too close. First it is a ski, then it is more personal
-  touch() { this.hit = ++this.lost; const S = this.S; feel('heavy'); S.events.push({ k: 'snap', v: 1 }); this.tum = 1; this.turn = 0; this.v *= 0.42; this.vy = max(this.vy, 2.2); this.skis = this.lost > 1 ? 0 : 1; this.fly = { p: this.on_(this.s, 0.1, this.y), v: [this.K.n[0] * 3 + this.K.r[0] * 2, 5, this.K.n[2] * 3 + this.K.r[2] * 2], a: 0 }; if (this.lost > 1) { this.bare = true; this.buck.look = { ...this.buck.look, dress: 1 }; } this.S.events.push({ k: 'yell', p: this.on_(this.s, 0, this.y), v: 1, rate: 1, take: 2 }); }
-  judge() {
-    this.G.rate = 1; const g = this.out || this.gap < 6 ? this.gap : 99, cm = round(max(0, g) * 100), w = this.w; this.go('after'); this.cm = cm; if (!this.shot) { this.shot = true; this.G.shoot = true; }
-    if (this.hit) { this.tell(this.lost > 1 ? 'Shorts' : 'One ski', this.lost > 1 ? 'He still has the skis.' : 'The other one is hers.'.replace('hers', w.n + '’s')); this.say(this.lost > 1 ? 'rem_shorts' : 'rem_ski_one'); if (this.best > 5) { this.best = 5; this.want = this.n; } return; }
-    if (g > 4.5) { this.tell(this.called ? 'Nowhere near' : 'Alone', this.called ? (this.dare.ph === 'rise' ? 'Too late. He is waving.' : 'Too soon. He jumped over the splash.') : 'He has jumped over some water.'); return; } this.tell(cm < 100 ? `${cm} cm` : `${(cm / 100).toFixed(1)} m`, cm < 25 ? 'He felt that.' : cm < 60 ? 'You could not get a phone book in there.' : cm < 130 ? 'The people in the cheap seats liked it.' : 'They want it closer.'); if (cm < this.best) { this.best = cm; this.want = this.n; } if (cm < 45) this.say('rem_ski_good');
-  }
-  kept(b) { this.pics[this.n] = b; (this.cuts ??= [])[this.n] = this.cut(this.on_(0, 0, 0.5 * (SNOUT(this.S.P.TL) + 2)), 1.86 * (SNOUT(this.S.P.TL) + 2.7), 1.86); }
-  done_() { const b = this.best, w = this.w, cm = b > 1e8 ? null : b, t = cm === null ? 'No picture' : this.lost ? (this.lost > 1 ? 'One pair of shorts' : 'One ski') : cm < 100 ? `${cm} cm` : `${(cm / 100).toFixed(1)} m`; this.finish(t, [cm === null ? 'The papers will say that he jumped over a shark. It was down there somewhere.' : this.lost > 1 ? 'He has asked for a towel, and for the same again next year.' : this.lost ? `${w.S} keeps the ski. It is a good ski.` : `That was all the room there was between Buck Tanner and ${w.n}.`], { ok: cm === null ? 0 : this.lost ? 0.8 : clamp(1.15 - cm / 220, 0, 1), clip: { cm: cm ?? -1, lost: this.lost }, pic: this.pics[this.want ?? 0] ?? this.pics.find(Boolean), cut: this.cuts?.[this.want ?? 0] }); }
-  rest(dt) { this.dare.step(dt, false, 2); }
-  things(prop, g) {
-    const K = this.K, n = K.n, f = this.c.fleet, r0 = this.on_(-OVER), y = this.top(r0), F = this.f, B = this.boat; prop(thing(g, 'ramp'), { uPos: [r0[0], y + 0.05, r0[2]], uFd: n, uUd: nrm([0.01 * sin(this.t), 1, 0.012 * cos(this.t * 1.2)]), uSc: [1, this.kh, 1], uAge: 0.2 }); for (const s of FLOATS) for (const e of [-1, 1]) { const q = this.on_(s, e * 2.4), h = this.top(q); prop(thing(g, 'float'), { uPos: [q[0], h, q[2]], uFd: n, uUd: nrm([0.10 * sin(this.t * 1.7 + s), 1, 0.1 * cos(this.t * 1.3 + s)]), uAge: 0.2 }); }
-    if (!B || !F) return; prop(f.mesh('launch'), { uPos: B.p, uFd: B.F.slice(0, 3), uUd: B.F.slice(3, 6), uAge: 0.3 }); const q = this.on_(this.s, 0, this.y), up = F.slice(3, 6), x = F.slice(0, 3), z = F.slice(6, 9); if (!this.tum) { for (const e of [-1, 1]) prop(thing(g, 'ski'), { uPos: mad(mad(q, z, e * 0.11), up, 0.04), uFd: x, uUd: up, uAge: 0.2 }); const h = mad(mad(mad(this.buck.p, x, 0.64), up, 0.42), z, 0); f.string(prop, mad(h, z, -0.2), mad(h, z, 0.2), 0.016); f.string(prop, h, this.in_(B, [-2.6, 0.9, 0]), 0.005); } else { f.string(prop, this.in_(B, [-2.6, 0.9, 0]), mad(this.in_(B, [-9, 0, 0]), UP, 0.02), 0.005); const o = this.fly; if (o) { const a = o.a; prop(thing(g, 'ski'), { uPos: o.p, uFd: nrm([cos(a), sin(a * 1.3), sin(a)]), uUd: nrm([-sin(a * 1.3) * cos(a), 1, 0.3]), uAge: 0.2 }); } }
-  }
 }
 // ---------------- two people who have paid for this ----------------
 // The deeper the cage hangs, the more they pay, and the sooner she has had enough of it. She stops going round, she turns in, and from then on it is a matter of seconds and of how far it is to the top
@@ -245,6 +184,5 @@ class Law extends Stage {
   rest(dt) { const S = this.S; S.mode = 'drive'; S.gear = 0.35; S.steer = [S.st.f[0] * 6, -4, S.st.f[2] * 6]; for (const q of this.men ?? []) { q.q[0] += cos(q.a) * 0.8 * dt; q.q[1] += sin(q.a) * 0.8 * dt; q.p = [q.q[0], S.sl.height(q.q[0], q.q[1], 14) - 0.10, q.q[1]]; q.want = ACTS.crawl(this.t * 0.55, q.look.seed); this.L.men.rig.step(q, dt); } }
   things(prop, g) { for (const q of this.men) { const c = q.case; if (c.on) prop(thing(g, 'briefcase'), { uPos: c.p, uFd: nrm([cos(c.a), 0.08 * sin(this.t * 2 + c.a), sin(c.a)]), uUd: nrm([0.35 * sin(c.a), 0.5, -0.35 * cos(c.a)]), uAge: 0.1 }); } for (const s of this.sheets ?? []) { const d = 0.016; s.t += d; const w = this.S.sl.height(s.p[0], s.p[2], 10); if (s.p[1] > w + 0.01) { s.v[1] = max(s.v[1] - 5 * d, -0.7); s.p = mad(s.p, s.v, d); s.v[0] *= 0.985; s.v[2] *= 0.985; } else s.p[1] = w + 0.012; const a = s.a + (s.p[1] > w + 0.03 ? s.t * 3 : 0); prop(thing(g, 'sheet'), { uPos: s.p, uFd: [cos(a), 0, sin(a)], uUd: s.p[1] > w + 0.03 ? nrm([sin(a * 1.3) * 0.7, 1, cos(a * 1.7) * 0.7]) : UP, uAge: 0.1 }); } }
 }
-const KINDS = { cards: Table, tooth: Tooth, ski: Ski, cage: Cage, fin: Fin, villain: Villain, law: Law };
+const KINDS = { cards: Table, tooth: Tooth, ski: Jump, cage: Cage, fin: Fin, villain: Villain, law: Law };
 export const job = (G, id) => new (KINDS[id] ?? Tooth)(G);
-void JOBS; void RAMP; void DOOR; void Dare; void mix; void ss; void floor; void sqrt; void frame;

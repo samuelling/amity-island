@@ -539,6 +539,7 @@ vec3 baize(vec3 p,vec4 a,inout float ro,inout float gl){ int q=int(a.a*10.+.5); 
 vec3 wash(int k,vec3 p,vec4 a,inout float ro,inout float gl){
  if(k==8) return buoys(int(a.g*15.+.5),p,a.b,ro,gl);
  if(k==9) return hulls(int(a.g*15.+.5),p,a.b,ro,gl);
+ if(k==7&&a.g>.91&&a.g<.95&&a.a>.1){ ro=.88; gl=0.; return vec3(.105,.310,.275)*(.78+.40*texture(tN,p.xy*6.1+p.z*4.7).g)*(.40+.60*a.b); }
  if(k==7&&a.g>.70&&a.g<.77) return coral(p,a,ro,gl);
  if(k==7&&a.g>.64&&a.g<.69) return baize(p,a,ro,gl);
  if(k==7) return goods(int(a.g*15.+.5),p,a.b,ro,gl);

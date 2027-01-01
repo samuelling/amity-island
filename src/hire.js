@@ -1,4 +1,4 @@
-// Shark for hire. Somebody with a telephone has stuck himself to her, and now there is a toothpaste that wants her smile and a man on water skis who wants to jump over her. One call a day or so; you take
+// Shark for hire. Somebody with a telephone has stuck himself to her, and now there is a toothpaste that wants her smile and a hospital show that wants to jump over her. One call a day or so; you take
 // it, or you do not. Every job leaves a page in the press book, and a little less of her: nothing on the screen counts that, but she swims deeper, comes up later, and one day she stays in. Rest and play
 // bring her back. So does biting somebody, which is a pity, because it also makes her famous.
 // Who calls and when is worked out here, without a picture (test/hire.mjs). The jobs themselves are in jobs.js, the pages of the press book in press.js, and the voice on the telephone is agent.js.
@@ -8,7 +8,7 @@ const { A } = DIM, HOUR = 36e5, DAY = 864e5, { min, max, abs, random, floor } = 
 // L: how long she has to be. n: after how many jobs. wear: what it takes out of her. fame: what it adds. pay: in mackerel
 export const JOBS = {
   tooth: { t: 'Pearly Gates toothpaste', say: o => `A toothpaste wants ${o.P} smile. ${o.S} swims at the camera, and you take the picture while ${o.p} mouth is open.`, L: 1.3, n: 0, wear: 0.13, fame: 2, pay: 200 },
-  ski: { t: 'Buck Tanner, on water skis', say: o => `He wants to jump over ${o.o}. ${o.S} jumps as well, and you say when. The closer the better, up to a point.`, L: 2.2, n: 1, wear: 0.15, fame: 4, pay: 340 },
+  ski: { t: 'Jump the shark', say: (o, n = 0) => `${n ? `Season ${11 + n} of “Amity General”, a hospital show.` : '“Amity General” is a hospital show in its eleventh season, and the writers have run out of illnesses.'} The surgeon has to water-ski over ${o.o}, with a kidney. ${o.S} jumps as well, and you say when.`, L: 2.2, n: 1, wear: 0.15, fame: 4, pay: 340, line: 'rem_jump' },
   cage: { t: 'Look a shark in the eye', say: o => `Two tourists, one cage. The deeper it hangs, the more they pay. Pull it up before ${o.s} loses patience.`, L: 2.3, n: 1, wear: 0.16, fame: 3, pay: 400 },
   fin: { t: 'A part in a picture', say: o => `The mechanical one has sunk. They need a fin, and nothing but a fin. Hold ${o.o} at the right depth.`, L: 2.0, n: 2, wear: 0.15, fame: 6, pay: 650 },
   villain: { t: 'A man with a trapdoor', say: o => `He is going to give a speech. ${o.S} circles under the trapdoor, and you pull the lever at the right word.`, L: 2.6, n: 3, wear: 0.17, fame: 5, pay: 1000 },
@@ -39,7 +39,7 @@ export class Hire {
   }
   // the telephone rings, and he is already talking
   call() {
-    const c = this.c, s = this.s, q = s.offer; this.calm = 0; c.snd.phone?.(); if (!s.on) { c.corner.say('rem_hi', { stay: 16, btn: ['Who are you?', () => this.meet()] }); s.next = Date.now() + 20 * HOUR; c.save(); return; } this.told = q.t; c.corner.say(`rem_${q.k}_${s.did[q.k] ? 2 : 1}`, { stay: 14, btn: ['Tell me more', () => this.ask()] });
+    const c = this.c, s = this.s, q = s.offer; this.calm = 0; c.snd.phone?.(); if (!s.on) { c.corner.say('rem_hi', { stay: 16, btn: ['Who are you?', () => this.meet()] }); s.next = Date.now() + 20 * HOUR; c.save(); return; } this.told = q.t; c.corner.say(`${JOBS[q.k].line ?? `rem_${q.k}`}_${s.did[q.k] ? 2 : 1}`, { stay: 14, btn: ['Tell me more', () => this.ask()] });
   }
   meet() { const c = this.c, s = this.s, w = this.words(); c.ask.put(`A remora. He sticks to whatever is going places, and he has stuck to ${w.n}. He says he is ${w.p} agent. He takes ninety percent.`, [['Let him stay', () => { s.on = 1; s.t0 = Date.now(); s.next = Date.now() + 45e3; this.queue('mh_sy'); c.save(); c.corner.say('rem_deal'); c.redo(); }], ['Peel him off', () => { s.next = Date.now() + (26 + 20 * random()) * HOUR; s.no++; c.save(); c.corner.say('rem_peel'); }, true]], { T: 0, head: 'Sy Remora, Talent' }); }
   ask() { const c = this.c, q = this.offer; if (!q || c.games.on) return; const J = JOBS[q.k]; c.corner.hush(); c.ask.put(J.say(this.words()), [['Take it', () => this.take()], ['Turn it down', () => this.refuse(), true]], { T: 0, head: J.t }); }

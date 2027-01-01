@@ -123,7 +123,7 @@ export class Games {
   // the leap is over, and she goes her own way. A board in her jaws she lets go of by herself
   calm() { const S = this.S, h = S.hunt; if (h.held) { S.roam(); h.state = 'carry'; h.tt = h.shk = 0; } else h.quit(8); }
   // right after a picture has been drawn: keep it, if she was at the top of her leap
-  after_(canvas, finer) { if (!this.shoot) return; this.shoot = false; this.photo = null; finer?.(); const g = this.g; canvas.toBlob(b => { this.photo = b; g?.kept?.(b); }, 'image/jpeg', 0.93); }
+  after_(canvas, finer) { this.g?.film?.(canvas); if (!this.shoot) return; this.shoot = false; this.photo = null; finer?.(); const g = this.g; canvas.toBlob(b => { this.photo = b; g?.kept?.(b); }, 'image/jpeg', 0.93); }
   // ---------------- the book ----------------
   get any() { const b = this.best; return !!(b.leap || b.dash || b.hunt || b.hand || Object.keys(b.race).length); }
   // the page of it, in the drawer

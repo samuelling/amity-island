@@ -4,7 +4,7 @@
     python3 tools/voices3.py TAKES assets src
 
 TAKES holds what came from ElevenLabs (from December 31, 2026): two takes of each group of tools/acts.json, G0.mp3, G1.mp3 and so on, spoken by "Celeste - Vintage Hollywood Accent", and the
-groups whose names begin with R by somebody else (tools/acts.json says who under "voices"). Beside each lies the time of every word (G0.json). Of each line the livelier take is used, unless
+groups whose names begin with R, D and T by others (tools/acts.json says who under "voices"). Beside each lies the time of every word (G0.json). Of each line the livelier take is used, unless
 PICK says otherwise. No projector this time: she stands next to you. All lines lie end to end in assets/acts.mp3; where each is, and how loud, goes into src/times3.js. What is said is written
 in src/lines3.js, and tools/acts.json is made from that."""
 import json, subprocess, sys, os
@@ -13,7 +13,7 @@ from scipy import signal
 SR = 24000
 raw, out, src = sys.argv[1:4]; here = os.path.dirname(os.path.abspath(__file__)); TEXT = {k: v for k, v in json.load(open(f'{here}/acts.json')).items() if k != 'voices'}
 PICK = {'mh_cards_all': 1}                                                                       # a line: which take, where the ear disagrees with the rule
-BARE = None
+GONE = {'rem_ski_1', 'rem_ski_2', 'mh_ski'}                                                         # was said once, and is not any more
 
 def load(n): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{raw}/{n}.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(np.float64).copy()
 def take(n, L):
@@ -73,6 +73,7 @@ track = [np.zeros(int(0.1 * SR))]; at = 0.1; T = {}
 for g, L in TEXT.items():
     A = [(load(f'{g}{t}'), take(f'{g}{t}', L)) for t in (0, 1) if os.path.exists(f'{raw}/{g}{t}.mp3')]
     for i, (key, text) in enumerate(L):
+        if key in GONE: continue
         best = None
         for t, (x, q) in enumerate(A):
             C = q[i]; a = max(0, C[0][0] - 0.06); b = C[-1][1] + 0.24
