@@ -1,12 +1,74 @@
 [
-{"name": "close", "js": "T.adopt('Olive','Grown'); app.run2(9); T.fed(0.78); app.care.face(); app.run2(6); T.shut(); T.at(0.55,0.325*sim.P.TL,-0.02,0.287*sim.P.TL,0.0)", "wide": "T.at(0.75,0.40*sim.P.TL,0.0,0.26*sim.P.TL,0)", "cap": "A white shark of your own", "sub": "Name her, feed her, watch her grow."},
-{"name": "film", "cap": "Every keeper gets a film", "sub": "With Miss Herring, of the Amity Island Shark Bureau.", "js": "T.adopt('Olive','Grown'); app.run2(2); const o=app.care.tour; app.snd.on=true; o.start(); T.till(()=>o.line?.k==='title'&&o.line.i===2&&o.at_>5.6,4000); o.herring.pose='wave'"},
-{"name": "feed", "js": "Object.defineProperty((await import('./src/gore.js')).blood,'k',{value:0}); T.adopt('Olive','Newborn'); app.run2(6); app.care.face(); app.run2(6); app.care.feed(); T.till(()=>sim.pet.st==='eat',12000); T.till(()=>sim.pet.mouthful,6000); app.run2(0.12); app.care.card(); T.sec('Feed'); T.at(0.95,0.60*sim.P.TL,0.04,0.30*sim.P.TL,-0.02)", "wide": "T.at(1.05,0.62*sim.P.TL,0.04,0.30*sim.P.TL,-0.03)", "cap": "She has favorites", "sub": "Give her the same thing every day and she tires of it."},
-{"name": "race", "cap": "Be the shark", "sub": "Eleven hoops, round the island, against the clock.", "js": "T.adopt('Olive','Grown'); app.run2(4); const M=app.care.games; M.start('race',true); T.till(()=>M.g,900); const R=M.g, st=R.steer.bind(R); R.steer=()=>{ const q=R.H[R.next%11], m=sim.hunt.mouth(); st([0,1,2].map(i=>(q.p[i]+q.n[i]*2.4-m[i])*3), R.wind>.35); }; T.till(()=>R.next>=5,9000); T.till(()=>{const q=R.H[R.next%11],m=sim.hunt.mouth();return Math.hypot(...[0,1,2].map(i=>q.p[i]-m[i]))<9},3000); app.draw(Math.round(innerWidth/2),Math.round(innerHeight/2)); app.run2(.017)"},
-{"name": "leap", "js": "app.mode('sim'); app.mine(); sim.hunt.on=false; app.run2(5); sim.jump(); T.till(()=>sim.mode==='leap'&&sim.leap.s===2); let n=0; while(sim.st.v[1]>1.2&&n++<60) T.film(1); const f=sim.st.f, h=Math.atan2(sim.st.v[0],sim.st.v[2]); app.mine(); cam.focus=[...sim.st.p]; cam.focus[1]=Math.max(0.6,sim.st.p[1]*0.75); cam.cut({dist:1.55*sim.P.TL,el:0.03,az:h+1.25}); T.shut(); return [n,sim.sp.p[1].toFixed(2),sim.st.p[1].toFixed(2),f[1].toFixed(2)].join(' ')", "wide": "cam.cut({dist:1.25*sim.P.TL,el:0.03})", "cap": "Nobody animated this", "sub": "She swims and leaps by physics, muscle by muscle.", "still": true},
-{"name": "island", "cap": "Fur seals live on the island", "sub": "Your shark has noticed.", "js": "T.adopt('Olive','Grown'); app.run2(4); T.fed(0.7); const W=app.care.eco.web,C=sim.hunt.wild; W.n.seal=6; W.s.web.stay.seal=1e9; C.fresh=true; C.beat=0; app.run2(3); T.shut(); app.care.follow.stop(); app.mine(); window.LL=C.mine.filter(s=>s.st==='deck')", "wide": "return T.seals(LL,1)", "still": true, "tall": "const w=T.seals(LL,1); cam.focus[1]-=.6; app.run2(.05); return w", "dice": 4, "dice_tall": 7},
-{"name": "reef", "cap": "The reef is up to you", "sub": "59 kinds can live in it. Look after her, and they move in.", "js": "T.adopt('Olive','Half'); app.run2(3); const E=life.eco,w=E.web,D=86400,B=[-14.5,-12.9,2.5]; E.know=()=>Object.assign(w.her,{L:4,body:700,act:1,alive:true}); E.know(); for(let d=0;d<240;d++){ E.land([B[0]+6,B[1],B[2]],2,.3); E.waste_(6); w.fed(B[0]+6,B[2],1); w.manure(-10,5,3); E.live(D); if(d%20===0) await new Promise(r=>setTimeout(r,0)); } app.care.hatch.s.dug=0; E.items.length=0; E.crowd(true); w.eased=undefined; app.run2(4); T.fed(0.78); T.shut(); app.care.visit(); app.run2(3); cam.cut({dist:7.5,el:.12,az:cam.want.az}); app.run2(1)", "dice": 4, "still": true},
-{"name": "family", "cap": "One day there are pups", "sub": "One can stay, with traits from both sides.", "js": "T.adopt('Olive','Grown'); app.run2(9); T.fed(0.78); const F=app.care.family, me=app.care.pet, G=me.s.gen, is=me.s.learn?.is, f=sim.st.f, l=Math.hypot(f[0],f[2]), x=[f[0]/l,0,f[2]/l], z=[-x[2],0,x[0]], P=sim.st.p; F.s.pups=[]; F.pups=[]; const at=[[1.9,-1.0,1.5],[-0.2,-1.55,1.1],[-2.0,-.7,1.9]]; at.forEach((o,i)=>{ const q={id:900+i,sex:i%2?'m':'f',L:1.32+.05*i,g:G,is,t:F.s.t,out:9e9}; F.s.pups.push(q); const W=F.body(q).constructor; F.pups.push(new W(sim,{L:q.L,sex:q.sex,g:G,girth:1,p:[0,1,2].map(k=>P[k]+x[k]*o[0]+z[k]*o[2]*1+(k===1?o[1]:0)),f:[...x],u:1.1,belly:.5,id:q.id,who:'pup',t:0,own:.3*i})); }); app.run2(.35); T.shut(); T.at(1.15,1.02*sim.P.TL,.02,0,-.35)", "tall": "T.at(1.15,1.62*sim.P.TL,.02,.05*sim.P.TL,-.45)", "still": true},
-{"name": "hall", "js": "app.mode('sim'); app.mine(); sim.hunt.on=false; app.run2(4); app.from('tank'); cam.cut({dist:560,el:0.13,az:0.72}); app.run2(2); T.shut()", "wide": "cam.cut({dist:400,el:0.115,az:0.66})", "cap": "160 meters of sea in a glass tank", "sub": "It sloshes."},
-{"name": "dusk", "cap": "Your evening is hers", "sub": "Sun, dusk and tonight’s moon, by your own clock.", "js": "T.adopt('Olive','Grown'); app.run2(4); T.fed(0.78); T.shut(); app.care.follow.stop(); app.mine(); const B=life.buoy, G=life.gulls; G.next=1e9; G.list.length=0; G.come(3,'gull'); for(const g of G.list){ g.t=0; g.dives=0; g.near=null; g.p=[B.p[0]+9,7,B.p[2]+4]; g.v=[-3,-1,-1]; g.stay=999; g.seat=G.seat(g,'buoy'); g.st='down'; G.plan(g); } app.run2(15); app.hour=16.78; for(let i=0;i<160;i++) app.glide(.1); app.run2(6); T.till(()=>B.flash>.95,1200)", "tall": "cam.off=[0,0]; cam.rig={p:B.on([7.2,1.7,4.8]),q:B.on([0,2.15,0])}; app.run2(.02); return [B.flash.toFixed(2),B.lit.toFixed(2),look.hour.name,look.hour.night.toFixed(2),G.list.map(g=>g.st+(g.seat?.k??'')).join(' ')].join(' ')", "wide": "cam.off=[0,0]; cam.rig={p:B.on([7.6,1.6,6.0]),q:B.on([-1.6,2.3,1.1])}; app.run2(.02); return [B.flash.toFixed(2),B.lit.toFixed(2),look.hour.name,look.hour.night.toFixed(2),G.list.map(g=>g.st+(g.seat?.k??'')).join(' ')].join(' ')", "still": true}
+ {
+  "name": "close",
+  "js": "T.adopt('Olive','Grown'); app.run2(9); T.fed(0.78); app.care.face(); app.run2(6); T.shut(); T.at(0.55,0.325*sim.P.TL,-0.02,0.287*sim.P.TL,0.0)",
+  "wide": "T.at(0.75,0.40*sim.P.TL,0.0,0.26*sim.P.TL,0)",
+  "cap": "A white shark of your own",
+  "sub": "Name her, feed her, watch her grow."
+ },
+ {
+  "name": "film",
+  "cap": "Every keeper gets a film",
+  "sub": "With Miss Herring, of the Amity Island Shark Bureau.",
+  "js": "T.adopt('Olive','Grown'); app.run2(2); const o=app.care.tour; app.snd.on=true; o.start(); T.till(()=>o.line?.k==='title'&&o.line.i===2&&o.at_>5.6,4000); o.herring.pose='wave'"
+ },
+ {
+  "name": "hand",
+  "cap": "Feed her by hand",
+  "sub": "And let go in time.",
+  "js": "T.adopt('Olive','Grown'); app.run2(4); const P_=app.care.pet; P_.s.gut=0; P_.s.fed=3; app.care.mind.toys.food='salmon'; P_.s.pick='salmon'; const G=app.care.games; G.best.glove={d:new Date().toLocaleDateString('en-CA'),n:0,all:0}; try{localStorage.setItem('jawz.hand','1')}catch{} app.run2(1); G.start('dare',true); for(let i=0;i<200&&!(G.kind==='dare'&&G.g?.arm.ready);i++) await new Promise(r=>setTimeout(r,100)); G.g.f.own=0.9; app.run2(.4); G.g.grip(true,.6); G.g.h=1.35; for(let i=0;i<12;i++) app.run2(.05); let n=0; while(n++<9000&&!(sim.sp.p[1]>0.62&&sim.st.v[1]>0)) app.run2(.01); G.say('',0); app.care.corner.hush?.(); return [n,sim.sp.p[1].toFixed(2),G.g.g.ph,G.g.f.L]"
+ },
+ {
+  "name": "race",
+  "cap": "Be the shark",
+  "sub": "Eleven hoops, round the island, against the clock.",
+  "js": "T.adopt('Olive','Grown'); app.run2(4); const M=app.care.games; M.start('race',true); T.till(()=>M.g,900); const R=M.g, st=R.steer.bind(R); R.steer=()=>{ const q=R.H[R.next%11], m=sim.hunt.mouth(); st([0,1,2].map(i=>(q.p[i]+q.n[i]*2.4-m[i])*3), R.wind>.35); }; T.till(()=>R.next>=5,9000); T.till(()=>{const q=R.H[R.next%11],m=sim.hunt.mouth();return Math.hypot(...[0,1,2].map(i=>q.p[i]-m[i]))<9},3000); app.draw(Math.round(innerWidth/2),Math.round(innerHeight/2)); app.run2(.017)"
+ },
+ {
+  "name": "leap",
+  "js": "app.mode('sim'); app.mine(); sim.hunt.on=false; app.run2(5); sim.jump(); T.till(()=>sim.mode==='leap'&&sim.leap.s===2); let n=0; while(sim.st.v[1]>1.2&&n++<60) T.film(1); const f=sim.st.f, h=Math.atan2(sim.st.v[0],sim.st.v[2]); app.mine(); cam.focus=[...sim.st.p]; cam.focus[1]=Math.max(0.6,sim.st.p[1]*0.75); cam.cut({dist:1.55*sim.P.TL,el:0.03,az:h+1.25}); T.shut(); return [n,sim.sp.p[1].toFixed(2),sim.st.p[1].toFixed(2),f[1].toFixed(2)].join(' ')",
+  "wide": "cam.cut({dist:1.25*sim.P.TL,el:0.03})",
+  "cap": "Nobody animated this",
+  "sub": "She swims and leaps by physics, muscle by muscle.",
+  "still": true
+ },
+ {
+  "name": "tv",
+  "cap": "On your television",
+  "sub": "The phone is the remote.",
+  "js": "",
+  "sub_ipad": "The iPad is the remote."
+ },
+ {
+  "name": "reef",
+  "cap": "The reef is up to you",
+  "sub": "59 kinds can live in it. Look after her, and they move in.",
+  "js": "T.adopt('Olive','Half'); app.run2(3); const E=life.eco,w=E.web,D=86400,B=[-14.5,-12.9,2.5]; E.know=()=>Object.assign(w.her,{L:4,body:700,act:1,alive:true}); E.know(); for(let d=0;d<240;d++){ E.land([B[0]+6,B[1],B[2]],2,.3); E.waste_(6); w.fed(B[0]+6,B[2],1); w.manure(-10,5,3); E.live(D); if(d%20===0) await new Promise(r=>setTimeout(r,0)); } app.care.hatch.s.dug=0; E.items.length=0; E.crowd(true); w.eased=undefined; app.run2(4); T.fed(0.78); T.shut(); app.care.visit(); app.run2(3); cam.cut({dist:7.5,el:.12,az:cam.want.az}); app.run2(1)",
+  "dice": 4,
+  "still": true
+ },
+ {
+  "name": "family",
+  "cap": "One day there are pups",
+  "sub": "One can stay, with traits from both sides.",
+  "js": "T.adopt('Olive','Grown'); app.run2(9); T.fed(0.78); const F=app.care.family, me=app.care.pet, G=me.s.gen, is=me.s.learn?.is, f=sim.st.f, l=Math.hypot(f[0],f[2]), x=[f[0]/l,0,f[2]/l], z=[-x[2],0,x[0]], P=sim.st.p; F.s.pups=[]; F.pups=[]; const at=[[1.9,-1.0,1.5],[-0.2,-1.55,1.1],[-2.0,-.7,1.9]]; at.forEach((o,i)=>{ const q={id:900+i,sex:i%2?'m':'f',L:1.32+.05*i,g:G,is,t:F.s.t,out:9e9}; F.s.pups.push(q); const W=F.body(q).constructor; F.pups.push(new W(sim,{L:q.L,sex:q.sex,g:G,girth:1,p:[0,1,2].map(k=>P[k]+x[k]*o[0]+z[k]*o[2]*1+(k===1?o[1]:0)),f:[...x],u:1.1,belly:.5,id:q.id,who:'pup',t:0,own:.3*i})); }); app.run2(.35); T.shut(); T.at(1.15,1.02*sim.P.TL,.02,0,-.35)",
+  "tall": "T.at(1.15,1.62*sim.P.TL,.02,.05*sim.P.TL,-.45)",
+  "still": true
+ },
+ {
+  "name": "hall",
+  "js": "app.mode('sim'); app.mine(); sim.hunt.on=false; app.run2(4); app.from('tank'); cam.cut({dist:560,el:0.13,az:0.72}); app.run2(2); T.shut()",
+  "wide": "cam.cut({dist:400,el:0.115,az:0.66})",
+  "cap": "160 meters of sea in a glass tank",
+  "sub": "It sloshes."
+ },
+ {
+  "name": "dusk",
+  "cap": "Your evening is hers",
+  "sub": "Sun, dusk and tonight’s moon, by your own clock.",
+  "js": "T.adopt('Olive','Grown'); app.run2(4); T.fed(0.78); T.shut(); app.care.follow.stop(); app.mine(); const B=life.buoy, G=life.gulls; G.next=1e9; G.list.length=0; G.come(3,'gull'); for(const g of G.list){ g.t=0; g.dives=0; g.near=null; g.p=[B.p[0]+9,7,B.p[2]+4]; g.v=[-3,-1,-1]; g.stay=999; g.seat=G.seat(g,'buoy'); g.st='down'; G.plan(g); } app.run2(15); app.hour=16.78; for(let i=0;i<160;i++) app.glide(.1); app.run2(6); T.till(()=>B.flash>.95,1200)",
+  "tall": "cam.off=[0,0]; cam.rig={p:B.on([7.2,1.7,4.8]),q:B.on([0,2.15,0])}; app.run2(.02); return [B.flash.toFixed(2),B.lit.toFixed(2),look.hour.name,look.hour.night.toFixed(2),G.list.map(g=>g.st+(g.seat?.k??'')).join(' ')].join(' ')",
+  "wide": "cam.off=[0,0]; cam.rig={p:B.on([7.6,1.6,6.0]),q:B.on([-1.6,2.3,1.1])}; app.run2(.02); return [B.flash.toFixed(2),B.lit.toFixed(2),look.hour.name,look.hour.night.toFixed(2),G.list.map(g=>g.st+(g.seat?.k??'')).join(' ')].join(' ')",
+  "still": true
+ }
 ]
