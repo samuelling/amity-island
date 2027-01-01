@@ -37,7 +37,7 @@ jobs:
         run: |
           # the newest one that is out: by its version, since Xcode_27.app is 27.0, and without betas and candidates
           for a in /Applications/Xcode_*.app; do r=$(readlink -f "$a"); echo "$r" | grep -qiE "beta|release_candidate" || echo "$(defaults read "$r/Contents/Info" CFBundleShortVersionString) $r"; done | sort -Vu > /tmp/xcodes
-          sudo xcode-select -s "$(tail -1 /tmp/xcodes | cut -d' ' -f2-)"; xcodebuild -version; xcrun simctl list runtimes | grep iOS
+          sudo xcode-select -s "$(tail -1 /tmp/xcodes | cut -d' ' -f2-)"; xcodebuild -version; swift --version 2>&1 | head -2; xcrun simctl list runtimes | grep iOS
       - name: Build
         run: |
           xcodebuild build-for-testing -project ios/Jawz.xcodeproj -scheme Jawz -destination 'generic/platform=iOS Simulator' \
@@ -60,6 +60,7 @@ jobs:
       - name: Walk through it
         if: ${{ inputs.round != 'sync' }}
         timeout-minutes: 50
+        env: { SECOND: 1 }
         run: python3 ios/tools/walk.py $APP /tmp/tour.json out/iphone 'iPhone 18 Pro' 'iPhone 17 Pro' 'iPhone 16 Pro'
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

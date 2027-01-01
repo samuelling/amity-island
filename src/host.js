@@ -11,6 +11,8 @@ export const feel = k => { if (app && k) tell({ t: 'feel', k }); };
 export const awake = on => tell({ t: 'awake', on });
 // what the home screen is to show while nobody is here (src/fin.js)
 export const fin = d => { if (app) tell({ t: 'fin', d }); };
+// the tank on a television, and what goes back and forth between it and the phone (src/tv.js, src/remote.js)
+export const tv = d => tell({ t: 'tv', d }), screen = on => tell({ t: 'tv-on', on });
 // something to take away, a picture or a table: the app's share sheet, a phone's own, or a download
 export const give = async (b, name) => {
   if (app) { const r = new FileReader(); r.onload = () => tell({ t: 'file', name, d: r.result.slice(r.result.indexOf(',') + 1) }); r.readAsDataURL(b); return; }

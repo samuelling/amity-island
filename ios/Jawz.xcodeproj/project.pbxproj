@@ -276,7 +276,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Copies the page into the app (Jawz.app/Web), where Files.swift hands it out. The install icons, the first version, the tools and the service worker stay behind.\nset -euo pipefail\nSRC=\"${SRCROOT}/..\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Web\"\nmkdir -p \"$DST\"\nrsync -a --delete --delete-excluded --exclude .DS_Store --exclude '/assets/icon-*' \"$SRC/index.html\" \"$SRC/src\" \"$SRC/assets\" \"$DST/\"\necho \"Bundled the page into $DST\"\n";
+			shellScript = "# Copies the page into the app (Jawz.app/Web), where Files.swift hands it out. The install icons, the first version, the tools and the service worker stay behind.\nset -euo pipefail\nSRC=\"${SRCROOT}/..\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Web\"\nmkdir -p \"$DST\"\nrsync -a --delete --delete-excluded --exclude .DS_Store --exclude '/assets/icon-*' \"$SRC/index.html\" \"$SRC/remote.html\" \"$SRC/src\" \"$SRC/assets\" \"$DST/\"\necho \"Bundled the page into $DST\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */

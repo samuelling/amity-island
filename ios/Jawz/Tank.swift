@@ -8,6 +8,11 @@ struct TankView: UIViewRepresentable {
     func updateUIView(_ view: UIView, context: Context) {}
 }
 
+/// What the page stands in on the device. Once it is in a window, a television can be offered something (Tv.swift).
+final class Case: UIView {
+    override func didMoveToWindow() { super.didMoveToWindow(); if let w = window { DispatchQueue.main.async { Tv.shared.offer(w.rootViewController) } } }
+}
+
 /// Tells the page when the notch and the home bar are somewhere else.
 final class Web: WKWebView {
     override func safeAreaInsetsDidChange() {
@@ -21,7 +26,7 @@ final class Web: WKWebView {
 final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     static let shared = Tank()
 
-    let box = UIView()
+    let box: UIView = Case()
     private(set) var web: Web?
     private let hand = Hand()
     private var stops: [Date] = []
@@ -60,7 +65,7 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
         v.isInspectable = true
         #endif
         web = v
-        box.addSubview(v)
+        place()
         var first = "window.JAWZ = \(greeting());"
         #if DEBUG
         first += SelfCheck.listen; SelfCheck.opened += 1
@@ -71,11 +76,22 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
         v.load(URLRequest(url: c.url!))
     }
 
+    /// Where the page stands: on the device, or on a television. There it is laid out as if it were 720 points high, so that what is written on it can be read from the sofa.
+    func place() {
+        guard let web else { return }
+        let home = Tv.shared.room ?? box
+        web.frame = home.bounds
+        home.insertSubview(web, at: 0)
+        web.pageZoom = Tv.shared.room == nil ? 1 : max(1, home.bounds.height / 720)
+    }
+
     /// What the page is told before it starts: her books among it.
     private func greeting() -> String {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))"
-        let hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count, "far": Cloud.shared.hello(), "box": true]
+        var hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count, "far": Cloud.shared.hello(), "box": true]
+        hello["screen"] = Tv.shared.state
+        if let s = Tv.shared.size { hello["tv"] = s }
         guard let data = try? JSONSerialization.data(withJSONObject: hello) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }
@@ -133,6 +149,8 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
             let want = m["on"] as? Bool ?? false
             Task { @MainActor in let on = await Nudge.shared.ask(want); say("window.JAWZ && JAWZ.nudged && JAWZ.nudged(\(on))") }
         case "nudges": Nudge.shared.set(m["list"] as? [[String: Any]] ?? [])
+        case "tv": if let d = m["d"] as? String { Tv.shared.show(d) }
+        case "tv-on": Tv.shared.want(m["on"] as? Bool ?? false)
         case "fin": if let d = m["d"] as? String, Note.write(d) == errSecSuccess { WidgetCenter.shared.reloadAllTimelines() }
         case "link": if let u = (m["url"] as? String).flatMap(URL.init(string:)), u.host == "linglab.org" { offer([m["text"] as? String ?? "", u]) }
         case "meet-on": if let c = m["code"] as? String { Meet.shared.on(code: c, name: m["name"] as? String ?? "") }
@@ -155,10 +173,10 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     }
 
     private func offer(_ what: [Any]) {
-        guard let web, let from = web.window?.rootViewController, from.presentedViewController == nil else { return }
+        guard let from = box.window?.rootViewController, from.presentedViewController == nil else { return }
         let sheet = UIActivityViewController(activityItems: what, applicationActivities: nil)
-        sheet.popoverPresentationController?.sourceView = web                      // an iPad hangs it from the three dots
-        sheet.popoverPresentationController?.sourceRect = CGRect(x: web.bounds.maxX - 40 - web.safeAreaInsets.right, y: web.safeAreaInsets.top + 34, width: 1, height: 1)
+        sheet.popoverPresentationController?.sourceView = box                      // an iPad hangs it from the three dots
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: box.bounds.maxX - 40 - box.safeAreaInsets.right, y: box.safeAreaInsets.top + 34, width: 1, height: 1)
         from.present(sheet, animated: true)
     }
 
