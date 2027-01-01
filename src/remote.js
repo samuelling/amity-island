@@ -2,7 +2,7 @@
 // what is pressed goes back. Added to that are a small television with what is on, which is also the place to put a finger, and a knob for where you look from.
 // The app carries everything between the two (ios/Jawz/Tv.swift).
 const B = document.body, SVG = 'http://www.w3.org/2000/svg', { min, max, round } = Math, el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; }, q = s => document.querySelector(s);
-const send = m => window.webkit?.messageHandlers?.remote?.postMessage(JSON.stringify(m));
+const send = m => window.webkit?.messageHandlers?.remote?.postMessage(JSON.stringify(m)); if (!window.webkit?.messageHandlers?.remote) location.replace('./');          // opened in a browser: there is no television to it there
 const CSS = `
 body.remote{background:radial-gradient(120% 90% at 50% 0,#0d4a78 0,#0a2c48 46%,#081722 100%)}
 .remote #hide,.remote #hint,.remote #views{display:none!important}
