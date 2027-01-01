@@ -16,7 +16,7 @@
   "name": "hand",
   "cap": "Feed her by hand",
   "sub": "And let go in time.",
-  "js": "T.adopt('Olive','Grown'); app.run2(4); const P_=app.care.pet; P_.s.gut=0; P_.s.fed=3; app.care.mind.toys.food='salmon'; P_.s.pick='salmon'; const G=app.care.games; G.best.glove={d:new Date().toLocaleDateString('en-CA'),n:0,all:0}; try{localStorage.setItem('jawz.hand','1')}catch{} app.run2(1); G.start('dare',true); for(let i=0;i<200&&!(G.kind==='dare'&&G.g?.arm.ready);i++) await new Promise(r=>setTimeout(r,100)); G.g.f.own=0.9; app.run2(.4); G.g.t+=3.8; G.g.grip(true,.6); G.g.h=1.35; for(let i=0;i<12;i++) app.run2(.05); let n=0; while(n++<9000&&!(sim.sp.p[1]>0.62&&sim.st.v[1]>0)) app.run2(.01); G.say('',0); app.care.corner.hush?.(); return [n,sim.sp.p[1].toFixed(2),G.g.g.ph,G.g.f.L]"
+  "js": "T.adopt('Olive','Grown'); app.run2(4); const P_=app.care.pet; P_.s.gut=0; P_.s.fed=3; app.care.mind.toys.food='salmon'; P_.s.pick='salmon'; const G=app.care.games; G.best.glove={d:new Date().toLocaleDateString('en-CA'),n:0,all:0}; try{localStorage.setItem('jawz.hand','1')}catch{} app.run2(1); G.start('dare',true); for(let i=0;i<200&&!(G.kind==='dare'&&G.g?.arm.ready);i++) await new Promise(r=>setTimeout(r,100)); G.g.f.own=0.9; app.draw(240,Math.round(240*innerHeight/innerWidth)); app.run2(.4); G.g.t+=3.8; G.g.grip(true,.6); G.g.h=1.35; for(let i=0;i<12;i++) app.run2(.05); let n=0; while(n++<9000&&!(sim.sp.p[1]>0.62&&sim.st.v[1]>0)) app.run2(.01); G.say('',0); app.care.corner.hush?.(); return [n,sim.sp.p[1].toFixed(2),G.g.g.ph,G.g.f.L]"
  },
  {
   "name": "race",
