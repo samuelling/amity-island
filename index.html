@@ -188,7 +188,7 @@ body.bare #eye button:not(#hide){display:none}body.bare #eye{opacity:.4}
 #wait i{display:block;height:3px;width:100%;background:rgba(243,245,244,.18)}#wait i::after{content:"";display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--coat);transition:width .3s}
 #wait p{margin:0;max-width:30em}
 body.on #wait{opacity:0}
-#note{left:calc((100vw + var(--gap) + var(--col) - var(--drawer,0px))/2);top:20%;transform:translate(-50%,0);font-size:clamp(24px,3.6vw,48px);font-weight:750;line-height:1.05;text-align:center;text-wrap:balance;text-shadow:0 2px 30px rgba(4,16,28,.75);opacity:0;pointer-events:none;width:min(calc(96vw - var(--col)),17em)}
+#note{left:calc((100vw + var(--gap) + var(--col) - var(--drawer,0px))/2);top:20%;transform:translate(-50%,0);font-size:clamp(24px,3.6vw,48px);font-weight:750;line-height:1.05;text-align:center;text-wrap:balance;text-shadow:0 2px 30px rgba(4,16,28,.75);opacity:0;pointer-events:none;width:min(calc(96vw - var(--col) - var(--drawer,0px)),17em)}
 body.on #note{opacity:0}body.on #note.show{opacity:1}
 #mark{left:-17px;top:-17px;width:34px;height:34px;border:2px solid var(--coat);border-radius:50%;opacity:0;pointer-events:none;transition:opacity .5s}
 body.on #mark{opacity:0}body.on #mark.show{opacity:.95}

@@ -246,6 +246,11 @@ learned, goes on growing and aging, and can be called back in. Nobody dies out t
 only, over the local network and Bluetooth, nothing goes through a server). Anywhere else it travels as a link. It comes in by the gate as a visitor with a name, stays yours to look
 at while its owner keeps the real one, and if the two take to each other, both owners get a litter. A pup can be given away the same way.
 
+**Next door** (`src/visit.js`). Two people can also have a gate between their tanks: one sends the other a link. When one of the sharks goes out to sea, she may turn up in the other
+tank with a name tag on, where somebody feeds her, takes her picture, or doesn't, and what happened comes home with her. The two tanks write to each other through the mailbox described
+above: one letter per pair, locked with a key that stands in the link and nowhere else. Whoever writes puts what is new to what is there, and everything that comes in is checked before it
+is used. `test/visit.mjs` runs both sides through the real mailbox: both writing at once, no connection, a third one with the same link, and the gate being shut.
+
 **Notifications** (`src/notify.js`). You pick what for: her hunger, her weight, boredom, danger and age; oxygen, green water, slime and urchins; a mate, a birth, pups that wait for
 an answer; a kind that is about to vanish or has come. When you put the phone down, the page runs a copy of the tank two weeks ahead and books what it finds there, at most
 two a day and none at night unless you say otherwise. All of it happens on the device.

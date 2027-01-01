@@ -7,7 +7,7 @@ import { Pet } from './pet.js';
 import { box, good, mint as cut, show, read, answer, opened } from './box.js';
 import { picture } from './qr.js';
 
-const KEY = 'jawz.tank', THEN = 'jawz.then', WAS = 'jawz.before', PET = 'jawz.pet', KIN = 'jawz.kin', PAST = 'jawz.past', BOOKS = [PET, 'jawz.reef', PAST, KIN, 'jawz.best', 'jawz.card', 'jawz.film', 'jawz.me'], ON = 6e4, EVERY = 90, AT_SEA = 12, FORTNIGHT = 12096e5, HOME = 'https://linglab.org/amity-island/', APP = 'amityisland://pair/';
+const KEY = 'jawz.tank', THEN = 'jawz.then', WAS = 'jawz.before', PET = 'jawz.pet', KIN = 'jawz.kin', PAST = 'jawz.past', BOOKS = [PET, 'jawz.reef', PAST, KIN, 'jawz.best', 'jawz.card', 'jawz.film', 'jawz.me', 'jawz.next'], ON = 6e4, EVERY = 90, AT_SEA = 12, FORTNIGHT = 12096e5, HOME = 'https://linglab.org/amity-island/', APP = 'amityisland://pair/';
 const parse = t => { try { return JSON.parse(t); } catch { return null; } }, mint = () => Array.from({ length: 12 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join(''), names = L => Array.isArray(L) ? L.filter(v => typeof v === 'string').slice(-20) : [];
 // which devices have the tank, what they are called, and when each last had company
 const people = w => Object.fromEntries(Object.entries(w && typeof w === 'object' ? w : {}).filter(([, v]) => Array.isArray(v) && typeof v[0] === 'string' && v[1] > 0).sort((a, b) => b[1][1] - a[1][1]).slice(0, 8)), both = (a, b) => { const o = { ...a }; for (const k in b) if (!(o[k]?.[1] >= b[k][1])) o[k] = b[k]; return people(o); };
@@ -66,7 +66,7 @@ export class Far {
   get behind() { return this.ways.some(w => this.says(w) === 'send' || w === 'box' && box.empty); }
   // in front again: has anything come in the meantime?
   back() { const now = performance.now(); if (document.hidden || this.over) return; this.fore = now; if (this.wait) this.look(); if (box.on && now - box.seen > 4e3) box.look(); }
-  came_in(o) { if (o?.pair) this.read(o.pair); if (o?.shark) app.visit?.(o.shark); }
+  came_in(o) { if (o?.pair) this.read(o.pair); if (o?.next) this.c.visits?.asked(o.next); if (o?.shark) app.visit?.(o.shark); }
   tick() {
     if (document.hidden || this.over) return; const now = performance.now(), idle = now - this.seen, K = this.c.keeper; if (idle < ON && this.c.on) this.me.use += 1; if ((this.shown || this.q) && !(K.page === 'far' && K.box?.classList.contains('open'))) { this.shown?.stop(); this.shown = this.q = null; }
     if (!this.on) return; box.tick(now < this.fresh ? 3 : now - this.near < 3e5 ? 20 : Math.min(idle, now - this.near) > 6e5 ? 300 : 60); if (this.wait) this.look(); if (this.over) return; const more = this.me.use - this.sent, lull = idle > ON ? 2 : idle > 2e4 && box.on ? 1 : 0, now_ = lull > this.lull && (lull > 1 ? more > 0 || !this.done : more > 5); this.lull = lull;

@@ -101,11 +101,11 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     }
     @objc nonisolated private func reset(_ n: Notification) { Task { @MainActor in Tank.shared.up(lost: true) } }
 
-    /// What the app is opened with: a friend's shark, sent as a link (amityisland://shark/<letters>), or the code that a browser of yours shows
-    /// (amityisland://pair/<letters>). The page may still be on its way. Then it asks for it once it is there.
+    /// What the app is opened with: a friend's shark, sent as a link (amityisland://shark/<letters>), a gate to a friend's tank (amityisland://next/<letters>),
+    /// or the code that a browser of yours shows (amityisland://pair/<letters>). The page may still be on its way. Then it asks for it once it is there.
     func visit(_ url: URL) {
         let code = url.lastPathComponent
-        guard let what = url.host, ["shark", "pair"].contains(what), code.count < 400, !code.isEmpty, code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }) else { return }
+        guard let what = url.host, ["shark", "pair", "next"].contains(what), code.count < 400, !code.isEmpty, code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }) else { return }
         guest = [what: code]
         web?.evaluateJavaScript("window.ready && window.JAWZ && JAWZ.opened ? (JAWZ.opened({ \(what): '\(code)' }), true) : false") { taken, _ in if taken as? Bool == true { self.guest = [:] } }
     }
