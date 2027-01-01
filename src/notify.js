@@ -10,7 +10,7 @@ const DAY = 86400, KEY = 'jawz.tell', AHEAD = 14, STEP = 0.1, { max, min, round,
 // k: its name in the books. t: what it is called on the page. u: how much it matters, when there are more than you want in one day
 export const TOPICS = [
   { g: 'her', t: 'The shark', L: [{ k: 'hungry', t: 'Hungry', u: 3 }, { k: 'thin', t: 'Getting thin', u: 6 }, { k: 'bored', t: 'Bored for days', u: 4 }, { k: 'danger', t: 'Close to starving', u: 9 }, { k: 'old', t: 'Very old', u: 7 }, { k: 'bell', t: 'Her bell', u: 3, off: true, if: c => c.firsts.has('hours') }, { k: 'sit', t: 'Miss Herring goes home', u: 9 }, { k: 'home', t: 'Back from the sea', u: 8, if: c => c.firsts.has('leave') }, { k: 'hunt', t: 'Trouble in town', u: 10, if: c => c.town?.on }] },
-  { g: 'tank', t: 'The tank', L: [{ k: 'gasp', t: 'Oxygen running low', u: 6 }, { k: 'green', t: 'Water turning green', u: 3 }, { k: 'slime', t: 'Slime spreading', u: 3 }, { k: 'bare', t: 'Urchins stripping the rock', u: 4 }, { k: 'wash', t: 'Something has washed in', u: 2 }, { k: 'cam', t: 'The night camera went off', u: 2, if: c => c.cams?.out || c.cams?.s?.n > 0 }, { k: 'ring', t: 'The telephone', u: 2, if: c => c.hire?.on }] },
+  { g: 'tank', t: 'The tank', L: [{ k: 'gasp', t: 'Oxygen running low', u: 6 }, { k: 'green', t: 'Water turning green', u: 3 }, { k: 'slime', t: 'Slime spreading', u: 3 }, { k: 'bare', t: 'Urchins stripping the rock', u: 4 }, { k: 'wash', t: 'Something has washed in', u: 2 }, { k: 'cam', t: 'The night camera went off', u: 2, if: c => c.cams?.out || c.cams?.s?.n > 0 }, { k: 'ring', t: 'The telephone', u: 2, if: c => c.hire?.on }, { k: 'owe', t: 'What you owe', u: 2, if: c => !!c.cards?.debt }] },
   { g: 'kin', t: 'Family', L: [{ k: 'mate', t: 'A mate has come in', u: 6 }, { k: 'due', t: 'Pups about to be born', u: 8 }, { k: 'choose', t: 'Pups about to leave', u: 8 }] },
   { g: 'reef', t: 'The reef', L: [{ k: 'last', t: 'A kind about to die out', u: 5 }, { k: 'new', t: 'A new kind has moved in', u: 1 }] }];
 const FLAT = TOPICS.flatMap(g => g.L), first = () => ({ v: 1, t: Object.fromEntries(FLAT.map(q => [q.k, q.k !== 'new' && !q.off])), quiet: [21, 9], most: 2 });
@@ -45,6 +45,7 @@ export class Notify {
     const w = c.drift.s; if (w && !w.here && w.next && c.eco.web.gate && p && !p.s.dead) put('wash', max(1800, (w.next - Date.now()) / 1000 + 60), 'Something has washed in', `It came up out of the gate, and floats about in ${c.name}’s tank.`);
     const K = c.cams?.out; if (K) put('cam', max(1800, (K.t - Date.now()) / 1000 + 9 * 3600), 'The night camera went off', 'Somebody has been at the bait.');
     const R = c.hire; if (R?.on && !R.offer && R.worn < 0.72 && p && !p.s.dead && !p.s.trip && !(c.town?.s?.step >= 4) && R.s.next) put('ring', max(1800, (R.s.next - Date.now()) / 1000 + 90), 'The telephone is ringing', `It is Mr. Remora, for ${c.name}. He has all day.`);
+    const O = c.cards?.debt; if (O && p && !p.s.dead && !p.s.trip) put('owe', max(18 * 3600, (O.t - Date.now()) / 1000 + 86400), 'A reminder', `${c.name} would like ${c.w.p} ${O.n} mackerel back. ${c.w.S} has not said so. ${c.w.S} is looking at you.`);
     return L.sort((a, b) => a.t - b.t);
   }
   // no more than you asked for in a day, never in the quiet hours, and what matters most goes first

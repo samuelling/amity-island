@@ -501,8 +501,163 @@
 "Chase them, kid, but don’t touch! | I’ve read what they do to people."
 ]
 ],
+"S1": [
+[
+"mh_cards_hi",
+"I’ve found a deck of cards! | It’s only a game, dear. | There’s only a little fish involved."
+],
+[
+"mh_cards_rule",
+"Two cards. Whoever finds more dots gets the fish. | If you both do, it’s whoever was quicker. | I only deal."
+],
+[
+"mh_cards_deal_1",
+"Fish on the table, please. | The chin may stay."
+],
+[
+"mh_cards_deal_2",
+"New cards! | Somebody ate the last ones."
+],
+[
+"mh_cards_deal_3",
+"No talking at the table. | That’ll be easy for one of you."
+],
+[
+"mh_cards_face",
+"Look at that face. Nothing. | It’s the best poker face I’ve ever seen. | It hasn’t got another one."
+],
+[
+"mh_cards_hers_1",
+"That one goes to the end with the teeth."
+],
+[
+"mh_cards_hers_2",
+"It can count. | I’ve seen the report card."
+],
+[
+"mh_cards_hers_3",
+"Well played! | And swallowed."
+],
+[
+"mh_cards_yours_1",
+"You’ve won a fish! | Try to look pleased."
+],
+[
+"mh_cards_yours_2",
+"Beaten by a person. It doesn’t mind. | It doesn’t anything."
+]
+],
+"S2": [
+[
+"mh_cards_yours_3",
+"Those are yours, dear. | Reach for them slowly."
+],
+[
+"mh_cards_both_1",
+"Both wrong. | I do like it when you two agree."
+],
+[
+"mh_cards_both_2",
+"Nobody? | I’ll just leave the fish there, then."
+],
+[
+"mh_cards_taught",
+"That’s three in a row. | And who taught it to count? | You did, dear."
+],
+[
+"mh_cards_raise",
+"Oh! | We’ll call that a raise."
+],
+[
+"mh_cards_last",
+"It isn’t leaving. | It wants one more. For everything."
+],
+[
+"mh_cards_all",
+"Everything? | Oh, I can’t look. | I’ll look."
+],
+[
+"mh_cards_tip",
+"You won! And you get to keep every single… | It’s leaning on the table."
+],
+[
+"mh_loan_first",
+"All gone? It’s pushing some back to you. | With a piece of paper. | Oh. Oh, no. It’s a loan shark."
+],
+[
+"mh_loan_again",
+"There’s the paper again. | I’d read page two, dear."
+],
+[
+"mh_loan_sign",
+"You’ve signed it? | There’s an arm on page two."
+]
+],
+"S3": [
+[
+"mh_loan_due_1",
+"It’s been looking at you all morning. | I don’t think it’s fondness."
+],
+[
+"mh_loan_due_2",
+"It’s only fish, dear. | Pay it while it’s only fish."
+],
+[
+"mh_loan_bite",
+"That corner was there yesterday. | I think it’s taken it as security."
+],
+[
+"mh_loan_paid",
+"All paid! | And you’ve got your corner back. It’s a little damp."
+],
+[
+"mh_near",
+"We’ve got neighbors! | We ought to offer them something. | Not herring."
+],
+[
+"mh_guest",
+"That isn’t yours. | It’s got a tag on. Somebody’s missing a shark. | I don’t see how you’d miss it."
+],
+[
+"mh_guest_fed",
+"You’ve fed it? That’s kind. | Now it knows where you live."
+],
+[
+"mh_guest_bye",
+"There it goes. Home. | Count the fish, dear."
+],
+[
+"mh_back_fed",
+"It’s been at somebody else’s. | They fed it. Look at it. No shame at all."
+]
+],
+"S4": [
+[
+"mh_back_not",
+"It’s been visiting. | Nobody offered it a thing. I’d have said something."
+],
+[
+"mh_fin",
+"There’s a fin for the front of your telephone now. | It’s only a picture. | I think."
+],
+[
+"mh_tv",
+"We’re on the television! | How’s my hair?"
+],
+[
+"mh_tv_2",
+"It’s bigger on the wall. | I don’t care for that."
+]
+],
+"R6": [
+[
+"rem_cards",
+"You play cards? | Kid, what are we doing in toothpaste?"
+]
+],
 "voices": {
 "G-N": "Celeste - Vintage Hollywood Accent",
-"R": "Pauly - Brooklyn Wise Guy"
+"R": "Pauly - Brooklyn Wise Guy",
+"S": "Celeste - Vintage Hollywood Accent"
 }
 }

@@ -533,10 +533,14 @@ vec3 buoys(int q,vec3 p,float ao,inout float ro,inout float gl){
   float w=fl?smoothstep(.605,.655,B.b*.72+F.r*.28+.05*step(3.,p.y)+.05*smoothstep(.55,.95,length(p.xz)))*up:smoothstep(.610,.660,D.b*.70+F.r*.30+.055*smoothstep(2.3,3.1,p.y)-.05*smoothstep(2.4,1.2,p.y)); c=mix(c,vec3(.60,.585,.53)*(.78+.34*F.g),w*.9); ro=mix(ro,.95,w); gl*=1.-w; float g=p.y>.75?0.:smoothstep(.24,.05,p.y+.16*(A.b-.5)+.08*(B.b-.5)); c=mix(c,c7,g*.92); ro=mix(ro,ro7,g); gl*=1.-g;
   if(uAge>0.) GLOW=c*vec3(1.5,.045,.018)*uAge*exp(-1.5*max(0.,length(p-vec3(0.,3.45,0.))-.15))*(.25+.75*ao); return c*(.40+.60*ao);
 }
+// a card table (props.js). a.a: 0 green cloth under a lamp, and wet here and there; .1 paper, .2 the red on its back, .3 the ink on its face
+vec3 baize(vec3 p,vec4 a,inout float ro,inout float gl){ int q=int(a.a*10.+.5); if(q==0){ vec4 N=texture(tN,p.xz*.7), M=texture(tN,p.xz*9.), D=texture(tN,p.xz*2.3+.4); float r=length(p.xz), wet=smoothstep(.47,.66,D.b*.6+N.g*.4); ro=mix(.97,.55,wet); gl=.02*wet; vec3 c=mix(vec3(.011,.110,.052),vec3(.020,.180,.082),.5+1.4*(M.g-.5))*(.80+.40*N.r)*(1.-.45*wet); c=mix(c,vec3(.45,.40,.24),.55*smoothstep(.0045,.0025,abs(r-.735))); return c*(1.22-.50*smoothstep(.15,.85,r))*(.45+.55*a.b); }
+ ro=.30; gl=.045; if(q==1) return vec3(.74,.73,.68)*(.55+.45*a.b); if(q==2) return vec3(.46,.022,.020); ro=.45; return vec3(.014,.018,.032); }
 vec3 wash(int k,vec3 p,vec4 a,inout float ro,inout float gl){
  if(k==8) return buoys(int(a.g*15.+.5),p,a.b,ro,gl);
  if(k==9) return hulls(int(a.g*15.+.5),p,a.b,ro,gl);
  if(k==7&&a.g>.70&&a.g<.77) return coral(p,a,ro,gl);
+ if(k==7&&a.g>.64&&a.g<.69) return baize(p,a,ro,gl);
  if(k==7) return goods(int(a.g*15.+.5),p,a.b,ro,gl);
  if(k==6) return works(int(a.g*15.+.5),p,a.b,ro,gl); if(k==10){ ro=1.; return vec3(.020)*a.b*a.b; }
  if(k==0){ float w=atan(p.z,p.y)/6.28318, r=length(p.yz); bool lid=abs(p.x)>1.42&&r<.945; vec2 q=lid?p.yz*.21+uAge*3.:vec2(p.x*.17+uAge*3.,w*2.); float n1=texture(tN,q).r, n2=texture(tN,lid?p.yz*.47+.3:q*vec2(2.7,3.)+.3).g, fi=texture(tN,lid?p.yz*1.6+uAge:vec2(p.x*1.3+uAge,w*11.)).b, st=texture(tN,lid?p.yz*vec2(.9,.3)+.4:vec2(p.x*.9,w*3.+.4)).r, up=smoothstep(1.0,1.04,r)*step(abs(p.x),1.5)+.7*smoothstep(1.46,1.56,abs(p.x)); float we=smoothstep(.60,.70,n1*.50+fi*.34+.17*up+.05); vec3 c=vec3(.86,.45,.012)*(.80+.30*n2); c=mix(c,c*vec3(.60,.62,.62),.75*smoothstep(.50,.72,st)); c=mix(c,vec3(.80,.52,.16),.35*smoothstep(.55,.8,n2)); c=mix(c,mix(vec3(.13,.040,.016),vec3(.30,.115,.040),fi),we*.9); if(a.g>.8) c=vec3(.10,.095,.09); ro=mix(.42,.8,we); gl=.06*(1.-we); return c*(.55+.45*a.b); }

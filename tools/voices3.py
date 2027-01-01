@@ -12,7 +12,7 @@ import numpy as np
 from scipy import signal
 SR = 24000
 raw, out, src = sys.argv[1:4]; here = os.path.dirname(os.path.abspath(__file__)); TEXT = {k: v for k, v in json.load(open(f'{here}/acts.json')).items() if k != 'voices'}
-PICK = {}                                                                       # a line: which take, where the ear disagrees with the rule
+PICK = {'mh_cards_all': 1}                                                                       # a line: which take, where the ear disagrees with the rule
 BARE = None
 
 def load(n): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{raw}/{n}.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(np.float64).copy()
