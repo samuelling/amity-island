@@ -287,6 +287,222 @@
 [
 "cam_lid",
 "That’s shut. | It has always been shut."
+],
+[
+"mh_sy",
+"Who’s that, and what’s he stuck to? | An agent. It still hasn’t got a personality. | But now it’s got an agent."
+],
+[
+"mh_no_1",
+"Good. | It can be a shark today."
+],
+[
+"mh_no_2",
+"I’d have said no, too. | I’ve never been asked. But I’d have said no."
+],
+[
+"mh_shy",
+"It’s staying in. | I’d leave it be, dear."
+],
+[
+"mh_worn_1",
+"It looks tired. | I didn’t know it could. I thought that was just its face."
+],
+[
+"mh_worn_2",
+"It used to look right through me. | Now it doesn’t even bother."
+],
+[
+"mh_worn_b",
+"It’s a shark. | I never thought I’d say this. | Let it be one."
+],
+[
+"mh_fame",
+"It’s famous now. | It still doesn’t know its own name."
 ]
+],
+"N": [
+[
+"mh_book",
+"All those pages! | And not one word about me."
+],
+[
+"mh_bit",
+"Well. | They did keep putting people in front of it. | I wrote that down somewhere."
+],
+[
+"mh_ski",
+"He’s going to jump over it. | On purpose. With his legs."
+],
+[
+"mh_cage",
+"It’s a very good cage. | It’s the door I wonder about."
+],
+[
+"mh_cage_bent",
+"Everybody back? Lovely! | We’ll send somebody down for the door."
+],
+[
+"mh_cage_open",
+"Who left that open? | No. Who’s left?"
+],
+[
+"mh_law",
+"It won’t touch them. | Professional courtesy, dear."
 ]
+],
+"R1": [
+[
+"rem_hi",
+"Hello, hello! Don’t get up. | Sy Remora. Remora and Remora, Talent. | The kid’s got teeth. I’ve got a telephone."
+],
+[
+"rem_deal",
+"We split everything, fair and square. | Ninety for me, ten for the kid. | You won’t even notice I’m here."
+],
+[
+"rem_peel",
+"Ow! Watch the suit! | I’ll be back. I stick to things."
+],
+[
+"rem_no_1",
+"You’re turning it down? | Beautiful. I’ll tell them the kid wants double."
+],
+[
+"rem_no_2",
+"No? No. | No is only yes with a better contract."
+],
+[
+"rem_shy",
+"Won’t come out? | I told them it’s a method. They’re crying. They love it."
+],
+[
+"rem_good_1",
+"Beautiful, kid! Beautiful! | I cried. I had something in my eye, but I cried."
+]
+],
+"R2": [
+[
+"rem_good_2",
+"That’s the best work I’ve ever done! | And I was up here the whole time."
+],
+[
+"rem_bad_1",
+"It’s a different look. | We’ll say we meant it."
+],
+[
+"rem_bad_2",
+"I’ve seen worse. | I can’t remember where."
+],
+[
+"rem_famous",
+"The phone hasn’t stopped ringing! | Kid, you’re a monster! | It’s the best thing that ever happened to us."
+],
+[
+"rem_again",
+"Again? They’ll say you’re typecast. | I hope so!"
+],
+[
+"rem_guard",
+"The Coast Guard, kid! With a helicopter! | You can’t buy that kind of attention. I’ve asked."
+],
+[
+"rem_tooth_1",
+"It’s toothpaste, kid! They want the smile. | I said, which row?"
+],
+[
+"rem_tooth_2",
+"The toothpaste people again. | They’ve invented a new flavor. It’s mint."
+]
+],
+"R3": [
+[
+"rem_ski_1",
+"A man on water skis wants to jump over the kid. | I said, who doesn’t?"
+],
+[
+"rem_ski_2",
+"The water-ski fella’s back! | He’s got new shorts and everything."
+],
+[
+"rem_cage_1",
+"Two tourists, one cage. They pay by the meter. | The screaming we throw in for free."
+],
+[
+"rem_cage_2",
+"More tourists! The last two told everybody. | They can’t stop shaking. It’s wonderful advertising."
+],
+[
+"rem_fin_1",
+"It’s a motion picture, kid! It’s the lead! | Well. It’s a fin. But it’s a fin with a future."
+],
+[
+"rem_fin_2",
+"They’re making another one. | It’s the same picture. They’ve added a number."
+],
+[
+"rem_villain_1",
+"A gentleman with a trapdoor. Very polite. | He asked if the kid does evenings."
+]
+],
+"R4": [
+[
+"rem_villain_2",
+"The gentleman with the trapdoor! | He’s dried off, and he’s got a new speech."
+],
+[
+"rem_law_1",
+"Lawyers, kid! Five of them, in the water! | It’s for charity. I had to look it up."
+],
+[
+"rem_law_2",
+"The lawyers want to do it again. | They’ve sent a thank-you letter. It’s forty pages."
+],
+[
+"rem_teeth",
+"Big smile, kid! | Think of somebody you’ve eaten."
+],
+[
+"rem_teeth_good",
+"That’s the one! | I can see all the way to lunch!"
+],
+[
+"rem_teeth_bad",
+"Was that a smile? | I’ve seen more teeth on a sponge."
+],
+[
+"rem_ski_one",
+"He’s got another one! | Skis come in twos. I checked."
+],
+[
+"rem_shorts",
+"His shorts, kid! That’s the front page! | And we didn’t even charge for it."
+],
+[
+"rem_ski_good",
+"I couldn’t look! | I looked. Closer next time!"
+]
+],
+"R5": [
+[
+"rem_cage_good",
+"Nobody got eaten, and everybody paid! | That’s show business."
+],
+[
+"rem_fin_go",
+"Only the fin, kid. Only the fin! | Nobody ever got famous for a back."
+],
+[
+"rem_villain_go",
+"Wait for good-bye. Not good evening. | He’s paid for the whole speech."
+],
+[
+"rem_law_go",
+"Chase them, kid, but don’t touch! | I’ve read what they do to people."
+]
+],
+"voices": {
+"G-N": "Celeste - Vintage Hollywood Accent",
+"R": "Pauly - Brooklyn Wise Guy"
+}
 }

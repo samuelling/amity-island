@@ -82,7 +82,9 @@ for g, L in TEXT.items():
         v, t, a, y, C = best; c = [round(max(0, p - a - 0.04), 2) if k else 0 for k, (p, _) in enumerate(C)]
         y = fade(film(y, True)); h = SR // 24; e = np.array([np.sqrt((y[j:j + h] ** 2).mean()) for j in range(0, len(y), h)]); e = np.clip((e / np.percentile(e, 93)) ** 0.8 * 9 - 0.9, 0, 9).round().astype(int)
         T[key] = dict(a=round(at, 3), d=round(len(y) / SR, 2), t=c, e=''.join(map(str, e))); track += [y, np.zeros(int(0.22 * SR))]; at += len(y) / SR + int(0.22 * SR) / SR; print(f'{key:10} take {t} moves {v % 99:4.1f}  {len(y) / SR:5.2f} s  {c}')
-X = np.concatenate(track); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '56k', f'{out}/acts.mp3'], input=X.astype(np.float32).tobytes(), check=True)
+X = np.concatenate(track); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '56k', '-reservoir', '0', '-write_xing', '0', '-id3v2_version', '0', '-write_id3v1', '0', f'{out}/acts.mp3'], input=X.astype(np.float32).tobytes(), check=True)
+# every frame stands by itself and is as long as the next, 24 ms in 168 bytes, so that the page can cut one line out of the file and decode nothing else (aside.js)
+B = open(f'{out}/acts.mp3', 'rb').read(); assert len(B) % 168 == 0 and all(B[i:i + 2] == b'\xff\xf3' for i in range(0, len(B), 168)), 'the frames are not alike'
 J = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 open(f'{src}/times3.js', 'w').write('// Written by tools/voices3.py: where each line is in assets/acts.mp3, how long it takes, when each caption comes, and how loud it is\nexport const TIMES = {\n' + ',\n'.join(f'  {k}: {J(v)}' for k, v in T.items()) + '\n};\n')
 print(f'{len(X) / SR:.0f} s, {os.path.getsize(out + "/acts.mp3") // 1000} kB')

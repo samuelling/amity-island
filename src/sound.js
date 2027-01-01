@@ -44,6 +44,11 @@ export class Sound {
   set(on) { this.on = on; if (on) this.start(); this.level(); }
   level() { if (this.cx) this.out.gain.setTargetAtTime(this.on ? 0.85 : 0, this.cx.currentTime, 0.15); }
   // the tank holds its breath a little while somebody speaks. k: how loud it stays
+  // a telephone of the old kind: two bells and a little hammer that goes from one to the other, twice. Worked out, not recorded
+  phone(v = 0.20) {
+    const C = this.cx; if (!C || !this.on || C.state !== 'running') return; if (this.bell_?.C !== C) { const R = 24000, T = 2.6, n = R * T | 0, B = C.createBuffer(1, n, R), d = B.getChannelData(0), F = [[1046, 2510, 4180, 5900], [1244, 2986, 4973, 7010]], W = [1, 0.55, 0.30, 0.12], K = [4.2, 7, 11, 18], e = [[0, 0, 0, 0], [0, 0, 0, 0]]; let hit = 0; for (let i = 0; i < n; i++) { const t = i / R; if (t >= hit / 21 && (t < 0.62 || t > 1.02 && t < 1.66)) { const q = e[hit % 2]; for (let j = 0; j < 4; j++) q[j] = q[j] * 0.45 + W[j] * (0.85 + 0.15 * Math.random()); hit++; } else if (t > 0.62 && t < 1.02) hit = Math.ceil(t * 21); let y = 0; for (let g = 0; g < 2; g++) for (let j = 0; j < 4; j++) { y += e[g][j] * Math.sin(6.283185 * F[g][j] * t + j); e[g][j] *= 1 - K[j] / R; } d[i] = y * 0.22; } this.bell_ = { C, B }; }
+    const s = C.createBufferSource(), g = C.createGain(); s.buffer = this.bell_.B; g.gain.value = v; s.connect(g); g.connect(this.out); s.onended = () => g.disconnect(); s.start();
+  }
   duck(k) { if (this.bus) for (const n of ['air', 'sea']) this.bus[n].in.gain.setTargetAtTime((n === 'sea' && this.thrift ? 1.5 : 1) * k, this.cx.currentTime, 0.25); }
   // ---------------- keeping it going ----------------
   // An iPhone takes the sound away for a call, another app, the control center or a pair of earphones, and does not always give it back: the context may say that
