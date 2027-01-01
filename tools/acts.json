@@ -1,0 +1,292 @@
+{
+"G": [
+[
+"hand",
+"Hold the fish out over the water. | Let go when you see teeth. | Not before. And certainly not after."
+],
+[
+"greet_1",
+"There you are! | Fish out. Fingers in."
+],
+[
+"greet_2",
+"It hasn’t eaten. | I’m only mentioning it."
+],
+[
+"greet_3",
+"I’ll stand over here. | Well over here."
+],
+[
+"clean_1",
+"Out of the hand, | and into the shark."
+],
+[
+"clean_2",
+"Textbook. | Page four."
+],
+[
+"clean_3",
+"It didn’t say thank you. | They never do."
+],
+[
+"clean_4",
+"Ten fingers! | I do like a round number."
+],
+[
+"clean_5",
+"Very nice. | I had my eyes closed."
+],
+[
+"clean_6",
+"And it still doesn’t | know your name."
+],
+[
+"close_1",
+"Oh! | I felt that from here."
+],
+[
+"close_2",
+"That was its nose, dear. | And your thumb."
+]
+],
+"H": [
+[
+"close_3",
+"Never do that again. | Do it once more."
+],
+[
+"early_1",
+"The fish left | before the shark arrived."
+],
+[
+"early_2",
+"We call that | littering."
+],
+[
+"early_3",
+"Hold on a little longer. | What’s the worst that could happen?"
+],
+[
+"short_1",
+"It’s a shark, dear. | Not a giraffe."
+],
+[
+"short_2",
+"So close! | Well. No."
+],
+[
+"short_3",
+"Come down a rung. | It has no pride, but come down."
+],
+[
+"look_1",
+"It only wanted to see who it was. | Now it knows."
+],
+[
+"look_2",
+"Don’t move. | It’s reading the label."
+],
+[
+"high",
+"Nobody’s been that high | with all their fingers!"
+],
+[
+"five",
+"Five in a row! | Somebody write that down. | Oh. That’s me."
+],
+[
+"glove1",
+"Count your fingers. | Five? Good. | Here’s another glove. | It’s for the other hand."
+]
+],
+"I": [
+[
+"glove2",
+"That was the last glove we had. | I’ve brought you an oven mitt."
+],
+[
+"glove3",
+"I knitted you something. | Do try not to get it wet."
+],
+[
+"glove4",
+"That took me | a week."
+],
+[
+"full",
+"It’s had enough. | And so have I."
+],
+[
+"cam_set_1",
+"I’ll be in bed by nine. | I’m only mentioning it."
+],
+[
+"cam_set_2",
+"A watched camera never clicks. | Off you go."
+],
+[
+"cam_set_3",
+"Say good night to the camera. | It can’t hear you. It’s a camera."
+],
+[
+"cam_set_4",
+"Good night, everybody! | Not you. The mackerel."
+],
+[
+"cam_one",
+"The night camera went off. | I haven’t looked."
+],
+[
+"cam_many_1",
+"The night camera went off. More than once. | I haven’t looked. I’ve looked."
+],
+[
+"cam_many_2",
+"There’s something on the night camera! | It isn’t me."
+],
+[
+"cam_none_1",
+"Water. | Very sharp water."
+]
+],
+"J": [
+[
+"cam_none_2",
+"It’s of nothing. | But it’s such a good one of nothing."
+],
+[
+"cam_gone_1",
+"Somebody’s been. | The camera blinked."
+],
+[
+"cam_gone_2",
+"Well, it was there. | We have a lovely picture of the stick."
+],
+[
+"cam_her_pass",
+"That’s ours. | We already have that one."
+],
+[
+"cam_her_teeth",
+"Oh, lovely! | That’s this year’s Christmas card."
+],
+[
+"cam_her_raft",
+"It can’t get up there. | I’ve been told it can’t. | I’ve moved my chair."
+],
+[
+"cam_her_eye",
+"Somebody’s found the camera. | And is thinking about it."
+],
+[
+"cam_her_tail",
+"And there goes the bait. | Not so much as a note."
+],
+[
+"cam_horn",
+"A horn shark! | Look at that little face. Cross already."
+],
+[
+"cam_seven",
+"Seven gills. Everybody else makes do with five. | Some people have to show off."
+]
+],
+"K": [
+[
+"cam_leop",
+"Leopard sharks. All in step. | You can tell they’ve practiced."
+],
+[
+"cam_ray",
+"It’s smiling! | Those aren’t its eyes, by the way. They’re nostrils."
+],
+[
+"cam_turtle",
+"She’s older than the tank. | She’s come for the quiet."
+],
+[
+"cam_mola",
+"Where’s the rest of it? | No. That’s the whole fish."
+],
+[
+"cam_jelly",
+"No heart, no bones, no brain. | And never one complaint."
+],
+[
+"cam_octo",
+"It’s had the bait. | Now it wants the camera."
+],
+[
+"cam_squid",
+"They’re flashing at each other. I asked what it means. | I wish I hadn’t."
+],
+[
+"cam_peng",
+"He’s dressed for dinner! | He’s heard about the mackerel."
+],
+[
+"cam_fish",
+"Hello! | He thinks it’s a mirror."
+],
+[
+"cam_school",
+"I know some of those people. | I’d rather not say who."
+],
+[
+"cam_seal",
+"A nose! | I do like a nose."
+]
+],
+"L": [
+[
+"cam_nap",
+"He ate it, and lay down where it was. | I’ve had weekends like that."
+],
+[
+"cam_seal2",
+"You can see how sorry he is. | No. That’s his back."
+],
+[
+"cam_gull",
+"I’m a fish. | I don’t find this one funny."
+],
+[
+"cam_diver",
+"He’s taking a picture of the camera. | And the camera’s taking a picture of him. Nobody’s working."
+],
+[
+"cam_behind",
+"Isn’t he nicely lit? | Who’s that with him? | He’s fine. He left early."
+],
+[
+"cam_mh1",
+"I was checking the glass. | It’s best done at night."
+],
+[
+"cam_mh2",
+"I was only saying good night to it. | It’s all by itself out there."
+],
+[
+"cam_mh3",
+"What sandwich? | There are no crumbs."
+],
+[
+"cam_shoe",
+"A sandal. | Nobody’s asked about a sandal."
+],
+[
+"cam_cone",
+"I don’t know, either. | But I feel safer."
+]
+],
+"M": [
+[
+"cam_blur",
+"What is that? | No. How big is that?"
+],
+[
+"cam_lid",
+"That’s shut. | It has always been shut."
+]
+]
+}

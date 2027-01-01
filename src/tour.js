@@ -47,7 +47,7 @@ export class Tour {
   // to somebody with a first shark, a moment after it has been named. And once to those who had one before there was a film, a little after the page has opened
   offer(t = 2.6) { if (TEST || this.license || ['yes', 'no'].includes(get(ASKED)) || this.on) return; this.soon = t; this.knows = t > 3; this.reel.fetch(); }
   // why not now, if it cannot be shown
-  not() { const c = this.c; return !c.on || !c.pet || c.dead || c.lapse || c.sinking || c.leaving || c.games.on || !!c.family.scene || !!c.dir.on && !c.film; }
+  not() { const c = this.c; return !c.on || c.covered || !c.pet || c.dead || c.lapse || c.sinking || c.leaving || c.games.on || !!c.family.scene || !!c.dir.on && !c.film; }
   // the card with the offer on it, or with what there is to do for somebody who has a license
   invite(again) {
     if (this.on || this.root) return; this.build(); this.root.classList.add('offer'); document.body.classList.add('offered'); const c = this.c, n = c.name; this.color(CORAL); this.seatAt = 'card'; this.herring.pose = 'wave'; this.herring.mood = 'happy'; this.reel.load().then(() => this.reel.play('pop', { v: 0.7 }));
