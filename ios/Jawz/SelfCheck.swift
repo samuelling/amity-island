@@ -50,7 +50,14 @@ enum SelfCheck {
                     tries += 1; try? await Task.sleep(nanoseconds: 2_000_000_000)
                 }
                 // the same again on the phone in front of the television: what the remote shows, and what it does; and a picture of what the television shows
-                if let j = s["remote"] as? String, !came.hasPrefix("FAILED") { do { came += " | remote: " + String(describing: try await Tv.shared.remote?.callAsyncJavaScript(j, arguments: [:], in: nil, contentWorld: .page) ?? "NO REMOTE") } catch { came = "FAILED \(error)" } }
+                if let j = s["remote"] as? String, !came.hasPrefix("FAILED") {
+                    let tank = came
+                    for _ in 0 ... 3 {          // the remote's own page may still be on its way, too
+                        do { came = tank + " | remote: " + String(describing: try await Tv.shared.remote?.callAsyncJavaScript(j, arguments: [:], in: nil, contentWorld: .page) ?? "NO REMOTE"); break } catch { came = "FAILED \(error)" }
+                        if !came.contains("no longer reachable") { break }
+                        try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    }
+                }
                 if s["screen"] != nil, let w = Tank.shared.web { try? await Task.sleep(nanoseconds: 800_000_000); let k = UIGraphicsImageRendererFormat(); k.scale = 1; let i: UIImage? = Tv.shared.room.map { v in UIGraphicsImageRenderer(size: v.bounds.size, format: k).image { _ in v.drawHierarchy(in: v.bounds, afterScreenUpdates: true) } }; if let d = i?.pngData() { try? d.write(to: docs.appendingPathComponent("tv-\(s["name"] ?? "").png")) }; came += " | television \(Tv.shared.real ? "real" : "made believe (there are scenes for \(UIApplication.shared.connectedScenes.map { $0.session.role.rawValue }))"), \(Int(w.bounds.width)) by \(Int(w.bounds.height)) points, picture \(i.map { "\(Int($0.size.width * $0.scale))" } ?? "none")" }
                 if s["fin"] != nil, !came.hasPrefix("FAILED") { try? await Task.sleep(nanoseconds: 600_000_000); came += " | " + fins(docs) }
                 let took = -t.timeIntervalSinceNow
