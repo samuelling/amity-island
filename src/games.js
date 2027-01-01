@@ -10,12 +10,14 @@ import { mulT } from './view.js';
 import { ISLE } from './rock.js';
 import { fresh as someone } from './genes.js';
 import { hyp } from './len.js';
-const KEY = 'jawz.best', { min, max, abs, floor, round, PI } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x, TAU = PI * 2;
+const KEY = 'jawz.best', CHECK = /[?&]test=/.test(globalThis.location?.search ?? ''), { min, max, abs, floor, round, PI } = Math, clamp = (x, a, b) => x < a ? a : x > b ? b : x, TAU = PI * 2;
 export const clock = t => `${floor(t / 60)}:${(floor(t * 10 + 1e-6) / 10 % 60).toFixed(1).padStart(4, '0')}`, secs = t => `${t.toFixed(1)} ${abs(t - 1) < 0.05 ? 'second' : 'seconds'}`, metres = v => `${v.toFixed(2)} m`;
 
 export class Games {
-  constructor(c) { this.c = c; this.kind = ''; this.S = c.sim; this.rate = 1; this.pt = new Map(); this.key = {}; this.k = [0, 0]; this.mouse = null; let b = null; try { b = JSON.parse(get(KEY)); } catch { /* a page torn out: start a new book */ } this.best = { v: 1, race: {}, leap: null, dash: null, hunt: null, hand: null, hands: null, glove: null, ...(b ?? {}) }; }
+  constructor(c) { this.c = c; this.kind = ''; this.S = c.sim; this.rate = 1; this.pt = new Map(); this.key = {}; this.k = [0, 0]; this.mouse = null; this.open_ = 0; let b = null; try { b = JSON.parse(get(KEY)); } catch { /* a page torn out: start a new book */ } this.best = { v: 1, race: {}, leap: null, dash: null, hunt: null, hand: null, hands: null, glove: null, ...(b ?? {}) }; }
   get on() { return !!this.kind; } get pet() { return this.c.pet; } save() { keep(KEY, JSON.stringify(this.best)); }
+  // a fish held out needs an arm, and that takes a moment to make. So it is begun on while the panel is open from which it is done, a little at a time; whoever presses the button then finds it ready
+  warm(dt) { if (this.hot) return; if (CHECK || this.on || this.busy || this.c.covered || this.c.sec() !== 'feed' || document.body.classList.contains('shut') || this.not('dare')) { this.open_ = 0; return; } if ((this.open_ += dt) < 2.5) return; this.hot = true; import('./byhand.js').then(m => { this.Hand ??= m.ByHand; return m.warm(this); }).catch(e => console.warn('by hand', e)); }
   // whether she is up to it. Says why not
   not(kind) { const c = this.c, p = this.pet, { S, o } = c.w; if (kind === 'dare' && p && !c.dead && !c.journey.away) { if (p.appetite < 0.05) return `${S} has had enough. Come back when ${c.w.s} is hungry.`; const g = this.best.glove; if (g && g.n > 3 && g.d === new Date().toLocaleDateString('en-CA')) return 'There is nothing left at the Bureau that goes on a hand. They open again tomorrow.'; } if (!p || c.dead || c.lapse || c.sinking || c.leaving) return ' '; if (c.journey.away) return `${c.name} is out at sea.`; if (p.flesh < 0.93 && p.fat < 0.06) return `${c.name} is starving. ${kind === 'dare' ? `Throw ${o} something first.` : `Feed ${o} first.`}`; if (p.s.age > p.span) return `${c.name} is too old for that now.`; if (c.family.scene) return 'Not now.'; return S ? '' : ''; }
   // ---------------- on and off ----------------

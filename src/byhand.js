@@ -17,6 +17,8 @@ export function hang(kind, L) { const c = CUT[kind]; if (c) { const l = hyp(...c
 export function turned(tip, d, v) { const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], flat = (a, n) => nrm(a.map((x, i) => x - n[i] * dot(a, n))); const e = [tip, flat([0, 1, 0], tip)], U = d.map(x => -x), E = [U, flat(v, U)]; e.push(cross(e[0], e[1])); E.push(cross(E[0], E[1])); return [0, 1].map(k => [0, 1, 2].map(i => e[0][k] * E[0][i] + e[1][k] * E[1][i] + e[2][k] * E[2][i])); }
 // how the hand is held: turned over a little, so that the thumb comes to the inside, and pointing inward, the way the arm comes
 const TURN = 0.20, IN = 0.42;
+// begins with what goes on the hand today, before it is asked for (games.js)
+export const warm = G => { const life = G.c.life(), b = G.best.glove; return (life.sleeve ??= new Arm(life)).soon(WEAR[min(b?.d === day() ? b.n : 0, WEAR.length - 1)]); };
 export class ByHand {
   constructor(games) { const c = games.c, S = games.S; Object.assign(this, { G: games, c, S, t: 0, ext: 0, on: false, flinch: 0, row: 0, fed: 0, top: 0, lost: null, tremble: 0, h: 0.9, rate: 1, msg: null, beat: 0.5, jolt: 0, look: 0, bareT: 0, over: false, held0: 0, come: 0 }); const l = c.life(); this.arm = l.sleeve ??= new Arm(l); l.cast.add(this); this.out = this.side(); const w = this.today; this.k = min(w.n, WEAR.length - 1); }
   // gloves come back overnight
@@ -55,7 +57,7 @@ export class ByHand {
     this.tremble += ((near ? 0.6 + 0.8 * ss(2.5, 0.3, eta) : 0.25) * want - this.tremble) * min(1, real * 3);
     // her picture for the postcard, with the mouth open
     if (near && !this.shot && g.d < 0.30 + 0.16 * S.P.TL && S.biteT > 0.02) { this.shot = true; G.shoot = true; }
-    if (this.lost) this.sink(dt); if (this.jolt > 0) this.jolt -= dt; this.flinch += ((g.got && ['rise', 'air'].includes(g.ph) || this.jolt > 0 ? 1 : 0) - this.flinch) * min(1, dt * (this.flinch < 0.5 ? 9 : 2.2)); if (this.come || this.arm.has(this.glove) || this.arm.ready && this.t > 1.2) this.come = min(1, this.come + real * 3); this.place(far); this.view(real); this.words(near, real);
+    if (this.lost) this.sink(dt); if (this.jolt > 0) this.jolt -= dt; this.flinch += ((g.got && ['rise', 'air'].includes(g.ph) || this.jolt > 0 ? 1 : 0) - this.flinch) * min(1, dt * (this.flinch < 0.5 ? 9 : 2.2)); if (this.come || this.arm.has(this.glove) || this.arm.ready && this.t > 3) this.come = min(1, this.come + real * 3); this.place(far); this.view(real); this.words(near, real);
   }
   // where the fist is, and the fish in it. At the start both come up from below, as soon as there is a hand
   place(far) {
