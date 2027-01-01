@@ -65,7 +65,7 @@ export class Tour {
   }
   // how many days
   ask() { const c = this.c, off = free(c.pet.s); if (this.on || this.chat) return; if (off) { c.note(`Miss Herring has a few days off. Ask her again on ${off}.`, 4.5); return; } c.keeper.log(false); this.pop('away', [...STAYS.map(([d, t]) => [t, () => this.deal(d), d === 4 ? 1 : 0]), ['Never mind', () => this.away()]]); }
-  deal(d) { const c = this.c; c.hire(d); this.color(TEAL); this.pop('deal', [], () => { this.away(); c.note(`Miss Herring is in charge until ${until(c.pet.s.sit?.left ?? 0)}.`, 5); }); }
+  deal(d) { const c = this.c; c.sit(d); this.color(TEAL); this.pop('deal', [], () => { this.away(); c.note(`Miss Herring is in charge until ${until(c.pet.s.sit?.left ?? 0)}.`, 5); }); }
   // you looked in before her time was up
   minds() { const c = this.c, q = c.pet?.s.sit; if (!(q?.left > 0)) return; this.pop('minds', [['I’ll take over', () => c.relieve(), 1], [`Stay until ${until(q.left)}`, () => this.away()]]); }
   // her time is up, or you have taken over: what she has to tell
