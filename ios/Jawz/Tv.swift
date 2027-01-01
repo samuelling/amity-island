@@ -10,6 +10,7 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     private var window: UIWindow?
     private var phone: Web?
     private var permit: Any?
+    private var watch: Timer?
     /// What the button behind the dots says: on the television, or back to the phone.
     private var wanted = true, there = false
     /// Where the tank is to stand while it is on a television.
@@ -76,8 +77,20 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         c.view.backgroundColor = .black
         w.rootViewController = c
         w.isHidden = false                       // shown, but the keys stay with the device
-        window = w; dots = scene.screen.scale
+        window = w
+        fit()
         show(in: c.view)
+        watch = Timer.scheduledTimer(timeInterval: 1.5, target: self, selector: #selector(fit), userInfo: nil, repeats: true)
+    }
+
+    /// A television may change its mind about how large it is, just after it has been found as well as later. The window does not go along by itself.
+    @objc private func fit() {
+        guard let w = window, let s = scene?.screen else { return }
+        let b = s.bounds
+        guard b.width > 1, b.height > 1, w.frame != b || dots != s.scale else { return }
+        w.frame = b; dots = s.scale
+        w.layoutIfNeeded()
+        if room != nil { Tank.shared.place(); hello() }
     }
 
     private func show(in v: UIView) {
@@ -111,6 +124,7 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         Tank.shared.place()
         phone?.configuration.userContentController.removeAllScriptMessageHandlers()
         phone?.removeFromSuperview(); phone = nil
+        watch?.invalidate(); watch = nil
         window?.isHidden = true; window?.rootViewController = nil; window = nil
     }
 
@@ -120,7 +134,7 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     func asked() { tell(); hello() }
 
     /// How large the device is, how many dots high the television, and how large everything is to be written on it: as if it were 720 points high, so that it can be read from the sofa.
-    private var size: [String: Any]? { room.map { let b = Tank.shared.box.bounds; return ["w": Int(b.width), "h": Int(b.height), "px": Int($0.bounds.height * dots), "zoom": max(1, $0.bounds.height / 720)] } }
+    private var size: [String: Any]? { room.map { let b = Tank.shared.box.bounds; return ["w": Int(b.width), "h": Int(b.height), "px": Int($0.bounds.height * dots), "zoom": $0.bounds.height / 720] } }
     private var state: [String: Any] { ["there": there, "on": room != nil] }
     private func hello() { if let s = size { say(s.merging(["k": "hello"]) { a, _ in a }) } }
     private func tell() { say(state.merging(["k": "there"]) { a, _ in a }) }

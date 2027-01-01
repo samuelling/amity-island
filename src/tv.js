@@ -7,6 +7,7 @@ const OWN = ['#mode', '#dock', '#eye', '#log', '#shop', '#about'], SVG = 'http:/
 const CSS = `
 .tv :is(#mode,#dock,#eye,#views,#hint,#log,#shop,#about){visibility:hidden!important;pointer-events:none!important}
 body.tv::before,body.tv::after{content:none!important}
+body.tv[data-sec=adopt]::before{content:"AMITY ISLAND"!important;word-spacing:.1em;position:fixed;inset:5.5vh 0 auto;height:auto;z-index:2;text-align:center;background:none;opacity:1;transform:none;font:400 128px/1 Head,Impact,system-ui,sans-serif;color:var(--paper,#f3f5f4);text-shadow:0 4px 0 rgba(5,14,20,.35),0 8px 46px rgba(0,0,0,.6);pointer-events:none}
 body.tv,.tv *{cursor:none!important}
 .tv :is(.quit,.dash,#plate button,.aside .b,.lens .b,.film .tools,.stick){clip-path:inset(100%)!important}
 .tv :is(.go_,.film .opt,#down){height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:clip!important}
