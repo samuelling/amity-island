@@ -155,8 +155,14 @@ final class TvScene: UIResponder, UIWindowSceneDelegate {
 
 /// Up to iOS 26 a screen comes by itself, and somebody has to say who looks after it.
 final class Doorman: NSObject, UIApplicationDelegate {
+    #if DEBUG
+    nonisolated(unsafe) static var asked: [String] = []
+    #endif
     func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         let set = UISceneConfiguration(name: nil, sessionRole: session.role)
+        #if DEBUG
+        Self.asked.append(session.role == .windowApplication ? "app" : session.role == .windowExternalDisplayNonInteractive ? "screen" : session.role.rawValue)
+        #endif
         if session.role == .windowExternalDisplayNonInteractive { set.delegateClass = TvScene.self }
         return set
     }

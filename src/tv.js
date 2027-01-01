@@ -53,9 +53,10 @@ export class Tv {
   // the styles too, those that came along later among them
   styles() { const L = [...document.head.querySelectorAll('style')].filter(s => s.id !== 'tv-css'); if (L.length === this.was.styles) return; this.was.styles = L.length; this.q.push(['css', L.map(s => s.textContent)]); }
   put(k, v) { const s = JSON.stringify(v); if (this.was[k] === s) return; this.was[k] = s; this.q.push([k, v]); }
-  // every frame: one thing at a time, and what has changed goes over
+  // every frame: one thing at a time, and what has changed goes over. The first time all of it at once, so that nobody sees it come together
   step(dt) {
-    if (!this.on) return; this.still += dt; this.t += dt; if (this.was.styles === undefined) this.styles(); const i = this.i = (this.i + 1) % (OWN.length + 3); if (i === 0) { this.styles(); this.put('face', this.face()); } else if (i === 1) this.put('keys', this.keys()); else if (i === 2) this.put('views', this.views()); else { const s = OWN[i - 3], e = document.querySelector(s), open = e && (!['#log', '#shop', '#about'].includes(s) || e.classList.contains('open')); this.put(s, open ? this.copy(e) : null); }
+    if (!this.on) return; this.still += dt; this.t += dt; const N = OWN.length + 3, first = this.was.styles === undefined; if (first) { this.styles(); this.i = N - 1; }
+    for (let j = first ? N : 1; j > 0; j--) { const i = this.i = (this.i + 1) % N; if (i === 0) { this.styles(); this.put('face', this.face()); } else if (i === 1) this.put('keys', this.keys()); else if (i === 2) this.put('views', this.views()); else { const s = OWN[i - 3], e = document.querySelector(s), open = e && (!['#log', '#shop', '#about'].includes(s) || e.classList.contains('open')); this.put(s, open ? this.copy(e) : null); } }
     if (this.q.length) { out(JSON.stringify(this.q)); this.q = []; } this.idle(dt, this.still); const c = this.care; if (this.greet > 0 && c?.on && (this.greet -= dt) <= 0) { if (c.pet && !c.dead && !c.corner.on && !c.tour.on && !c.tour.root && !c.games.on && !c.ask.on) c.corner.say(this.told ? 'mh_tv_2' : 'mh_tv', { right: true }); this.told = true; }
   }
   // ---------------- a small picture of what is on ----------------
