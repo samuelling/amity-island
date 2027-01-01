@@ -96,11 +96,11 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     private func end() {
         guard room != nil else { return }
         room = nil
+        say(["k": "bye"])
         Tank.shared.place()
         phone?.configuration.userContentController.removeAllScriptMessageHandlers()
         phone?.removeFromSuperview(); phone = nil
         window?.isHidden = true; window?.rootViewController = nil; window = nil
-        say(["k": "bye"])
     }
 
     // MARK: what is said
@@ -108,8 +108,8 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     /// A page that has just opened wants to know where it is.
     func asked() { tell(); hello() }
 
-    /// How large the device is, and how many dots high the television.
-    private var size: [String: Any]? { room.map { let b = Tank.shared.box.bounds; return ["w": Int(b.width), "h": Int(b.height), "px": Int($0.bounds.height * dots)] } }
+    /// How large the device is, how many dots high the television, and how large everything is to be written on it: as if it were 720 points high, so that it can be read from the sofa.
+    private var size: [String: Any]? { room.map { let b = Tank.shared.box.bounds; return ["w": Int(b.width), "h": Int(b.height), "px": Int($0.bounds.height * dots), "zoom": max(1, $0.bounds.height / 720)] } }
     private var state: [String: Any] { ["there": there, "on": room != nil] }
     private func hello() { if let s = size { say(s.merging(["k": "hello"]) { a, _ in a }) } }
     private func tell() { say(state.merging(["k": "there"]) { a, _ in a }) }

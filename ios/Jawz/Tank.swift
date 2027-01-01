@@ -76,13 +76,12 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
         v.load(URLRequest(url: c.url!))
     }
 
-    /// Where the page stands: on the device, or on a television. There it is laid out as if it were 720 points high, so that what is written on it can be read from the sofa.
+    /// Where the page stands: on the device, or on a television.
     func place() {
         guard let web else { return }
         let home = Tv.shared.room ?? box
         web.frame = home.bounds
         home.insertSubview(web, at: 0)
-        web.pageZoom = Tv.shared.room == nil ? 1 : max(1, home.bounds.height / 720)
     }
 
     /// What the page is told before it starts: her books among it.

@@ -24,13 +24,14 @@ export class Tv {
   // how far a finger on the phone goes, in the picture: as far as it would in the hand
   get k() { return this.on ? min(1, max(0.1, this.w / innerWidth)) : 1; }
   // ---------------- on and off ----------------
-  start(w, h, px) {
+  start(w, h, px, zoom) {
+    if (zoom) { const M = document.querySelector('meta[name=viewport]'); this.meta ??= M.content; M.content = `initial-scale=${zoom}, minimum-scale=${zoom}, maximum-scale=${zoom}, viewport-fit=cover`; }
     this.w = w; this.h = h; if (px) this.px = px; { const q = min(w, h) >= 700 ? 400 : 256; if (q !== this.W) { this.wipe(); this.W = q; this.H = q * 9 / 16; this.bytes = this.small = this.sg = this.im = null; } } if (this.on) { this.lay(); this.was = {}; return; }
     if (!document.getElementById('tv-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'tv-css', textContent: CSS })); this.on = true; this.still = 0; this.greet = 3; document.body.classList.remove('hand', 'pad', 'rest'); document.body.classList.add('tv'); this.own = new Set(OWN.map(s => document.querySelector(s)).filter(Boolean));
     // fingers that come from elsewhere cannot be held on to
     if (!this.cap) { const c = this.cap = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { c.call(this, id); } catch { /* nobody's finger */ } }; } this.was = {}; this.lay();
   }
-  stop() { if (!this.on) return; this.on = false; for (const id of [...this.pt.keys()]) this.touch({ t: 'cancel', id, u: 0.5, v: 0.5 }); document.body.classList.remove('tv'); this.wipe(); this.lay(); }
+  stop() { if (!this.on) return; this.on = false; for (const id of [...this.pt.keys()]) this.touch({ t: 'cancel', id, u: 0.5, v: 0.5 }); document.body.classList.remove('tv'); if (this.meta) { document.querySelector('meta[name=viewport]').content = this.meta; this.meta = undefined; } this.wipe(); this.lay(); }
   // ---------------- what the phone shows ----------------
   key(e) { let i = this.ids.get(e); if (!i) { i = ++this.n; this.ids.set(e, i); this.els.set(i, new WeakRef(e)); if (this.n % 400 === 0) for (const [k, r] of this.els) if (!r.deref()?.isConnected) this.els.delete(k); } return i; }
   // a piece of this page as a list: what it is, its number, what is written on it, and what is in it
@@ -68,7 +69,7 @@ export class Tv {
   wipe() { const gl = this.gl; if (this.wait) gl.deleteSync(this.wait); this.wait = null; for (const s of this.steps ?? []) { gl.deleteFramebuffer(s.f); gl.deleteRenderbuffer(s.r); } this.steps = null; if (this.pbo) gl.deleteBuffer(this.pbo); this.pbo = null; }
   // ---------------- what comes back ----------------
   take(m) {
-    if (m.k === 'hello') return this.start(m.w, m.h, m.px); if (m.k === 'bye') return this.stop(); if (!this.on) return; if (m.k === 'all') { this.was = {}; return; } this.still = 0; this.hear(); if (m.k === 'touch') return this.touch(m);
+    if (m.k === 'hello') return this.start(m.w, m.h, m.px, m.zoom); if (m.k === 'bye') return this.stop(); if (!this.on) return; if (m.k === 'all') { this.was = {}; return; } this.still = 0; this.hear(); if (m.k === 'touch') return this.touch(m);
     const e = this.els.get(m.i)?.deref(); if (!e?.isConnected) return; const at = () => { const r = e.getBoundingClientRect(); return { clientX: r.left + (m.u ?? 0.5) * r.width, clientY: r.top + (m.v ?? 0.5) * r.height }; }, o = { bubbles: true, cancelable: true, pointerId: 90, pointerType: 'touch', isPrimary: true, button: 0 };
     if (m.k === 'down') e.dispatchEvent(new PointerEvent('pointerdown', { ...o, ...at(), buttons: 1 })); else if (m.k === 'move') e.dispatchEvent(new PointerEvent('pointermove', { ...o, ...at(), buttons: 1 }));
     else if (m.k === 'up') { e.dispatchEvent(new PointerEvent('pointerup', { ...o, ...at(), buttons: 0 })); if (m.in) { if (e.localName === 'canvas') e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...at() })); else e.click(); } }

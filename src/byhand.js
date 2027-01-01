@@ -31,7 +31,7 @@ export class ByHand {
   get glove() { return WEAR[this.k]; }
   // ---------------- your hand ----------------
   grip(on, y) { if (this.over || on === this.on) return; const g = this.g; this.on = on; if (on) { this.y0 = y; this.h0 = this.h; if (this.gone || !g.held) return; feel('tick'); if (this.G.tip.textContent) this.say('', 0); return; } if (this.gone || !g.held) return; if (g.ph === 'gone') return; if (g.letGo()) { feel('soft'); this.gone = true; this.fell = g.h; } }
-  slide(y) { if (this.on && this.y0 !== undefined) this.h = clamp(this.h0 + (this.y0 - y) * 2.9, 0.34, TOP); }
+  slide(y) { if (this.on && this.y0 !== undefined) { const V = globalThis.app?.tv; this.h = clamp(this.h0 + (this.y0 - y) * 2.9 * (V?.on ? innerHeight * V.k / V.h : 1), 0.34, TOP); } }
   // ---------------- every frame ----------------
   tick(dt, real) {
     const S = this.S, c = this.c, g = this.g, G = this.G, K = G.key; this.t += dt; const ky = (K.arrowup || K.w ? 1 : 0) - (K.arrowdown || K.s ? 1 : 0); if (ky) { this.h = clamp(this.h + ky * real * 0.9, 0.34, TOP); this.h0 = this.h; this.y0 = undefined; } if (!this.on && this.y0 === undefined) this.y0 = null;
