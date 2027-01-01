@@ -18,7 +18,7 @@ export function turned(tip, d, v) { const dot = (a, b) => a[0] * b[0] + a[1] * b
 // how the hand is held: turned over a little, so that the thumb comes to the inside, and pointing inward, the way the arm comes
 const TURN = 0.20, IN = 0.42;
 export class ByHand {
-  constructor(games) { const c = games.c, S = games.S; Object.assign(this, { G: games, c, S, t: 0, ext: 0, on: false, flinch: 0, row: 0, fed: 0, top: 0, lost: null, tremble: 0, h: 0.9, rate: 1, msg: null, beat: 0.5, jolt: 0, look: 0, bareT: 0, over: false, held0: 0, come: 0 }); this.arm = new Arm(c.life()); c.life().cast.add(this); this.out = this.side(); const w = this.today; this.k = min(w.n, WEAR.length - 1); }
+  constructor(games) { const c = games.c, S = games.S; Object.assign(this, { G: games, c, S, t: 0, ext: 0, on: false, flinch: 0, row: 0, fed: 0, top: 0, lost: null, tremble: 0, h: 0.9, rate: 1, msg: null, beat: 0.5, jolt: 0, look: 0, bareT: 0, over: false, held0: 0, come: 0 }); const l = c.life(); this.arm = l.sleeve ??= new Arm(l); l.cast.add(this); this.out = this.side(); const w = this.today; this.k = min(w.n, WEAR.length - 1); }
   // gloves come back overnight
   get today() { const b = this.G.best, d = day(); if (b.glove?.d !== d) b.glove = { d, n: 0, all: b.glove?.all ?? 0 }; return b.glove; }
   // the edge she can be seen best from, with open water before it
