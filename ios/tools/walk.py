@@ -24,12 +24,14 @@ def shot(name): r = sim('io', U, 'screenshot', '--type=png', str(out / f'{name}.
 def second():
     dev_ = sp.run(['xcode-select', '-p'], capture_output=True, text=True).stdout.strip(); src = pathlib.Path(__file__).with_name('second.m')
     r = sp.run(['clang', '-fobjc-arc', '-framework', 'Foundation', '-framework', 'CoreGraphics', str(src), '-o', '/tmp/second'], capture_output=True, text=True); print('second screen:', r.returncode, r.stderr[-600:], flush=True)
-    try: r = sp.run(['/tmp/second', U, '1920', '1080'], capture_output=True, text=True, timeout=90, env={**os.environ, 'DEV': dev_}); print(r.stdout[-5000:], r.stderr[-1500:], 'exit', r.returncode, flush=True)
+    screen(1920, 1080, dev_); time.sleep(4)
+def screen(w, h, dev_=None):                                            # 0 by 0: it goes away
+    dev_ = dev_ or sp.run(['xcode-select', '-p'], capture_output=True, text=True).stdout.strip()
+    try: r = sp.run(['/tmp/second', U, str(w), str(h)], capture_output=True, text=True, timeout=90, env={**os.environ, 'DEV': dev_, **({} if w else {'NAMES': '1'})}); print(r.stdout[-5000:], r.stderr[-1500:], 'exit', r.returncode, flush=True)
     except sp.TimeoutExpired as e: print('too slow', (e.stdout or b'')[-3000:], flush=True)
-    time.sleep(4)
 if os.environ.get('SECOND'): second()
 r = sim('launch', U, ID, '-Tour', 'YES', '-Far', '/tmp/far.z'); print('launch', r.stdout.strip(), r.stderr[:300], flush=True)
-done, bad, last, t0, again = [], 0, None, time.time(), False
+done, bad, last, t0, again, real = [], 0, None, time.time(), False, False
 while True:
     try: at = json.loads((docs / 'at.json').read_text())
     except Exception: at = None
@@ -37,7 +39,10 @@ while True:
         if time.time() - t0 > (300 if last is None else 260): print('::error::nothing more after', last); bad += 1; shot('stuck'); break
         time.sleep(0.1); continue
     if at['n'] == -1: break
-    last = at['n']; name = f"{last:02d}-{at['name']}"; shot(name); 'television real' in str(at['came']) and print('   the other screen:', sim('io', U, 'screenshot', '--type=png', '--display=external', str(out / f'{name}-tv.png')).stderr[-200:].strip()); os.path.exists(os.environ.get('CODE', '')) and shutil.copy(os.environ['CODE'], docs / 'code'); (docs / f'go-{last}').write_text('')
+    last = at['n']; name = f"{last:02d}-{at['name']}"; shot(name); 'television real' in str(at['came']) and print('   the other screen:', sim('io', U, 'screenshot', '--type=png', '--display=external', str(out / f'{name}-tv.png')).stderr[-200:].strip()); os.path.exists(os.environ.get('CODE', '')) and shutil.copy(os.environ['CODE'], docs / 'code')
+    if 'television real' in str(at['came']): real = True
+    if real and at['name'] in ('tv-steer', 'tv-gone'): screen(*((0, 0) if at['name'] == 'tv-steer' else (1920, 1080)))          # it is switched off in the middle of everything, and on again
+    (docs / f'go-{last}').write_text('')
     # a simulator that is far too slow loses its graphics now and then while the first page is made ready. The app then opens the page again by itself; that may happen once, at the start
     over = last == 0 and not again and not str(at['came']).startswith('FAILED') and any(l.startswith('STARTED OVER') and l.endswith('(1)') for l in at['log']); again |= over
     wrong = str(at['came']).startswith('FAILED') or bool(at['log']) and not over; bad += wrong; done.append(at)

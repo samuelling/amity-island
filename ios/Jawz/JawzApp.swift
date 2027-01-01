@@ -6,7 +6,6 @@ import SwiftUI
 
 @main
 struct JawzApp: App {
-    @UIApplicationDelegateAdaptor(Doorman.self) private var door
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {

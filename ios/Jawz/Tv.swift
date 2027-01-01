@@ -18,18 +18,29 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
 
     // MARK: a screen comes, and goes
 
-    /// From iOS 27 on an app says beforehand what it would show on a screen that is connected to the device. Up to iOS 26 it is asked when there is one (Doorman).
+    /// From iOS 27 on an app says beforehand what it would show on a screen that is connected to the device. Up to iOS 26 every screen brings a scene of its own, which shows what the device shows until somebody puts a window into it.
     func offer(_ from: UIViewController?) {
         #if compiler(>=6.4)
-        if #available(iOS 27.0, *), permit == nil, let from {
+        if #available(iOS 27.0, *) {
+            guard permit == nil, let from else { return }
             let set = UISceneConfiguration(name: nil, sessionRole: .windowExternalDisplayNonInteractive)
             set.delegateClass = TvScene.self
             permit = from.registerSceneAccessory(.externalNonInteractive(sceneConfiguration: set))
+            return
         }
         #endif
+        guard permit == nil else { return }
+        let c = NotificationCenter.default; permit = c
+        c.addObserver(self, selector: #selector(comes), name: UIScene.willConnectNotification, object: nil)
+        c.addObserver(self, selector: #selector(goes), name: UIScene.didDisconnectNotification, object: nil)
+        UIApplication.shared.connectedScenes.forEach(look)
     }
+    private func look(_ s: UIScene) { if s.session.role == .windowExternalDisplayNonInteractive, let s = s as? UIWindowScene { came(s) } }
+    @objc private func comes(_ n: Notification) { if let s = n.object as? UIScene { look(s) } }
+    @objc private func goes(_ n: Notification) { if let s = n.object as? UIScene { went(s) } }
 
     func came(_ s: UIWindowScene) {
+        guard s !== scene else { return }
         scene = s; there = true
         if wanted { begin() }
         tell()
@@ -38,7 +49,7 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     func went(_ s: UIScene) {
         guard s === scene else { return }
         end(); scene = nil
-        if wanted { there = false }
+        if wanted || permit is NotificationCenter { there = false }          // from iOS 27 on it also goes when it is not wanted
         tell()
     }
 
@@ -145,25 +156,10 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     #endif
 }
 
-/// Who looks after the television's own scene. It has one window, and nobody can touch it.
+/// Who looks after the television's own scene from iOS 27 on. It has one window, and nobody can touch it.
 final class TvScene: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         if session.role == .windowExternalDisplayNonInteractive, let s = scene as? UIWindowScene { Tv.shared.came(s) }
     }
     func sceneDidDisconnect(_ scene: UIScene) { Tv.shared.went(scene) }
-}
-
-/// Up to iOS 26 a screen comes by itself, and somebody has to say who looks after it.
-final class Doorman: NSObject, UIApplicationDelegate {
-    #if DEBUG
-    nonisolated(unsafe) static var asked: [String] = []
-    #endif
-    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let set = UISceneConfiguration(name: nil, sessionRole: session.role)
-        #if DEBUG
-        Self.asked.append(session.role == .windowApplication ? "app" : session.role == .windowExternalDisplayNonInteractive ? "screen" : session.role.rawValue)
-        #endif
-        if session.role == .windowExternalDisplayNonInteractive { set.delegateClass = TvScene.self }
-        return set
-    }
 }

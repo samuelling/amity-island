@@ -32,6 +32,13 @@ int main(int n, const char **a) {
         }
         if (!screen) { printf("none of them is a second screen\n"); if (!seen || getenv("NAMES")) names(); return 5; }
         CGSize z = CGSizeMake(atof(a[2]), atof(a[3])); id r = ASK(id, screen, "screenProperties"), mode = nil, any = nil;
+        // 0 by 0: the television goes away again
+        if (z.width < 1) {
+            if (getenv("NAMES")) names(); __block BOOL ok = NO; __block NSError *no = nil;
+            @try { ((void (*)(id, SEL, id, CGSize, id, dispatch_queue_t, void (^)(NSError *)))objc_msgSend)(screen, sel_registerName("setCurrentMode:pixelSize:carPlayProperties:completionQueue:completionHandler:"), nil, CGSizeZero, nil, dispatch_get_main_queue(), ^(NSError *q) { no = q; ok = YES; }); } @catch (NSException *x) { printf("not that way: %s\n", x.reason.UTF8String ?: "?"); }
+            for (int i = 0; i < 80 && !ok; i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
+            [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1]]; r = ASK(id, screen, "screenProperties"); CGSize now = ASK(CGSize, r, "pixelSize"); printf("%s, now %g by %g, power %d\n", !ok ? "no answer" : no ? no.description.UTF8String : "gone", now.width, now.height, can(r, "powerState") ? ASK(int, r, "powerState") : -1); return ok && !no ? 0 : 8;
+        }
         for (id m in ASK(NSArray *, r, "supportedScreenModes")) { unsigned long long rule = ASK(unsigned long long, m, "sizeRule"); CGSize w = rule == 0 ? ASK(CGSize, m, "exactSize") : CGSizeZero; double hz = ASK(double, m, "refreshRate"), k = ASK(double, m, "preferredUIScale"); printf("    mode: rule %llu, %g by %g, %g, scale %g\n", rule, w.width, w.height, hz, k); if (k != 1) continue; if (hz >= 1000) hz /= 100; BOOL calm = hz > 48 && hz < 61; if (calm && !any) any = m; if (calm && rule == 0 && CGSizeEqualToSize(w, z)) mode = m; }
         if (!mode) mode = any ?: ASK(id, r, "currentMode"); if (!mode) { printf("no mode for it\n"); return 6; }
         __block BOOL done = NO; __block NSError *bad = nil; ((void (*)(id, SEL, id, CGSize, id, dispatch_queue_t, void (^)(NSError *)))objc_msgSend)(screen, sel_registerName("setCurrentMode:pixelSize:carPlayProperties:completionQueue:completionHandler:"), mode, z, nil, dispatch_get_main_queue(), ^(NSError *q) { bad = q; done = YES; });
