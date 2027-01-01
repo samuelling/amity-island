@@ -58,6 +58,6 @@ export class FishSet {
   end() { const { G } = this; for (const k in this.k) for (const l of this.k[k].lod) if (l.i) l.a.forEach((v, i) => G.refill(l.mesh, 3 + i, v.subarray(0, l.i * 4))); }
   // bodies are solid. Fins are laid over what is behind them, so they come after everything solid has been drawn
   draw(P, base, eye, w, night, fins, only) {
-    const { G, gl } = this; G.use(P, base, eye, w, { tFA: this.tA, tFB: this.tB, uNight: night, uFin: 1 }); for (const k in this.k) { if (only && !only(k)) continue; const q = this.k[k]; let first = true; for (const l of q.lod) { if (!l.i) continue; if (first) { G.use(P, q.u); first = false; } gl.bindVertexArray(l.mesh.v); if (fins) { if (l.idx.length > l.body) gl.drawElementsInstanced(gl.TRIANGLES, l.idx.length - l.body, l.mesh.type, l.body * 2, l.i); } else gl.drawElementsInstanced(gl.TRIANGLES, l.body, l.mesh.type, 0, l.i); } } gl.bindVertexArray(null);
+    const { G, gl } = this; G.use(P, base, eye, w, { tFA: this.tA, tFB: this.tB, uNight: night, uFin: w.uAir ? 2.3 : 1 }); for (const k in this.k) { if (only && !only(k)) continue; const q = this.k[k]; let first = true; for (const l of q.lod) { if (!l.i) continue; if (first) { G.use(P, q.u); first = false; } gl.bindVertexArray(l.mesh.v); if (fins) { if (l.idx.length > l.body) gl.drawElementsInstanced(gl.TRIANGLES, l.idx.length - l.body, l.mesh.type, l.body * 2, l.i); } else gl.drawElementsInstanced(gl.TRIANGLES, l.body, l.mesh.type, 0, l.i); } } gl.bindVertexArray(null);
   }
 }

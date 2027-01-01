@@ -9,8 +9,16 @@ const { min, max, abs, sin, cos, round, random, exp } = Math, clamp = (x, a, b) 
 const nrm = v => { const l = hyp(...v) || 1; return v.map(x => x / l); };
 // how far out the fish hangs, from the edge of the raft
 const REACH = 0.74;
+// how each thing hangs from a hand, and how far above its middle the hand is. A fish by the thin part before its tail, so that the fin comes out on top; a squid by the point of its mantle, its arms hanging down; a skate by its tail;
+// and what has been cut, by a corner. x: along it, which is where its head points, y: its back, z: to the right; tip: what is up
+const CUT = { tuna: [-0.5, 0.20, 0.25], blubber: [-0.5, 0.15, 0.33] };
+export function hang(kind, L) { const c = CUT[kind]; if (c) { const l = hyp(...c); return { up: L * l * 0.93 - 0.030, tip: c.map(v => v / l) }; } return kind === 'squid' ? { up: 0.5 * L - 0.052, tip: [1, 0, 0] } : { up: kind === 'skate' ? 0.5 * L - 0.066 : 0.5 * L - max(0.14 * L, min(0.072, 0.2 * L)), tip: [-1, 0, 0] }; }
+// where its head and its back point, if it hangs along d (from the hand down) and its back is toward v
+export function turned(tip, d, v) { const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], flat = (a, n) => nrm(a.map((x, i) => x - n[i] * dot(a, n))); const e = [tip, flat([0, 1, 0], tip)], U = d.map(x => -x), E = [U, flat(v, U)]; e.push(cross(e[0], e[1])); E.push(cross(E[0], E[1])); return [0, 1].map(k => [0, 1, 2].map(i => e[0][k] * E[0][i] + e[1][k] * E[1][i] + e[2][k] * E[2][i])); }
+// how the hand is held: turned over a little, so that the thumb comes to the inside, and pointing inward, the way the arm comes
+const TURN = 0.20, IN = 0.42;
 export class ByHand {
-  constructor(games) { const c = games.c, S = games.S; Object.assign(this, { G: games, c, S, t: 0, ext: 0, on: false, flinch: 0, row: 0, fed: 0, top: 0, lost: null, tremble: 0, h: 0.9, rate: 1, msg: null, beat: 0.5, jolt: 0, look: 0, bareT: 0, over: false, held0: 0 }); this.arm = new Arm(c.life()); c.life().cast.add(this); this.out = this.side(); const w = this.today; this.k = min(w.n, WEAR.length - 1); }
+  constructor(games) { const c = games.c, S = games.S; Object.assign(this, { G: games, c, S, t: 0, ext: 0, on: false, flinch: 0, row: 0, fed: 0, top: 0, lost: null, tremble: 0, h: 0.9, rate: 1, msg: null, beat: 0.5, jolt: 0, look: 0, bareT: 0, over: false, held0: 0, come: 0 }); this.arm = new Arm(c.life()); c.life().cast.add(this); this.out = this.side(); const w = this.today; this.k = min(w.n, WEAR.length - 1); }
   // gloves come back overnight
   get today() { const b = this.G.best, d = day(); if (b.glove?.d !== d) b.glove = { d, n: 0, all: b.glove?.all ?? 0 }; return b.glove; }
   // the edge she can be seen best from, with open water before it
@@ -22,13 +30,16 @@ export class ByHand {
   // Miss Herring has come along, and stands where the arm is not
   speak(k, o) { this.c.corner.say(k, { right: !!this.glove.left, ...o }); }
   // the bare hand and the next glove are made while nothing much is going on
-  async ahead() { await this.arm.wait; await this.arm.soon(BARE); const W = WEAR[this.k + 1]; if (W && this.G.g === this) await this.arm.soon(W); }
+  // what goes on the hand is made a little at a time: first what you have on, then your hand without it, then what comes after
+  async ahead() { await this.arm.wait; await this.arm.soon(this.glove, 10); await this.arm.soon(BARE); const W = WEAR[this.k + 1]; if (W && this.G.g === this) await this.arm.soon(W); }
   end() { const c = this.c, S = this.S, h = S.hunt; c.life().cast.delete(this); h.strip(true); h.later = undefined; h.on = false; c.corner.hush(); c.cam.rig = null; c.cam.broad = 0; c.mind.toys.hand = null; if (c.mind.mouthful) { const b = c.mind.mouthful; if (b.held < 0.7) b.held = 0.7; } }
   say(t, sec) { this.G.say(t, sec); }
   aim() { const R = this.S.hunt.raft; this.edge = [R.p[0] + this.out[0] * DECK, R.p[2] + this.out[1] * DECK]; this.at = [this.edge[0] + this.out[0] * REACH, this.edge[1] + this.out[1] * REACH]; }
   // the next one, out of the bucket
   fish() { const f = this.c.mind.toys.portion; this.f = { kg: f.kg, kind: f.kind, name: f.name, L: f.L, own: 0.2 + 0.5 * random() }; this.gone = false; }
   get glove() { return WEAR[this.k]; }
+  // from the middle of it up to the hand
+  get span() { return hang(this.f.kind, this.f.L).up; }
   // ---------------- your hand ----------------
   grip(on, y) { if (this.over || on === this.on) return; const g = this.g; this.on = on; if (on) { this.y0 = y; this.h0 = this.h; if (this.gone || !g.held) return; feel('tick'); if (this.G.tip.textContent) this.say('', 0); return; } if (this.gone || !g.held) return; if (g.ph === 'gone') return; if (g.letGo()) { feel('soft'); this.gone = true; this.fell = g.h; } }
   slide(y) { if (this.on && this.y0 !== undefined) { const V = globalThis.app?.tv; this.h = clamp(this.h0 + (this.y0 - y) * 2.9 * (V?.on ? innerHeight * V.k / V.h : 1), 0.34, TOP); } }
@@ -44,19 +55,19 @@ export class ByHand {
     this.tremble += ((near ? 0.6 + 0.8 * ss(2.5, 0.3, eta) : 0.25) * want - this.tremble) * min(1, real * 3);
     // her picture for the postcard, with the mouth open
     if (near && !this.shot && g.d < 0.30 + 0.16 * S.P.TL && S.biteT > 0.02) { this.shot = true; G.shoot = true; }
-    if (this.lost) this.sink(dt); if (this.jolt > 0) this.jolt -= dt; this.flinch += ((g.got && ['rise', 'air'].includes(g.ph) || this.jolt > 0 ? 1 : 0) - this.flinch) * min(1, dt * (this.flinch < 0.5 ? 9 : 2.2)); this.place(far); this.view(real); this.words(near, real);
+    if (this.lost) this.sink(dt); if (this.jolt > 0) this.jolt -= dt; this.flinch += ((g.got && ['rise', 'air'].includes(g.ph) || this.jolt > 0 ? 1 : 0) - this.flinch) * min(1, dt * (this.flinch < 0.5 ? 9 : 2.2)); if (this.come || this.arm.has(this.glove) || this.arm.ready && this.t > 1.2) this.come = min(1, this.come + real * 3); this.place(far); this.view(real); this.words(near, real);
   }
-  // where the fist is, and the fish in it
+  // where the fist is, and the fish in it. At the start both come up from below, as soon as there is a hand
   place(far) {
-    const S = this.S, g = this.g, T = this.c.mind.toys, o = this.out, r = [-o[1], o[0]], s = this.glove.left ? -1 : 1, y0 = g.y, t = this.t, a = this.tremble * 0.006, L = this.f.L, grip = 0.40 * L, W = [a * sin(t * 23) + 0.004 * sin(t * 1.9), a * sin(t * 29 + 1) + 0.006 * sin(t * 1.3), a * sin(t * 26 + 2) + 0.004 * sin(t * 1.6 + 2)];
-    const h = g.held ? g.h : this.fell ?? g.h, O = [g.at[0], y0 + h + grip, g.at[1]], E = this.eye0(h, y0), I = [E[0] + o[0] * 0.30 + r[0] * 0.30 * s, E[1] - 0.62, E[2] + o[1] * 0.30 + r[1] * 0.30 * s]; this.fist = O.map((v, i) => mix(I[i], v, far) + W[i]); const sh = [E[0] - o[0] * 0.06 + r[0] * 0.52 * s, E[1] - 0.60, E[2] - o[1] * 0.06 + r[1] * 0.52 * s], f = nrm([o[0] - r[0] * 0.22 * s, 0.10, o[1] - r[1] * 0.22 * s]); this.point = f; const rr = [-f[2], 0, f[0]].map((v, i) => v * s + 0 * i), wr = this.fist.map((v, i) => v + f[i] * WRIST[0] + rr[i] * WRIST[2]); this.back = nrm(sh.map((v, i) => v - wr[i]));
+    const S = this.S, g = this.g, T = this.c.mind.toys, o = this.out, r = [-o[1], o[0]], s = this.glove.left ? -1 : 1, y0 = g.y, t = this.t, a = this.tremble * 0.006, L = this.f.L, grip = this.span, W = [a * sin(t * 23) + 0.004 * sin(t * 1.9), a * sin(t * 29 + 1) + 0.006 * sin(t * 1.3), a * sin(t * 26 + 2) + 0.004 * sin(t * 1.6 + 2)];
+    const h = g.held ? g.h : this.fell ?? g.h, O = [g.at[0], y0 + h + grip, g.at[1]], E = this.eye0(h, y0), low = 0.55 * (1 - ss(0, 1, this.come)) * (1 - far), I = [E[0] + o[0] * 0.30 + r[0] * 0.30 * s, E[1] - 0.62 - low, E[2] + o[1] * 0.30 + r[1] * 0.30 * s]; this.fist = O.map((v, i) => mix(I[i], v, far) + W[i]); const sh = [E[0] - o[0] * 0.06 + r[0] * 0.52 * s, E[1] - 0.60 - low, E[2] - o[1] * 0.06 + r[1] * 0.52 * s], f = nrm([o[0] - r[0] * IN * s, 0.06, o[1] - r[1] * IN * s]); this.point = f; const in_ = nrm([f[2] * s, 0, -f[0] * s]), u = nrm([in_[0] * sin(TURN), cos(TURN), in_[2] * sin(TURN)]), ku = u[0] * f[0] + u[1] * f[1] + u[2] * f[2], U = this.side_ = nrm(u.map((v, i) => v - f[i] * ku)), N = [f[1] * U[2] - f[2] * U[1], f[2] * U[0] - f[0] * U[2], f[0] * U[1] - f[1] * U[0]].map(v => v * s), wr = this.fist.map((v, i) => v + f[i] * WRIST[0] + U[i] * WRIST[1] + N[i] * WRIST[2]); this.back = nrm(sh.map((v, i) => v - wr[i]));
     // the fish: in the fist, on its way down, or in the water
-    if (g.got || this.over && !this.on) { T.hand = null; return; } const q = T.hand ??= { p: [0, 0, 0], f: [0, -1, 0], u: null }; Object.assign(q, { L, kind: this.f.kind, own: this.f.own, roll: 0.4 }); if (g.held) { const sw = 0.05 * sin(t * 2.1) + a * 4 * sin(t * 17), d = nrm([o[0] * 0.05 + r[0] * sw, -1, o[1] * 0.05 + r[1] * sw]); q.f = d; q.p = this.fist.map((v, i) => v + d[i] * grip); } else { q.p = [g.at[0], y0 + g.h, g.at[1]]; const k = clamp((this.t - g.off) * 1.2, 0, 1); q.f = nrm([o[0] * 0.05 + r[0] * k * 0.9, -1 + 0.6 * k, o[1] * 0.05]); }
+    if (!this.come || g.got || this.over && !this.on) { T.hand = null; return; } const q = T.hand ??= { p: [0, 0, 0], f: [0, -1, 0], u: null }; Object.assign(q, { L, kind: this.f.kind, own: this.f.own, roll: 1.25 }); const k = g.held ? 0 : clamp((this.t - g.off) * 1.2, 0, 1), sw = g.held ? 0.035 * sin(t * 2.1) + a * 4 * sin(t * 17) : 0.9 * k, d = nrm([o[0] * 0.07 + r[0] * sw, -1 + 0.6 * k, o[1] * 0.07 + r[1] * sw]), w = 0.35 * sin(t * 0.7); [q.f, q.u] = turned(hang(this.f.kind, L).tip, d, [-o[0] * cos(w) + r[0] * sin(w), 0, -o[1] * cos(w) + r[1] * sin(w)]); q.p = g.held ? this.fist.map((v, i) => v + d[i] * grip) : [g.at[0], y0 + g.h, g.at[1]];
   }
   // your eyes, less whatever makes you jump: always as far above the hand, so that the picture keeps, and the water falls away as you climb
-  eye0(h, y0) { const o = this.out, d = this.S.hunt.deckY(this.edge[0] - o[0] * 0.3, this.edge[1] - o[1] * 0.3); return [this.at[0] - o[0] * 0.98, max(y0 + h + 0.40 * this.f.L + 0.52, d + 0.72), this.at[1] - o[1] * 0.98]; }
+  eye0(h, y0) { const o = this.out, d = this.S.hunt.deckY(this.edge[0] - o[0] * 0.3, this.edge[1] - o[1] * 0.3); return [this.at[0] - o[0] * 0.98, max(y0 + h + this.span + 0.52, d + 0.72), this.at[1] - o[1] * 0.98]; }
   view(real, now) {
-    const S = this.S, g = this.g, cam = this.c.cam, o = this.out, h = g.held ? g.h : this.fell ?? g.h, E = this.eye0(h, g.y), tall = cam.aspect < 1, H = this.eh = now ? E[1] : (this.eh ?? E[1]) + (E[1] - (this.eh ?? E[1])) * min(1, real * 8), F = this.flinch, m = S.hunt.mouth(), up = ['rise', 'air'].includes(g.ph) && g.got, k = this.look += ((up ? 0.62 : 0) - this.look) * min(1, real * (up ? 5 : 2.4)); const e = [E[0] - o[0] * (0.42 * F + (tall ? 0.10 : 0)), H + 0.16 * F + 0.010 * sin(this.t * 1.1), E[2] - o[1] * (0.42 * F + (tall ? 0.10 : 0))], q0 = [this.at[0] - o[0] * 0.14, H - (tall ? 1.28 : 1.12), this.at[1] - o[1] * 0.14], q = q0.map((v, i) => mix(v, i === 1 ? clamp(m[1] - 0.1, g.y - 0.5, H - 0.2) : clamp(m[i], this.at[i ? 1 : 0] - 0.9, this.at[i ? 1 : 0] + 0.9), k)); cam.rig = { p: e, q }; cam.broad = 0.9;
+    const S = this.S, g = this.g, cam = this.c.cam, o = this.out, h = g.held ? g.h : this.fell ?? g.h, E = this.eye0(h, g.y), tall = cam.aspect < 1, H = this.eh = now ? E[1] : (this.eh ?? E[1]) + (E[1] - (this.eh ?? E[1])) * min(1, real * 8), F = this.flinch, m = S.hunt.mouth(), up = ['rise', 'air'].includes(g.ph) && g.got, k = this.look += ((up ? 0.62 : 0) - this.look) * min(1, real * (up ? 5 : 2.4)); const e = [E[0] - o[0] * (0.42 * F + (tall ? 0.10 : 0)), H + 0.16 * F + 0.010 * sin(this.t * 1.1), E[2] - o[1] * (0.42 * F + (tall ? 0.10 : 0))], q0 = [this.at[0] - o[0] * 0.14, H - (tall ? 1.28 : 1.02), this.at[1] - o[1] * 0.14], q = q0.map((v, i) => mix(v, i === 1 ? clamp(m[1] - 0.1, g.y - 0.5, H - 0.2) : clamp(m[i], this.at[i ? 1 : 0] - 0.9, this.at[i ? 1 : 0] + 0.9), k)); cam.rig = { p: e, q }; cam.broad = 0.9;
   }
   // ---------------- what happens ----------------
   happen(e) {
@@ -96,6 +107,6 @@ this.tell(['The glove', 'The other glove', 'The oven mitt', 'The mitten'][k], `g
     const q = this.lost, S = this.S; q.t += dt; if (q.held) { const m = S.maw(), R = S.b.Rm; q.p = m.map((v, i) => v + R[i * 3] * (0.05 + 0.02 * S.P.TL)); q.f = nrm([R[1] * 0.5 + R[0] * 0.3, R[4] * 0.5 + R[3] * 0.3, R[7] * 0.5 + R[6] * 0.3]); q.u = nrm([R[2], R[5], R[8]]); q.v = [...S.st.v]; if (q.t > 1.9 && S.st.p[1] < -0.6) q.held = false; } else { const wet = q.p[1] < S.sl.height(q.p[0], q.p[2], 12), k = min(1, dt * (wet ? 2.4 : 0.1)); q.v[0] += (0.05 * sin(q.t) - q.v[0]) * k; q.v[2] += (0.05 * cos(q.t * 0.8) - q.v[2]) * k; q.v[1] += wet ? (-0.24 - q.v[1]) * k : -9.81 * dt; q.p = q.p.map((v, i) => v + q.v[i] * dt); q.a += dt * 0.5; q.f = nrm([cos(q.a), -0.5 + 0.2 * sin(q.t * 1.3), sin(q.a)]); q.u = nrm([sin(q.t * 0.4) * 0.6, 1, 0.3 * cos(q.t * 0.6)]); } if (q.p[1] < -16) this.lost = null;
   }
   // ---------------- the picture ----------------
-  solid(prop, G, w, base, eye) { if (!this.fist || !this.arm.ready) return; const q = this.lost, up = [0, 1, 0]; if (q) { const f = q.f, u = q.u ?? up; this.arm.draw(G, base, eye, w, { k: q.k, at: q.p, f, up: u, back: f.map(v => -v), part: 'glove' }); } if (this.over && this.ext < 0.02) return; this.arm.draw(G, base, eye, w, { k: this.k, at: this.fist, f: this.point, back: this.back, up, part: this.bareT > 0 ? 'bare' : 'arm' }); }
+  solid(prop, G, w, base, eye) { if (!this.fist || !this.come) return; const q = this.lost, up = [0, 1, 0]; if (q) { const f = q.f, u = q.u ?? up; this.arm.draw(G, base, eye, w, { k: q.k, at: q.p, f, up: u, back: f.map(v => -v), part: 'glove' }); } if (this.over && this.ext < 0.02) return; this.arm.draw(G, base, eye, w, { k: this.k, at: this.fist, f: this.point, back: this.back, up: this.side_, part: this.bareT > 0 ? 'bare' : 'arm' }); }
 }
 void ISLE; void LOW; void exp; void abs;

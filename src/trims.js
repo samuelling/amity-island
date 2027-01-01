@@ -50,28 +50,28 @@ function lamp(K, l, s = 1) { const [X, Y, Z] = up(l.u), P = L => L.map(q => q.ma
 // ---------------- the sets ----------------
 const ground = (S_, x, z) => { const y = S_.rock?.top?.(x, z) ?? -H; return y > -1.05 * H ? max(y, -H) : -H; };
 const TREE = [-24, 76.9];
-function xmas(T, day) {
-  const F = fir(), [x, z] = TREE, y = ground(T.S, x, z - 0.35), r = rng(77), gifts = [], late = day.m === 0, u = nrm([0.055, 1, 0.075]), lean = [...nrm(cross(u, [0, 0, 1])), ...u, ...cross(nrm(cross(u, [0, 0, 1])), u)], on = v => [0, 1, 2].map(j => [x, y, z][j] + lean[j] * v[0] + lean[3 + j] * v[1] + lean[6 + j] * v[2]), slope = (a, b) => nrm([ground(T.S, a - 0.4, b) - ground(T.S, a + 0.4, b), 0.8, ground(T.S, a, b - 0.4) - ground(T.S, a, min(b + 0.4, A))]);
+function xmas(T) {
+  const F = fir(), [x, z] = TREE, y = ground(T.S, x, z - 0.35), r = rng(77), gifts = [], u = nrm([0.055, 1, 0.075]), lean = [...nrm(cross(u, [0, 0, 1])), ...u, ...cross(nrm(cross(u, [0, 0, 1])), u)], on = v => [0, 1, 2].map(j => [x, y, z][j] + lean[j] * v[0] + lean[3 + j] * v[1] + lean[6 + j] * v[2]), slope = (a, b) => nrm([ground(T.S, a - 0.4, b) - ground(T.S, a + 0.4, b), 0.8, ground(T.S, a, b - 0.4) - ground(T.S, a, min(b + 0.4, A))]);
   const G = [[[0.42, 0.30, 0.34], 'stripes', 0, 0, 1.4], [[0.30, 0.36, 0.30], 'dots', 1, 1, 1.4], [[0.55, 0.20, 0.38], 'dots', 4, 0, 1.0], [[0.24, 0.22, 0.24], 'stripes', 2, 2, 1.5], [[0.34, 0.16, 0.46], 'dots', 3, 1, 1.2], [[0.20, 0.30, 0.20], 'stripes', 1, 0, 1.5]]; G.forEach((g, i) => { const a = [2.85, 3.5, 4.3, 5.1, 5.85, 0.15][i], q = [2.3, 2.9, 2.2, 2.4, 2.75, 2.2][i], px = x + q * cos(a), pz = min(z + q * sin(a), A - 0.8), t = r() * TAU; gifts.push({ key: 'gift' + i, make: () => gift(...g), p: [px, ground(T.S, px, pz) - 0.05, pz], f: [cos(t), 0, sin(t)], u: nrm(add(slope(px, pz), [0.12 * (r() - 0.5), 0, 0.12 * (r() - 0.5)])) }); });
   const tip = 0.44, bx = x + 3.10, bz = z + 0.55, bd = nrm([-0.75, 0, -0.10]), long = nrm([bd[0] * sin(tip), cos(tip), bd[2] * sin(tip)]), face = nrm(cross(cross(long, bd), long)).map(v => -v);
   return { k: 'xmas', name: 'Christmas tree', short: 'Tree', p: on([0, 4.2, 0]), R: 4.6, at: [x, y, z], lean, fir: F, tint: [1, 0.60, 0.40], glow: { p: on([0, 3.0, 0]), c: [15, 9.4, 6.6], far: 28, soft: 7 }, halo: [0, 4.0, 0, 5.4],
     parts: [...['trunk', 'strings', 'balls'].map((key, i) => ({ key, p: [x, y, z], f: lean.slice(0, 3), u, near: [0, 40, 90][i] })), { key: 'top', p: on([0, F.tall - 0.02, 0.06]), f: [0.1, 1, 0], u: nrm([0.30, 0.22, 1]) }, ...gifts, { key: 'plank', make: () => plank(), p: add([bx, ground(T.S, bx, bz) - 0.05, bz], long, 1.22), f: long, u: face }],
     touch: [[1.6, 2.0], [3.6, 1.5], [5.6, 1.0], [7.6, 0.7]].map(([h, q]) => [on([0, h, 0]), q]), lights: F.L.map(l => ({ p: l.p, r: 0.30, c: S.HUE3[l.hue], ph: l.ph })), views: { dist: 11.5, el: 0.07, az: 1.80 },
-    who: () => ['Christmas tree', late ? 'still up' : 'two hundred lights, and a star that came by itself'], tale: () => late ? 'It is January. Nobody wants to be the one who takes it down.' : 'Eight and a half meters, with two hundred lights. It was meant for the town square. It sank. The star on top climbed up there by itself.' };
+    who: () => ['Christmas tree', 'two hundred lights, and a star that came by itself'], tale: () => 'Eight and a half meters, with two hundred lights. It was meant for the town square. It sank. The star on top climbed up there by itself.' };
 }
 // A string of little lights along some places, held up here and there and hanging down in between, never into the ground. P: where it is held; step: how far from light to light
 function string(T, P, step, r, sag = 0.16) { const L = [], C = []; let left = 0; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], d = hyp(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = max(2, round(d / 0.14)); for (let j = 0; j < n; j++) { const f = j / n, q = [0, 1, 2].map(k => mix(a[k], b[k], f)); q[1] = max(q[1] - 4 * f * (1 - f) * sag * d, ground(T.S, q[0], q[2]) + 0.07); C.push(q); if ((left -= d / n) <= 0) { left += step * (0.85 + 0.3 * r()); L.push({ p: add(q, [0, 0.045, 0]), u: nrm([r() - 0.5, 1.1, r() - 0.5]), hue: 1 + (L.length * 7 + (r() * 2 | 0)) % 6, ph: r() }); } } } return { L, C }; }
 // a stick of candy as tall as a child, with its hook
 function cane(h = 1.15) { const K = kit(), N = 34, R = 0.135, S_ = h - R, W = S_ + PI * R, P = i => { const s = i / N * W; if (s < S_) return [0, s, 0]; const a = (s - S_) / R; return [R - R * cos(a), S_ + R * sin(a), 0]; }, tri = (u, v) => { const i = u * N, j = min(N - 1, i | 0), a = P(j), b = P(j + 1), f = i - j, c = [0, 1, 2].map(k => mix(a[k], b[k], f)), t = nrm([b[0] - a[0], b[1] - a[1], 0]), q = v * TAU, r = 0.034 * (u > 0.985 ? 0.75 : 1); return [c[0] - t[1] * cos(q) * r, c[1] + t[0] * cos(q) * r, sin(q) * r]; }; loft(K, tri, N, 14, (u, v) => [STUFF.cane / 31, u, 0.5 + 0.5 * min(1, u * 5), v], 1); return K.done(); }
 // lights round the sandy hollow on the reef, and a few things in the sand
-function hollow(T, day) {
-  const r = rng(1234), [cx, cz] = BOWL.at, rim = (a, k) => { const x = cx + BOWL.a * k * cos(a), z = cz + BOWL.b * k * sin(a); return [x, ground(T.S, x, z) + 0.30, z]; }, run = (a0, a1, n, k) => Array.from({ length: n }, (_, i) => rim(mix(a0, a1, i / (n - 1)), k + 0.07 * (r() - 0.5))), A1 = string(T, run(0.75, 5.35, 19, 1.10), 0.30, r), A2 = string(T, run(1.75, 4.45, 12, 1.52), 0.34, r), F = { L: [...A1.L, ...A2.L], C: [A1.C, A2.C] }, late = day.m === 0;
+function hollow(T) {
+  const r = rng(1234), [cx, cz] = BOWL.at, rim = (a, k) => { const x = cx + BOWL.a * k * cos(a), z = cz + BOWL.b * k * sin(a); return [x, ground(T.S, x, z) + 0.30, z]; }, run = (a0, a1, n, k) => Array.from({ length: n }, (_, i) => rim(mix(a0, a1, i / (n - 1)), k + 0.07 * (r() - 0.5))), A1 = string(T, run(0.75, 5.35, 19, 1.10), 0.30, r), A2 = string(T, run(1.75, 4.45, 12, 1.52), 0.34, r), F = { L: [...A1.L, ...A2.L], C: [A1.C, A2.C] };
   const parts = [{ key: 'cords', p: [0, 0, 0], near: 34, make: () => { const K = kit(); for (const C of F.C) pipe(K, C, 0.007, M('wire'), 5); for (const l of F.L) lamp(K, l, 0.8); return K.done(); } }], stand = (key, make, a, k, f, lean = 0.1, sink = 0.04) => { const [x, , z] = rim(a, k), y = ground(T.S, x, z); parts.push({ key, make, p: [x, y - sink, z], f, u: nrm([lean * (r() - 0.5), 1, lean * (r() - 0.5)]), near: 60 }); };
   [[1.35, 0.80], [1.85, 0.86], [2.35, 0.86], [2.85, 0.84], [3.35, 0.82]].forEach(([a, k], i) => stand('cane' + i, () => cane([1.15, 0.95, 1.25, 1.0, 1.1][i]), a, k, [cos(a + 2.2 + i), 0, sin(a + 2.2 + i)], 0.42, 0.10)); [[[0.26, 0.17, 0.22], 'dots', 0, 0, 1.3, 4.05, 0.74], [[0.17, 0.21, 0.17], 'stripes', 1, 1, 1.5, 4.42, 0.80], [[0.33, 0.13, 0.24], 'dots', 2, 2, 1.1, 3.72, 0.86]].forEach(([d, p, h, t, b, a, k], i) => stand('little' + i, () => gift(d, p, h, t, b), a, k, [cos(a * 5), 0, sin(a * 5)], 0.16));
   const c = [cx, BOWL.y + 0.9, cz]; return { k: 'hollow', p: c, R: 8.5, at: [0, 0, 0], tint: [1, 0.62, 0.42], glow: { p: add(c, [-0.8, 0.5, -0.4]), c: [7.0, 4.4, 3.0], far: 15, soft: 5 }, parts, lights: F.L.map(l => ({ p: l.p, r: 0.24, c: S.HUE3[l.hue], ph: l.ph })), touch: parts.slice(1).map(p => [add(p.p, [0, 0.4, 0]), 0.35]), L: 5, views: { dist: 8.5, el: 0.24, az: BOWL.az },
-    who: () => ['Lights', 'round the hollow'], quiet: true, tale: () => late ? 'Somebody has to take these down.' : 'Little lights, sugar canes and presents. None of it is hers to eat.' };
+    who: () => ['Lights', 'round the hollow'], quiet: true, tale: () => 'Little lights, sugar canes and presents. None of it is hers to eat.' };
 }
-// The ball that drops at midnight. This is where it drops to: it comes down through the water during the last minute of the year, lies in the sand for two days, and goes on turning
+// The ball that drops at midnight. This is where it drops to: it comes down through the water during the last minute of the year, lies in the sand on New Year's Day, and goes on turning
 function mirrored(n = 24) { const K = kit(), r = rng(31); for (let i = 0; i < n; i++) { const a0 = -PI / 2 + i / n * PI, a1 = a0 + PI / n, am = (a0 + a1) / 2, m = max(4, round(2 * n * cos(am))), e = 0.045; for (let j = 0; j < m; j++) { const P = (u, v) => { const a = mix(a0, a1, mix(e, 1 - e, u)), b = (j + mix(e, 1 - e, v)) / m * TAU; return [cos(a) * cos(b), sin(a), cos(a) * sin(b)]; }; K.quad(P(0, 0), P(1, 0), P(1, 1), P(0, 1), M('tile', 0, 1, r())); } } lathe(K, Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + i / 12 * PI; return [0.985 * sin(a), 0.985 * cos(a)]; }), M('wire'), 'y', 26); lathe(K, [[0.975, 0.20], [1.03, 0.19], [1.05, 0.10], [1.09, 0.09], [1.10, 0]], M('cap'), 'y', 20); pipe(K, Array.from({ length: 17 }, (_, i) => { const a = i / 16 * TAU; return [0.085 * cos(a), 1.17 + 0.085 * sin(a), 0]; }), 0.018, M('cap'), 8); return K.done(); }
 const cable = () => { const K = kit(); pipe(K, [[0, 0, 0], [0, 70, 0]], 0.016, M('wire'), 6); return K.done(); };
 const FALL = 70;          // seconds, from above the water to the sand
@@ -85,17 +85,19 @@ function ball(T, day) {
       if (was > 0 && up === 0) { const S_ = T.S; S_.events.push({ k: 'landed_', p: [x, y - R, z], v: 1 }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; S_.eco?.cloud?.([x + 0.7 * cos(a), y - R + 0.15, z + 0.7 * sin(a)], [0.5 * cos(a), 0.16, 0.5 * sin(a)], 0.34, 1.6e-5, 2); } } },
     who: () => ['The ball', q.up > 0 ? 'on its way down' : 'it dropped'], tale: () => q.up > 0 ? 'The ball is dropping.' : 'The ball dropped at midnight. This is where it went. It is still turning, and nobody has found out why.' }; return q;
 }
-// what stands about on a day. t: the player's own clock; her: how old she is, in years and days, and her name, if there is one
-export const hung = (t, her) => {
+// what stands about on a day. t: the player's own clock; her: how old she is, in years and days, and her name, if there is one. What is over is cleared away in the night that follows, at five in the morning:
+// until then the evening is not over, and nobody is there to see it go
+export const hung = (t, her) => { const L = upon(t, her); return [...L, ...upon(new Date(+t - 5 * 36e5), her).filter(q => !L.some(o => o.k === q.k))]; };
+const upon = (t, her) => {
   const m = t.getMonth(), d = t.getDate(), y = t.getFullYear(), L = [], put = (k, n, o) => L.push({ k, n, m, d, ...o }), off = h => new Date(+t + h * 36e5), s = spring(t), e = round((new Date(y, m, d, 12) - easter(y)) / 864e5), [lm, ld] = lunar(t);
-  if (m === 11 && d === 31 && t.getHours() === 23 && t.getMinutes() * 60 + t.getSeconds() > 3600 - FALL - 6) put('ball', undefined, { y }); else if (m === 0 && d < 3) put('ball');
-  if (m === 11 || m === 0 && d < 7) { put('xmas'); put('hollow'); }
-  { const n = hanukkah(t); if (n || hanukkah(off(12)) || hanukkah(off(-12))) put('menorah', n); }
-  if (s >= -1 && s <= 15) put('lanterns', s + 1, { y }); else if (lm === 8 && ld > 12 && ld < 17) put('lanterns', 'moon', { y });
+  if (m === 11 && d === 31 && t.getHours() === 23 && t.getMinutes() * 60 + t.getSeconds() > 3600 - FALL - 6) put('ball', undefined, { y }); else if (m === 0 && d === 1) put('ball');
+  if (m === 11) { put('xmas'); put('hollow'); }
+  { const n = hanukkah(t) || (hanukkah(off(-12)) === 8 ? 8 : 0); if (n || hanukkah(off(12))) put('menorah', n); }
+  if (s >= -1 && s <= 14) put('lanterns', s + 1, { y }); else if (lm === 8 && ld > 12 && ld < 16) put('lanterns', 'moon', { y });
   if (m === 1 && d > 11 && d < 15) put('hearts'); if (m === 2 && d > 14 && d < 18) put('gold'); if (m === 3 && d === 1) put('fin');
-  if (e >= -2 && e <= 1) for (let i = 0; i < 9; i++) put('egg', i, { y }); if (m === 6 && d < 6) put('fourth');
+  if (e >= -2 && e <= 1) for (let i = 0; i < 9; i++) put('egg', i, { y }); if (m === 6 && d < 5) put('fourth');
   if (m === 6 && d === 14) put('cake', 'aware'); else if (her?.years > 0 && her.days < 7) put('cake', her.years, { name: her.name });
-  if (m === 8 && d > 14) put('yard', d < 22 ? 1 : 2); if (m === 9 || m === 10 && d < 3) { put('yard', 3); put('bones'); }
+  if (m === 8 && d > 14) put('yard', d < 22 ? 1 : 2); if (m === 9) { put('yard', 3); put('bones'); }
   if (m === 10 && d < 30) { const th = 28 - (new Date(y, 10, 1).getDay() + 2) % 7; if (d >= th - 1 && d <= th + 3) put('turkey', undefined, { th: d - th }); }
   return L; };
 const MAKE = { ball, xmas, hollow };          // the others are in trims2.js
