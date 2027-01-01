@@ -105,9 +105,12 @@ final class Tv: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
 
     // MARK: what is said
 
-    /// How large the device is, and how many dots high the television. A page that has not opened yet hears of it when it does (Tank.greeting).
-    var size: [String: Any]? { room.map { let b = Tank.shared.box.bounds; return ["w": Int(b.width), "h": Int(b.height), "px": Int($0.bounds.height * dots)] } }
-    var state: [String: Any] { ["there": there, "on": room != nil] }
+    /// A page that has just opened wants to know where it is.
+    func asked() { tell(); hello() }
+
+    /// How large the device is, and how many dots high the television.
+    private var size: [String: Any]? { room.map { let b = Tank.shared.box.bounds; return ["w": Int(b.width), "h": Int(b.height), "px": Int($0.bounds.height * dots)] } }
+    private var state: [String: Any] { ["there": there, "on": room != nil] }
     private func hello() { if let s = size { say(s.merging(["k": "hello"]) { a, _ in a }) } }
     private func tell() { say(state.merging(["k": "there"]) { a, _ in a }) }
 

@@ -89,9 +89,7 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
     private func greeting() -> String {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = "\(info["CFBundleShortVersionString"] ?? "?") (\(info["CFBundleVersion"] ?? "?"))"
-        var hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count, "far": Cloud.shared.hello(), "box": true]
-        hello["screen"] = Tv.shared.state
-        if let s = Tv.shared.size { hello["tv"] = s }
+        let hello: [String: Any] = ["version": version, "kept": Kept.shared.all, "nudge": Nudge.shared.on, "stops": stops.count, "far": Cloud.shared.hello(), "box": true]
         guard let data = try? JSONSerialization.data(withJSONObject: hello) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }
@@ -151,6 +149,7 @@ final class Tank: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
         case "nudges": Nudge.shared.set(m["list"] as? [[String: Any]] ?? [])
         case "tv": if let d = m["d"] as? String { Tv.shared.show(d) }
         case "tv-on": Tv.shared.want(m["on"] as? Bool ?? false)
+        case "tv-ask": Tv.shared.asked()
         case "fin": if let d = m["d"] as? String, Note.write(d) == errSecSuccess { WidgetCenter.shared.reloadAllTimelines() }
         case "link": if let u = (m["url"] as? String).flatMap(URL.init(string:)), u.host == "linglab.org" { offer([m["text"] as? String ?? "", u]) }
         case "meet-on": if let c = m["code"] as? String { Meet.shared.on(code: c, name: m["name"] as? String ?? "") }

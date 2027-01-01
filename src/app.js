@@ -12,7 +12,7 @@ import { massOf } from './body.js';
 import { Care } from './care.js';
 import { BOWL } from './rock.js';
 import { PAPERS } from './papers.js';
-import { app as host, feel, again, nudge, awake as lit, post, get as kept, keep, screen } from './host.js';
+import { app as host, feel, again, nudge, awake as lit, post, get as kept, keep, screen, screens } from './host.js';
 import { blood, LEVELS } from './gore.js';
 import { Sights } from './sights.js';
 import { Far } from './far.js';
@@ -373,7 +373,7 @@ function heed() {
 }
 // nobody has touched anything for four minutes: then she is shown round by herself, and it all with her
 function rove(dt, t) { if (t < 240 || sights.on || !care.on || !care.pet || care.dead || sec === 'adopt' || care.games.on || care.tour.on || care.tour.root || care.ask.on || care.corner.on || care.hunted?.on || care.covered || care.lapse || care.night?.dream || ['#about.open', '#shop.open', '#log.open', '#post'].some(s => $(s))) return; api.tv.still = 180; sights.start(); places(); }
-if (host?.screen) said.push({ k: 'there', ...host.screen }); if (host?.tv) said.push({ k: 'hello', ...host.tv }); heed();
+if (host && window.ready) screens();          // one may have come while the tank was still filling, and nobody was listening
 // screens faster than about 90 a second get every other frame, evenly, instead of an uneven mix
 if (!test && window.ready) { go(rung); rest = 60; const loop = t => { if (lost) return; requestAnimationFrame(loop); if (every > 1 && (odd ^= 1)) return; const ms = t - last || 16; if (ms < 10.5) return; last = t; tune(ms); const dt = Math.min(0.05, ms / 1000), s = Math.min(dots(), scale), w = Math.round(innerWidth * s), h = Math.round(innerHeight * s); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; view.size(w, h); } glide(dt); frame(dt); elsewhere(); api.tv?.step(dt); if (!care.covered) { paint(dt); api.tv?.after(t); } care.games.after_(canvas, still); care.tour.after(canvas); }; requestAnimationFrame(loop); }
 // on the Home Screen, and without a connection: once the tank is running, have the browser keep every file it took
